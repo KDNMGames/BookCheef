@@ -1,8 +1,8 @@
-
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/BookCheef/',
+  // GitHub Pages keeps its repository subpath; Workers uses the domain root.
+  base: process.env.VITE_BASE_PATH || '/BookCheef/',
 })
