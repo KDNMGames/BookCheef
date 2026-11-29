@@ -1,0 +1,242 @@
+{
+  "record_version": 1,
+  "record_id": "bookcheef-2026-11-29-ozherelie-maupassant",
+  "checked_at": "2026-11-29T08:46:53+01:00",
+  "status": "published_audited",
+  "publication": {
+    "platform": "BookCheef",
+    "supabase_project_id": "wendffewxxmnaglfksfg",
+    "supabase_table": "public.books",
+    "supabase_id": "efcefee9-627a-4b76-a608-cf9abe21a412",
+    "publication_key": "bookcheef-2026-11-29-ozherelie-maupassant",
+    "inserted_at": "2026-11-29 07:38:43.393718+00",
+    "existing_row_audited": true,
+    "duplicate_check": {
+      "books_by_title_and_author": 1,
+      "book_catalog_by_title_and_author": 1,
+      "action": "No second INSERT was performed; the existing publication was audited."
+    },
+    "public_catalog": {
+      "row_found": true,
+      "title": "Ожерелье",
+      "author": "Ги де Мопассан",
+      "cover_url": "https://kdnmgames.github.io/BookCheef/book-covers/ozherelie-maupassant.svg",
+      "is_free": true,
+      "is_hidden_in_books": false
+    },
+    "github_pages_deploy": {
+      "run_id": 46238483488,
+      "run_url": "https://github.com/KDNMGames/BookCheef/actions/runs/46238483488",
+      "commit": "93373a3dc6131f55157cce8b0d218d9b20a2018e",
+      "conclusion": "success",
+      "build_job": "success",
+      "deploy_job": "success"
+    },
+    "website_visual_check": {
+      "catalog_data_verified": true,
+      "browser_visual_rendering_verified": false,
+      "note": "The public book_catalog row and successful Pages deployment were confirmed; a browser-level visual rendering check was not available in this audit."
+    }
+  },
+  "work": {
+    "title_russian": "Ожерелье",
+    "title_original": "La Parure",
+    "author": "Guy de Maupassant (Ги де Мопассан)",
+    "birth_date": "1850-08-05",
+    "death_date": "1893-07-06",
+    "country_of_origin": "France",
+    "language_original": "French",
+    "language_published": "Russian",
+    "first_publication": {
+      "date": "1884-02-17",
+      "periodical": "Le Gaulois",
+      "issue": 580,
+      "place": "Paris, France",
+      "bnf_record": "https://catalogue.bnf.fr/ark:/12148/cb11941465m",
+      "bnf_work_record": "https://data.bnf.fr/fr/ark:/12148/cb11941465m",
+      "issue_scan_record": "https://commons.wikimedia.org/wiki/File:Le_Gaulois_17_f%C3%A9vrier_1884.png",
+      "issue_scan_original": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Le_Gaulois_17_f%C3%A9vrier_1884.png",
+      "use_in_book": false,
+      "purpose": "Corroborates first publication date and issue; not embedded in BookCheef."
+    },
+    "authorship_and_publication_facts": {
+      "author_identified": true,
+      "coauthors": [],
+      "anonymous_or_pseudonymous": false,
+      "first_published_during_authors_lifetime": true,
+      "posthumous_first_publication": false,
+      "source_first_publication_and_1885_edition_are_distinct": true
+    }
+  },
+  "edition_and_transcription": {
+    "edition": "Contes du jour et de la nuit",
+    "publisher": "C. Marpon et E. Flammarion",
+    "publication_year": 1885,
+    "publication_place": "Paris, France",
+    "story_pages": "73–93",
+    "transcription_page": "https://fr.wikisource.org/w/index.php?title=Contes_du_jour_et_de_la_nuit_(%C3%A9d._Flammarion,_1885)/La_Parure&oldid=15482941",
+    "current_transcription_page": "https://fr.wikisource.org/wiki/Contes_du_jour_et_de_la_nuit_(%C3%A9d._Flammarion,_1885)/La_Parure",
+    "transcription_validation": "Wikisource page marked Texte validé; page states the text was proofread by two contributors.",
+    "scan_file_page": "https://commons.wikimedia.org/wiki/File:Maupassant_-_Contes_du_jour_et_de_la_nuit_1885.djvu",
+    "scan_source": "Bibliothèque nationale de France",
+    "scan_publication_date": 1885,
+    "scan_page_count": 357,
+    "scan_license": "Public Domain Mark 1.0",
+    "scan_license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "scan_use": "Used as the source edition for the transcription; no scan pages are embedded in BookCheef."
+  },
+  "rights_elements": [
+    {
+      "element": "original_literary_work",
+      "status": "public_domain",
+      "author": "Guy de Maupassant",
+      "country": "France",
+      "first_publication": "Le Gaulois, no. 580, 1884-02-17",
+      "legal_basis": [
+        "France: Code de la propriété intellectuelle, Article L123-1; the author died in 1893, so the ordinary 70-year post-mortem term ran through 1963-12-31; public domain from 1964-01-01.",
+        "The author died decades before either World War; wartime extensions for authors who died for France are not applicable. The work was first published during his lifetime, so posthumous-first-publication rules do not apply.",
+        "No coauthor, anonymous authorship, pseudonymous authorship, or posthumous first publication was identified."
+      ],
+      "official_law_url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006278937",
+      "commercial_reuse": true,
+      "permitted_uses": [
+        "reproduction",
+        "translation",
+        "adaptation",
+        "website publication",
+        "public distribution"
+      ],
+      "moral_rights_note": "The author's name and the integrity of the original work are respected; the translation is clearly labeled as a new Russian translation."
+    },
+    {
+      "element": "1885_print_edition_and_scan",
+      "status": "public_domain",
+      "edition": "C. Marpon et E. Flammarion, Paris, 1885, pp. 73–93",
+      "scan_file_page": "https://commons.wikimedia.org/wiki/File:Maupassant_-_Contes_du_jour_et_de_la_nuit_1885.djvu",
+      "source_institution": "Bibliothèque nationale de France",
+      "scan_license": "Public Domain Mark 1.0",
+      "scan_license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_reuse_reason": "The underlying text and the 1885 edition were published during the author's lifetime; the file page identifies the scan as public domain and the scan is not redistributed as a BookCheef asset.",
+      "embedded_in_book": false
+    },
+    {
+      "element": "wikisource_text_transcription",
+      "status": "CC BY-SA 4.0",
+      "creators": "Wikisource contributors; transcription of the 1885 edition",
+      "exact_revision_url": "https://fr.wikisource.org/w/index.php?title=Contes_du_jour_et_de_la_nuit_(%C3%A9d._Flammarion,_1885)/La_Parure&oldid=15482941",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "commercial_reuse_reason": "CC BY-SA 4.0 permits sharing and adaptation for any purpose, including commercial use, provided attribution, license link, change notice, and ShareAlike are observed.",
+      "attribution": "Guy de Maupassant, La Parure; transcription of the 1885 edition by Wikisource contributors; source page linked above.",
+      "changes": "The French transcription was used as the basis for a complete new Russian translation and editorial formatting."
+    },
+    {
+      "element": "russian_translation",
+      "status": "CC BY-SA 4.0",
+      "creator_and_translator": "BookCheef editorial production, AI-assisted; prepared 2026-11-29",
+      "source_language": "French",
+      "target_language": "Russian",
+      "source_text": "La Parure, 1885 edition transcription, pages 73–93",
+      "third_party_modern_translation_used": false,
+      "commercial_rights_basis": "OpenAI Terms of Use state that, as between OpenAI and the user and to the extent permitted by applicable law, the user owns Output and OpenAI assigns any right, title, and interest it may have in Output. The BookCheef translation is distributed under CC BY-SA 4.0 to comply with the upstream transcription's ShareAlike condition.",
+      "terms_url": "https://openai.com/policies/terms-of-use/",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "Русский перевод подготовлен для BookCheef с использованием ИИ на основе французского текста Guy de Maupassant, La Parure; сторонний современный русский перевод не использовался.",
+      "changes": [
+        "complete translation into Russian",
+        "Russian title and description",
+        "Markdown formatting",
+        "four original reader questions and answers"
+      ],
+      "commercial_use_allowed": true
+    },
+    {
+      "element": "cover",
+      "status": "CC0 1.0",
+      "creator": "BookCheef original vector artwork",
+      "created_for": "BookCheef",
+      "asset_path": "book-publications/assets/2026-11-29-ozherelie-maupassant-cover.svg",
+      "public_repository_path": "public/book-covers/ozherelie-maupassant.svg",
+      "asset_page": "https://github.com/KDNMGames/BookCheef/blob/main/book-publications/assets/2026-11-29-ozherelie-maupassant-cover.svg",
+      "public_url": "https://kdnmgames.github.io/BookCheef/book-covers/ozherelie-maupassant.svg",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_reuse_reason": "Original vector artwork prepared specifically for BookCheef; no third-party image, stock asset, embedded font file, or film still is used. Title and author are in a separate typography panel, not over the illustration.",
+      "embedded_assets": [],
+      "commercial_use_allowed": true
+    },
+    {
+      "element": "description_and_reader_questions",
+      "status": "CC BY-SA 4.0",
+      "creator": "BookCheef editorial production, AI-assisted",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "commercial_use_reason": "Original editorial text created for this BookCheef publication; distributed under the same license as the translated transcription.",
+      "reader_questions_count": 4
+    }
+  ],
+  "jurisdiction_checks": [
+    {
+      "jurisdiction": "France",
+      "result": "public_domain",
+      "law": "Code de la propriété intellectuelle, Article L123-1",
+      "calculation": "Author died 1893; ordinary term runs through the calendar year of death plus 70 years, ending 1963-12-31; public domain from 1964-01-01.",
+      "source": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006278937"
+    },
+    {
+      "jurisdiction": "EU/EEA",
+      "result": "public_domain",
+      "law": "Directive 2006/116/EC, Articles 1 and 7",
+      "calculation": "70 years after the author's death; for a third-country work, protection in Member States may not exceed the term in the country of origin. France is the country of origin and the work entered the public domain there in 1964.",
+      "source": "https://eur-lex.europa.eu/eli/dir/2006/116/oj/eng"
+    },
+    {
+      "jurisdiction": "Germany",
+      "result": "public_domain",
+      "law": "Urheberrechtsgesetz §64",
+      "calculation": "70 years after the author's death; the term ended decades ago.",
+      "source": "https://www.gesetze-im-internet.de/urhg/__64.html"
+    },
+    {
+      "jurisdiction": "Netherlands",
+      "result": "public_domain",
+      "law": "Auteurswet, Article 37",
+      "calculation": "70 years from 1 January following the year of death; the term ended in 1963.",
+      "source": "https://wetten.overheid.nl/jci1.3:c:BWBR0001886&hoofdstuk=III&artikel=37&z=2026-01-01&g=2026-01-01"
+    },
+    {
+      "jurisdiction": "Poland",
+      "result": "public_domain",
+      "law": "Act on Copyright and Related Rights, Article 36",
+      "calculation": "70 years after the death of the author; no coauthor was identified; the term ended decades ago.",
+      "source": "https://isap.sejm.gov.pl/isap.nsf/download.xsp/WDU20220002509/T/D20222509L.pdf"
+    },
+    {
+      "jurisdiction": "United States",
+      "result": "public_domain",
+      "law": "17 U.S.C. §104A; U.S. Copyright Office duration guidance",
+      "calculation": "The work was first published in France in 1884 and had already entered the public domain in its source country by 1 January 1996. It therefore does not meet the source-country-not-public-domain condition for restoration under §104A.",
+      "sources": [
+        "https://www.law.cornell.edu/uscode/text/17/104A",
+        "https://www.copyright.gov/help/faq/faq-duration.html"
+      ]
+    }
+  ],
+  "limitations": [
+    "This is a documented rights review, not legal advice or a guarantee for every country in which the website may be reachable.",
+    "The rights conclusion is recorded for the jurisdictions listed above; additional territories with unusual transition rules must be reviewed separately before making a worldwide rights claim.",
+    "The original work is public domain; the Wikisource transcription and the new Russian translation are separately licensed CC BY-SA 4.0; the original cover is separately released under CC0 1.0.",
+    "No internal story illustrations, comic pages, or visual-novel assets are included."
+  ],
+  "quality_checks": {
+    "json_validated": true,
+    "chapter_count": 1,
+    "chapter_text_nonempty": true,
+    "chapter_word_count_including_attribution": 2377,
+    "chapter_paragraph_count": 143,
+    "questions_count": 4,
+    "placeholder_scan": "passed",
+    "reader_language": "Russian",
+    "cover_count": 1,
+    "internal_illustrations": 0,
+    "file_fields_in_database": "NULL",
+    "is_interactive": false
+  }
+}
