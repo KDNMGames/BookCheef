@@ -57,7 +57,12 @@
       "issue_scan_record": "https://commons.wikimedia.org/wiki/File:Le_Gaulois_17_f%C3%A9vrier_1884.png",
       "issue_scan_original": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Le_Gaulois_17_f%C3%A9vrier_1884.png?utm_campaign=index&utm_content=original&utm_source=commons.wikimedia.org",
       "use_in_book": false,
-      "purpose": "Corroborates first publication date and issue; not embedded in BookCheef."
+      "purpose": "Corroborates first publication date and issue; not embedded in BookCheef.",
+      "bnf_title_record": "https://catalogue.bnf.fr/ark:/12148/cb11941465m",
+      "date_evidence": [
+        "BnF title authority record states the work date 1884, first edition Paris 1884, and publication in Le Gaulois on 17 February 1884.",
+        "Wikimedia Commons file page for Le Gaulois no. 580, 17 February 1884, identifies the first edition of La Parure and links to the Gallica/BnF viewer."
+      ]
     },
     "authorship_and_publication_facts": {
       "author_identified": true,
@@ -66,7 +71,8 @@
       "first_published_during_authors_lifetime": true,
       "posthumous_first_publication": false,
       "source_first_publication_and_1885_edition_are_distinct": true
-    }
+    },
+    "author_record": "https://catalogue.bnf.fr/ark:/12148/cb11915226h"
   },
   "edition_and_transcription": {
     "edition": "Contes du jour et de la nuit",
@@ -83,7 +89,11 @@
     "scan_page_count": 357,
     "scan_license": "Public Domain Mark 1.0",
     "scan_license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "scan_use": "Used as the source edition for the transcription; no scan pages are embedded in BookCheef."
+    "scan_use": "Used as the source edition for the transcription; no scan pages are embedded in BookCheef.",
+    "scan_file_direct_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Maupassant_-_Contes_du_jour_et_de_la_nuit_1885.djvu?utm_campaign=index&utm_content=original&utm_source=commons.wikimedia.org",
+    "scan_file_sha1": "b27b5040b7bc2052bca05101d1fd430f584f9b6d",
+    "scan_file_mime": "image/vnd.djvu",
+    "scan_file_pages": 357
   },
   "rights_elements": [
     {
