@@ -1,0 +1,53 @@
+{
+  "record_type": "supplemental_rights_review",
+  "checked_at": "2026-12-01",
+  "applies_to_publication_key": "bookcheef-2026-12-01-znamenitaya-skachushchaya-lyagushka-kalaveras",
+  "purpose": "Уточнение библиографической идентификации, источника текста и охвата ЕЭЗ без перезаписи основного реестра.",
+  "clarifications": [
+    {
+      "topic": "Первая публикация и оригинальное название",
+      "finding": "Georgetown University Library подтверждает: 18.11.1865 в The Saturday Press (New York) рассказ впервые вышел под названием Jim Smiley and His Jumping Frog. В 1867 году он был включён в первую книгу Твена под названием The Celebrated Jumping Frog of Calaveras County, and Other Sketches.",
+      "sources": [
+        "https://library.georgetown.edu/exhibition/celebrating-twains-jumping-frog",
+        "https://pfaffs.web.lehigh.edu/worksby/54186",
+        "https://www.gutenberg.org/cache/epub/10947/pg10947-images.html"
+      ]
+    },
+    {
+      "topic": "Текст, переведённый для BookCheef",
+      "finding": "Переведён именно текст книжной редакции 1867 года, а не более короткая газетная редакция 1865 года. Основной экземпляр для чтения — Internet Archive item celebratedjumpin00twairich; его OCR URL и PDF URL указаны в основном реестре. OCR содержит титульный лист: Mark Twain; edited by John Paul; C.H. Webb; 1867. Рассказ занимает печатные страницы 7–19.",
+      "sources": [
+        "https://archive.org/details/celebratedjumpin00twairich",
+        "https://archive.org/stream/celebratedjumpin00twairich/celebratedjumpin00twairich_djvu.txt",
+        "https://archive.org/download/celebratedjumpin00twairich/celebratedjumpin00twairich.pdf"
+      ]
+    },
+    {
+      "topic": "Различие между двумя цифровыми сканами",
+      "finding": "Wikimedia Commons page с identifier celebratedjumpin00twai относится к отдельному скану того же издания 1867 года из коллекции New York Public Library. Это не тот же цифровой экземпляр, что IA item celebratedjumpin00twairich, использованный для чтения/OCR. Страница Commons приводится только как дополнительная библиографическая сверка и указание PDM; она не является основанием прав на текст и её изображения не используются.",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:The_celebrated_jumping_frog_of_Calaveras_County_(IA_celebratedjumpin00twai).pdf",
+        "https://archive.org/details/celebratedjumpin00twairich"
+      ],
+      "note": "PDM 1.0 не трактуется как лицензия и не используется вместо самостоятельного расчёта срока охраны."
+    },
+    {
+      "topic": "Редактор и отдельные права издания",
+      "finding": "На титульном листе издания 1867 года указано: Mark Twain, edited by John Paul; издатель C.H. Webb. John Paul — редактор сборника, а не соавтор рассказа. В BookCheef не воспроизводятся предисловие John Paul, его редакторские пояснения, подбор/компоновка сборника, титульный лист, набор, оформление или иллюстрации. Переводится только рассказ Марка Твена.",
+      "sources": [
+        "https://archive.org/stream/celebratedjumpin00twairich/celebratedjumpin00twairich_djvu.txt",
+        "https://library.georgetown.edu/exhibition/celebrating-twains-jumping-frog"
+      ]
+    },
+    {
+      "topic": "Европейская экономическая зона",
+      "finding": "Directive 2006/116/EC о сроках охраны была включена в Annex XVII к Соглашению о ЕЭЗ решением Совместного комитета ЕЭЗ №56/2007 от 08.06.2007. Поэтому общий 70-летний срок статьи 1 применяется в рамках ЕЭЗ. Для идентифицированного автора, умершего 21.04.1910, срок закончился 31.12.1980. Не выявлено специального посмертного первого опубликования, анонимности или соавторства.",
+      "sources": [
+        "https://eur-lex.europa.eu/eli/dec/2007/56(2)/oj",
+        "https://eur-lex.europa.eu/eli/dir/2006/116/oj/eng"
+      ]
+    }
+  ],
+  "rights_conclusion": "Основной вывод о коммерческой возможности воспроизведения и распространения оригинального рассказа в проверенных территориях не изменяется. В BookCheef используется только русский перевод текста 1867 года, оригинальная SVG-обложка CC0 1.0 и редакционные вопросы/описание CC BY-SA 4.0. Скан и изображения изданий не публикуются.",
+  "limitations": "Проверка не является юридическим заключением по каждой стране мира. Для территорий за пределами перечисленных в основном реестре юрисдикций требуется отдельная национальная проверка при выявлении специального более длительного срока."
+}
