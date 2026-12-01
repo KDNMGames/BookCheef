@@ -1,0 +1,189 @@
+{
+  "record_version": 1,
+  "status": "rights_verified_for_checked_jurisdictions",
+  "checked_at": "2026-12-01",
+  "work": {
+    "title_ru": "Знаменитая скачущая лягушка из округа Калаверас",
+    "original_title": "The Celebrated Jumping Frog of Calaveras County",
+    "first_1865_title": "Jim Smiley and His Jumping Frog",
+    "author": "Mark Twain (Samuel Langhorne Clemens)",
+    "author_birth": "1835-11-30",
+    "author_death": "1910-04-21",
+    "author_country": "United States",
+    "authorship": "Один идентифицированный автор. Псевдоним Mark Twain однозначно связан с Samuel Langhorne Clemens. John Paul (Charles Henry Webb) указан редактором сборника, а не соавтором рассказа.",
+    "first_publication": {
+      "date": "1865-11-18",
+      "title": "Jim Smiley and His Jumping Frog",
+      "periodical": "The Saturday Press",
+      "place": "New York, United States",
+      "evidence_urls": [
+        "https://www.gutenberg.org/cache/epub/10947/pg10947-images.html",
+        "https://www.gutenberg.org/cache/epub/19987/pg19987-images.html",
+        "https://library.georgetown.edu/exhibition/celebrating-twains-jumping-frog"
+      ]
+    },
+    "edition_used": {
+      "title": "The Celebrated Jumping Frog of Calaveras County, and Other Sketches",
+      "story_title": "The Celebrated Jumping Frog of Calaveras County",
+      "publisher": "C.H. Webb",
+      "place": "New York, United States",
+      "year": 1867,
+      "editor": "John Paul (Charles Henry Webb)",
+      "printed_pages": "7–19",
+      "scan_record_url": "https://archive.org/details/celebratedjumpin00twairich",
+      "scan_pdf_url": "https://archive.org/download/celebratedjumpin00twairich/celebratedjumpin00twairich.pdf",
+      "scan_ocr_url": "https://archive.org/stream/celebratedjumpin00twairich/celebratedjumpin00twairich_djvu.txt",
+      "scan_file_page": "https://commons.wikimedia.org/wiki/File:The_celebrated_jumping_frog_of_Calaveras_County_(IA_celebratedjumpin00twai).pdf",
+      "notes": "Использована именно книжная редакция 1867 года, страницы 7–19. OCR служил средством чтения; очевидные ошибки распознавания и переносы строк исправлены. Предисловие редактора, оформление сборника и иллюстрации издания не включались."
+    }
+  },
+  "elements": [
+    {
+      "element": "Оригинальный рассказ",
+      "creator": "Mark Twain (Samuel Langhorne Clemens)",
+      "country": "United States",
+      "publication_dates": [
+        "1865-11-18",
+        "1867"
+      ],
+      "rights_basis": "Общественное достояние. Автор умер 21.04.1910; произведение было опубликовано при его жизни, автор идентифицирован, соавторов нет. В США произведения, опубликованные до 01.01.1931, перешли в общественное достояние. В ЕС общий срок жизни автора + 70 лет закончился 31.12.1980; работа не была неопубликованной и не является посмертным первым опубликованием. Национальные проверки ниже подтверждают результат для указанных стран.",
+      "commercial_reproduction": true,
+      "commercial_website_publication": true,
+      "commercial_public_distribution": true,
+      "source_urls": [
+        "https://archive.org/details/celebratedjumpin00twairich",
+        "https://archive.org/stream/celebratedjumpin00twairich/celebratedjumpin00twairich_djvu.txt",
+        "https://www.gutenberg.org/cache/epub/10947/pg10947-images.html"
+      ],
+      "attribution": "Марк Твен (Сэмюэл Лэнгхорн Клеменс), оригинал The Celebrated Jumping Frog of Calaveras County.",
+      "limitations": "Не использованы редакторское предисловие, творческая компоновка сборника, чужие иллюстрации или современное оформление."
+    },
+    {
+      "element": "Издание 1867 года и скан",
+      "creator": "Текст рассказа — Mark Twain; редактор сборника — John Paul (Charles Henry Webb); издатель — C.H. Webb",
+      "country": "United States",
+      "publication_date": "1867",
+      "rights_basis": "Скан используется только для чтения и сверки текста, не публикуется в BookCheef и не встраивается в книгу. Страница файла Wikimedia Commons указывает PDM 1.0 и общественное достояние, но PDM не используется как единственное юридическое основание. Основание для использования самого рассказа — истёкший срок охраны оригинального произведения в проверенных юрисдикциях.",
+      "commercial_republication_of_scan": "Не производится",
+      "source_urls": [
+        "https://archive.org/details/celebratedjumpin00twairich",
+        "https://commons.wikimedia.org/wiki/File:The_celebrated_jumping_frog_of_Calaveras_County_(IA_celebratedjumpin00twai).pdf"
+      ],
+      "file_url": "https://archive.org/download/celebratedjumpin00twairich/celebratedjumpin00twairich.pdf",
+      "attribution": "C.H. Webb, New York, 1867; редактор John Paul; цифровой экземпляр New York Public Library / Internet Archive."
+    },
+    {
+      "element": "Русский перевод",
+      "creator": "Редакция BookCheef; ИИ-ассистированный перевод, 2026-12-01",
+      "country": "Цифровая редакционная подготовка BookCheef",
+      "publication_date": "2026-12-01",
+      "source_language": "English",
+      "target_language": "Russian",
+      "rights_basis": "Перевод выполнен непосредственно с текста общественного достояния издания 1867 года. Современный сторонний перевод не использовался. Перевод добровольно распространяется по CC BY-SA 4.0 в той мере, в какой к нему применимо авторское право; лицензия прямо разрешает коммерческое копирование и адаптацию при атрибуции и ShareAlike.",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_url": "https://archive.org/stream/celebratedjumpin00twairich/celebratedjumpin00twairich_djvu.txt",
+      "changes": "Полный перевод на русский язык; сохранены структура, последовательность событий, диалоги и финал. Исправлены только очевидные OCR-артефакты и переносы строк. Разговорная речь Саймона Уилера передана русским разговорным регистром.",
+      "attribution": "Марк Твен, «Знаменитая скачущая лягушка из округа Калаверас». Русский перевод редакции BookCheef (ИИ-ассистированный), 2026; по изданию 1867 года. CC BY-SA 4.0."
+    },
+    {
+      "element": "Обложка",
+      "creator": "BookCheef editorial process; оригинальная SVG-векторная иллюстрация, вручную составленная без сторонних изображений",
+      "country": "Цифровая редакционная подготовка BookCheef",
+      "publication_date": "2026-12-01",
+      "source_file_url": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/book-publications/assets/2026-12-01-znamenitaya-skachushchaya-lyagushka-cover.svg",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "third_party_assets": [],
+      "fonts": "Только системные serif-шрифты; внешние файлы шрифтов не подключаются.",
+      "commercial_use": true,
+      "attribution": "BookCheef — оригинальная векторная обложка, CC0 1.0. Атрибуция не обязательна, но желательна.",
+      "notes": "Иллюстрация расположена в верхней области. Название и автор вынесены в отдельную нижнюю типографическую область."
+    },
+    {
+      "element": "Описание и вопросы читателю",
+      "creator": "Редакция BookCheef",
+      "country": "Цифровая редакционная подготовка BookCheef",
+      "publication_date": "2026-12-01",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "commercial_use": true,
+      "attribution": "BookCheef, редакционные материалы к рассказу Марка Твена, CC BY-SA 4.0."
+    }
+  ],
+  "jurisdiction_checks": [
+    {
+      "territory": "Европейский союз",
+      "basis": "Directive 2006/116/EC, Articles 1(1)–(2) and 8: 70 лет после смерти автора, расчёт с 1 января следующего года. Смерть в 1910 году означает окончание срока 31.12.1980. Article 4 о первом посмертном опубликовании не применяется: рассказ опубликован при жизни автора. Article 5 о критических и научных изданиях не используется: в BookCheef не воспроизводится научный аппарат.",
+      "result": "Public domain for the original story",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2006/116/oj/eng"
+    },
+    {
+      "territory": "Germany",
+      "basis": "UrhG §§64 and 69: 70 лет после смерти, расчёт по окончании календарного года. §§70–71 проверены: это не научное критическое издание и не впервые опубликованное после смерти произведение; редакторское предисловие и оформление сборника не используются.",
+      "result": "Public domain for the original story",
+      "source_urls": [
+        "https://www.gesetze-im-internet.de/urhg/__64.html",
+        "https://www.gesetze-im-internet.de/urhg/__69.html",
+        "https://www.gesetze-im-internet.de/urhg/__70.html",
+        "https://www.gesetze-im-internet.de/urhg/__71.html"
+      ]
+    },
+    {
+      "territory": "Netherlands",
+      "basis": "Auteurswet Article 37: 70 лет с 1 января года после смерти автора. Article 42: в Нидерландах нельзя ссылаться на авторское право, срок которого истёк в стране происхождения произведения. Рассказ опубликован при жизни автора.",
+      "result": "Public domain for the original story",
+      "source_url": "https://www.wetten-overheid.nl/wet/BWBR0001886"
+    },
+    {
+      "territory": "Poland",
+      "basis": "Ustawa o prawie autorskim i prawach pokrewnych, Articles 36 and 39: 70 лет после смерти автора, исчисление полными годами после года смерти. Article 2 о переводах и переработках не препятствует переводу, поскольку имущественные права на оригинал истекли.",
+      "result": "Public domain for the original story",
+      "source_url": "https://api.sejm.gov.pl/eli/acts/DU/1994/83/text/U/D19940083Lj.pdf"
+    },
+    {
+      "territory": "United States",
+      "basis": "U.S. Copyright Office states that all works published in the United States before 01.01.1931 are in the public domain because the copyright term has expired. The story was published in 1865 and in book form in 1867.",
+      "result": "Public domain for the original story",
+      "source_url": "https://www.copyright.gov/what-is-copyright/"
+    },
+    {
+      "territory": "United Kingdom",
+      "basis": "Copyright, Designs and Patents Act 1988, section 12(2): 70 years after the end of the year of death. Section 12(6) addresses works of foreign origin and the term in the country of origin. The source work is public domain in the United States.",
+      "result": "Public domain for the original story",
+      "source_url": "https://www.legislation.gov.uk/ukpga/1988/48/section/12"
+    },
+    {
+      "territory": "Russia",
+      "basis": "ГК РФ, статья 1281: общий срок 70 лет после смерти. Переходное правило Федерального закона №231-ФЗ сохраняет новый срок только если прежний 50-летний срок не истёк к 01.01.1993. Для автора, умершего в 1910 году, прежний 50-летний срок завершился 31.12.1960, до указанной даты; продления по посмертной первой публикации или реабилитации не применяются.",
+      "result": "Public domain for the original story",
+      "source_urls": [
+        "https://www.consultant.ru/document/cons_doc_LAW_64629/675b81f0bc9b8ecd68ea332ecfd9d1562541fb98/",
+        "https://www.consultant.ru/document/cons_doc_LAW_64645/"
+      ]
+    }
+  ],
+  "exclusions": [
+    "Не использованы иллюстрации True Williams или другие изображения из издания 1867 года.",
+    "Не использованы современные обложки, кадры фильмов, сканы страниц или сторонние переводы.",
+    "Редакторское предисловие и творческий подбор произведений в сборнике 1867 года не воспроизводятся.",
+    "Project Gutenberg 1920 collection использовался только как независимая справочная сверка библиографической атрибуции; его редакторское введение и оформление не копировались."
+  ],
+  "attribution_block": {
+    "author": "Марк Твен (Сэмюэл Лэнгхорн Клеменс)",
+    "work": "Знаменитая скачущая лягушка из округа Калаверас",
+    "original_title": "The Celebrated Jumping Frog of Calaveras County",
+    "edition": "C.H. Webb, New York, 1867, pp. 7–19",
+    "translation": "Русский перевод редакции BookCheef (ИИ-ассистированный), 2026-12-01",
+    "translation_license": "CC BY-SA 4.0",
+    "translation_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "cover": "Оригинальная обложка BookCheef, CC0 1.0",
+    "cover_license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "modifications": "Полный перевод на русский язык; исправлены очевидные ошибки OCR и переносы строк; сохранены структура и финал."
+  },
+  "review_limitations": [
+    "Проверка охватывает перечисленные юрисдикции и не является юридическим заключением по всем странам мира.",
+    "Моральные права и право на указание авторства соблюдаются; автор и оригинальное название указаны.",
+    "Публично размещается только текст рассказа, оригинальная обложка и редакционные вопросы; скан 1867 года не публикуется."
+  ]
+}
