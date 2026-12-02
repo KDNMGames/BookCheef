@@ -1,0 +1,47 @@
+{
+  "record_version": 1,
+  "record_type": "publication_receipt",
+  "checked_at": "2026-12-02",
+  "title": "Филипок",
+  "author": "Лев Николаевич Толстой (1828–1910)",
+  "status": "published_catalog_verified_site_display_unverified",
+  "supabase": {
+    "project_id": "wendffewxxmnaglfksfg",
+    "table": "public.books",
+    "id": "36dd4b9b-5615-471d-bdcb-495eef6a3bfb",
+    "publication_key": "tolstoy-filipok-1875-ru",
+    "insert_result": "INSERT выполнен; ON CONFLICT по publication_key; создана одна строка."
+  },
+  "verification": {
+    "select_by_publication_key": true,
+    "row_in_book_catalog": true,
+    "is_free": true,
+    "is_interactive": false,
+    "cover_url_returned_by_catalog": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/book-publications/assets/2026-12-02-filipok-cover.svg",
+    "direct_public_site_rendering_checked": false,
+    "site_check_note": "Попытка открыть https://kdnmgames.github.io/BookCheef/ и /index.html через доступный просмотрщик завершилась ошибкой недоступности URL. Поэтому отображение в браузере не подтверждено; подтверждено наличие строки в public.book_catalog."
+  },
+  "files": {
+    "final_package": "book-publications/inbox/2026-12-02-filipok-final.json",
+    "rights_record": "book-publications/license-records/2026-12-02-filipok-final.json",
+    "cover_asset": "book-publications/assets/2026-12-02-filipok-cover.svg",
+    "preliminary_draft_not_used": "book-publications/inbox/2026-12-02-filipok.json"
+  },
+  "jurisdiction_addendum": {
+    "territory": "United States",
+    "basis": "Уточнение к первоначальной записи: 17 U.S.C. §104A(h)(6)(B) определяет restored work как произведение, которое не находится в общественном достоянии в стране происхождения вследствие истечения срока. По российскому переходному правилу для смерти автора в 1910 году прежний 50-летний срок закончился 31.12.1960, поэтому к 01.01.1996 произведение уже было в общественном достоянии в стране происхождения и не удовлетворяет условию восстановления по §104A. 17 U.S.C. §304(a) относится к авторским правам, первый срок которых ещё действовал на 01.01.1978; для издания 1875 года такой срок не сохранялся. Первое опубликование было в 1875 году при жизни автора.",
+    "result": "Общественное достояние оригинального рассказа; современная транскрипция отдельно используется по CC BY-SA 4.0.",
+    "source_urls": [
+      "https://uscode.house.gov/us/usc/119-124/t17/s104A/",
+      "https://uscode.house.gov/us/usc/t17/s304/",
+      "https://rpn.gov.ru/upload/iblock/f44/1iugdsqq7ksqhdhubv501xp5kp5lyli0/Grazhdanskiy-kodeks-Rossiyskoy-Federatsii-_chast-chetvertaya_-ot-18.12.2006-N-230_FZ.pdf#page=55",
+      "https://legalacts.ru/sud/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-23042019-n-10/"
+    ]
+  },
+  "notes": [
+    "Публикация выполнена только точечным INSERT через доверенный Supabase MCP.",
+    "Существующие книги, схема, Storage, Edge Functions, RLS и секреты не изменялись.",
+    "Никакие сканы или сторонние изображения в Storage не загружались.",
+    "Визуальная проверка публичного сайта остаётся незавершённой; не считать наличие в book_catalog доказательством фактической отрисовки страницы."
+  ]
+}
