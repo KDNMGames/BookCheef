@@ -1,0 +1,43 @@
+{
+  "status": "rights_unverified",
+  "reviewed_at": "2026-12-05",
+  "work": "Сказка о мёртвой царевне и о семи богатырях",
+  "author": "Александр Сергеевич Пушкин",
+  "work_dates": {
+    "written": "осень 1833",
+    "first_publication": "1834",
+    "author_death": 1837
+  },
+  "text_rights": {
+    "provisional_basis": "Public domain based on author death in 1837 and first publication in 1834; no modern translation involved.",
+    "source_page": "https://ilibrary.ru/text/457/function.file-exists/index.html",
+    "transcription_source": "https://ru.wikisource.org/wiki/Сказка_о_мертвой_царевне_и_о_семи_богатырях_(Пушкин)",
+    "caveat": "Wikisource identifies a modern collected-edition source. Do not copy its editorial apparatus or assume its transcription has no separate rights; transcribe/collate against the 1834 primary edition."
+  },
+  "illustrated_edition": {
+    "publisher": "А. Д. Ступин",
+    "place": "Москва, Российская империя",
+    "year": 1889,
+    "pages": 32,
+    "illustrator": "М. В. Нестеров",
+    "scan_source": "https://arch.rgdb.ru/xmlui/handle/123456789/34360#page/0/mode/2up",
+    "example_file": "https://commons.wikimedia.org/wiki/File:Сказка_о_мертвой_царевне_и_семи_богатырях_01.jpg",
+    "example_license": "PD-RusEmpire (as stated on the individual Commons file page)",
+    "attribution": "А. С. Пушкин; иллюстрации М. В. Нестеров; издание А. Д. Ступина, Москва, 1889. Digital scan source: Российская государственная детская библиотека / Wikimedia Commons individual file page as applicable.",
+    "unresolved": "Need page-by-page file URLs and individual rights-page verification for every image used. A scan host's availability is not a license. The 1889 first-edition status and territorial term analysis must be documented for EU/EEA and other accessible territories."
+  },
+  "commercial_use_assessment": "Not approved yet. No material is published or uploaded. The underlying text is a strong public-domain candidate; the exact text witness, 1889 scan and each individual image still require a documented element-level chain of rights and direct-file verification.",
+  "exclusions": [
+    "No modern cover or later illustrations.",
+    "No modern critical apparatus, notes or commentary.",
+    "No public URL inserted into BookCheef.",
+    "No Supabase write performed."
+  ],
+  "source_urls": [
+    "https://ilibrary.ru/text/457/function.file-exists/index.html",
+    "https://ru.wikisource.org/wiki/Сказка_о_мертвой_царевне_и_о_семи_богатырях_(Пушкин)",
+    "https://arch.rgdb.ru/xmlui/handle/123456789/34360#page/0/mode/2up",
+    "https://commons.wikimedia.org/wiki/File:Сказка_о_мертвой_царевне_и_семи_богатырях_01.jpg",
+    "https://eur-lex.europa.eu/eli/dir/2006/116/2011-10-31/eng"
+  ]
+}
