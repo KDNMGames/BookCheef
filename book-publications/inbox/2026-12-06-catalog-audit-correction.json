@@ -1,0 +1,10 @@
+{
+  "reviewed_at": "2026-12-06",
+  "correction_to_2026_12_05_report": {
+    "title": "Сказка о мёртвой царевне и о семи богатырях",
+    "previous_report_claim": "Кандидат не найден в public.books и не является дублем.",
+    "verified_database_fact": "В public.books и public.book_catalog уже присутствует строка с id db9c4dfb-35d6-4511-bc4b-33f12c468efc, title «Сказка о мёртвой царевне и о семи богатырях», author «Александр Сергеевич Пушкин», age 12+, genre «Литературная сказка в стихах», publication_key NULL.",
+    "consequence": "Кандидат 2026-12-05 нельзя рассматривать как новую публикацию. Никаких UPDATE/DELETE не выполнялось; существующая строка оставлена без изменений.",
+    "verification_queries": "Read-only SELECT against public.books and public.book_catalog on 2026-12-06."
+  }
+}
