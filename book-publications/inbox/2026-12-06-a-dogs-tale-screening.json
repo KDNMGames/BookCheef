@@ -1,0 +1,98 @@
+{
+  "status": "prepared_not_published",
+  "reviewed_at": "2026-12-06",
+  "title": "Собачья история",
+  "original_title": "A Dog's Tale",
+  "author": "Марк Твен (Сэмюэл Лэнгхорн Клеменс, 1835–1910)",
+  "format": "обычный рассказ; планируется полный самостоятельный перевод на русский",
+  "language": "ru",
+  "age": "12+ (предварительно; требуется редакционная оценка эмоционально тяжёлых сцен)",
+  "genre": "классическая американская проза; рассказ о животных",
+  "series": "",
+  "publication_status": "prepared_not_published",
+  "publication_key": null,
+  "supabase_id": null,
+  "duplicate_check": {
+    "result": "В public.books и public.book_catalog не найдено совпадений по русскому названию «Собачья история», «История собаки» или английскому A Dog's Tale.",
+    "checked_at": "2026-12-06",
+    "note": "Проверка точного названия; перед будущей публикацией требуется повторный поиск по вариантам транслитерации и автору."
+  },
+  "work_identification": {
+    "first_publication": "Harper's Magazine, December 1903",
+    "book_edition": "The $30,000 Bequest, and Other Stories, Harper and Brothers, 1906; Project Gutenberg eBook 142 identifies this collection and includes A Dog's Tale in its contents.",
+    "author_death": "1910-04-21",
+    "word_count_estimate": 4385,
+    "chapters_or_sections": 3
+  },
+  "rights_summary": {
+    "original_work": "Сильное основание для общественного достояния: произведение впервые опубликовано в США в 1903 году; U.S. Copyright Office states that works published in the United States before 1931 are currently public domain. Mark Twain died 21 April 1910; the EU Directive 2006/116/EC Article 1 sets the ordinary term at life plus 70 years. This supports expiry in EU/EEA under the ordinary author-term rule, but does not by itself resolve every country's conflict-of-laws, comparison-of-terms, transition or special-rule analysis.",
+    "text_witness": "Project Gutenberg eBook 142 is the preferred candidate text witness because it identifies the 1906 Harper and Brothers collection, includes A Dog's Tale, and states public domain in the USA. Its volunteer transcription must still be collated against the 1906 source edition before adopting the exact text. Do not copy the Library of America 1992 PDF: its page expressly identifies a 1992 copyrighted reprint.",
+    "translation": "A new Russian translation must be created directly from the verified public-domain English source. No third-party modern translation is authorized for use.",
+    "cover": "No cover selected. A newly authored, text-free SVG illustration could be created separately; it must not reuse protected artwork. A usable stable cover URL and provenance record are still missing.",
+    "illustrations": "No third-party illustrations selected. Text-only package would avoid separate illustration rights, but BookCheef's required cover_url remains a publication blocker.",
+    "commercial_use_decision": "Not approved for publication yet. The underlying work has a strong public-domain basis in the US and EU/EEA, but exact source collation, Russian translation QA, country-by-country territorial review, and cover URL/provenance remain incomplete."
+  },
+  "blockers": [
+    "Collate the full Project Gutenberg transcription against the 1906 Harper and Brothers source edition; exclude modern editorial matter.",
+    "Prepare and proofread a complete Russian translation, including title and metadata; do not publish English-only content.",
+    "Document the applicable term and any comparison-of-terms/transition rules for each intended territory beyond the preliminary US and EU/EEA assessment.",
+    "Create a separate original cover illustration without text and establish a stable public URL plus creator/provenance record.",
+    "Repeat duplicate checks immediately before any publication."
+  ],
+  "sources": [
+    {
+      "type": "primary_collection_catalog_and_text_witness",
+      "url": "https://www.gutenberg.org/ebooks/142",
+      "note": "Project Gutenberg record for The $30,000 Bequest, and Other Stories; author Mark Twain 1835–1910; collection published 1906; contents include A Dog's Tale; page states public domain in the USA."
+    },
+    {
+      "type": "first_publication_and_text_context",
+      "url": "https://guerillatype.com/stories/a-dogs-tale/",
+      "note": "Identifies A Dog's Tale as 1903, first published in Harper's Magazine, Vol. 108; used only as corroborating bibliographic lead, not as the text to reproduce."
+    },
+    {
+      "type": "author_death_date",
+      "url": "https://marktwainmuseum.org/learn-with-us/twain-faqs/",
+      "note": "Mark Twain Boyhood Home & Museum states he died April 21, 1910."
+    },
+    {
+      "type": "eu_copyright_term_primary_law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32006L0116",
+      "note": "Directive 2006/116/EC, Article 1: ordinary author term life plus 70 years; Article 7 must also be assessed for works originating outside the EU."
+    },
+    {
+      "type": "us_copyright_term_primary_source",
+      "url": "https://www.copyright.gov/help/faq/faq-duration.html",
+      "note": "US Copyright Office explains that term for pre-1978 works varies by publication date and other factors; requires more than a generic life-plus-70 assumption."
+    },
+    {
+      "type": "us_public_domain_cutoff_primary_source",
+      "url": "https://copyright.gov/what-is-copyright/",
+      "note": "US Copyright Office states works published in the United States before January 1, 1931 are in the public domain."
+    },
+    {
+      "type": "excluded_modern_reprint",
+      "url": "https://loa-shared.s3.amazonaws.com/static/pdf/Twain_Dogs-Tale.pdf",
+      "note": "Explicitly reprinted from a 1992 Library of America volume and marked ©1992; excluded from source materials."
+    }
+  ],
+  "planned_bookcheef_fields": {
+    "format": "bookcheef-story",
+    "version": 1,
+    "title": "Собачья история",
+    "author": "Марк Твен",
+    "age": "12+ (предварительно)",
+    "genre": "Классическая литература; рассказ",
+    "series": "",
+    "is_free": true,
+    "chapters": [],
+    "questions": [],
+    "cover_url": null
+  },
+  "publication": {
+    "published": false,
+    "supabase_id": null,
+    "publication_key": null,
+    "site_verified": false
+  }
+}
