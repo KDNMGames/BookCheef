@@ -1,0 +1,59 @@
+{
+  "status": "rights_unverified",
+  "reviewed_at": "2026-12-06",
+  "work": "A Dog's Tale / «Собачья история»",
+  "author": "Samuel Langhorne Clemens (Mark Twain), 1835–1910",
+  "publication_history": {
+    "first_publication": "Harper's Magazine, December 1903",
+    "candidate_edition": "The $30,000 Bequest, and Other Stories, Harper and Brothers, 1906",
+    "candidate_text_source": "https://www.gutenberg.org/ebooks/142"
+  },
+  "rights_matrix": [
+    {
+      "element": "original English work",
+      "status": "strong_public_domain_basis_not_final_territorial_clearance",
+      "basis": "US publication 1903; U.S. Copyright Office pre-1931 rule; author died 1910; EU ordinary term life+70 expired",
+      "remaining": "country-specific conflict-of-laws/comparison-of-terms and special rules"
+    },
+    {
+      "element": "1906 text edition/transcription",
+      "status": "unverified",
+      "basis": "Gutenberg catalog identifies the 1906 collection and public-domain status in the USA",
+      "remaining": "collate transcription against the 1906 edition; separate editorial/transcription layer not yet cleared"
+    },
+    {
+      "element": "Russian translation",
+      "status": "not_created",
+      "basis": "must be translated anew from verified original",
+      "remaining": "complete translation and proofreading"
+    },
+    {
+      "element": "cover",
+      "status": "not_selected",
+      "basis": "planned original text-free SVG",
+      "remaining": "create asset, provenance record, stable URL"
+    },
+    {
+      "element": "interior illustrations",
+      "status": "none_selected",
+      "basis": "text-only planned",
+      "remaining": "none if omitted"
+    }
+  ],
+  "commercial_use_assessment": "Do not publish yet. The original work appears to have expired copyright in the United States and under the ordinary EU/EEA author-term rule, but the exact text witness, translation, cover and territorial clearance are not complete.",
+  "attribution_if_cleared": "Марк Твен (Сэмюэл Лэнгхорн Клеменс), «Собачья история» (A Dog's Tale), впервые опубликовано в Harper's Magazine, декабрь 1903; русский перевод подготовлен заново для BookCheef. Источник сверенного оригинального текста и сведения об издании указать после завершения колляции.",
+  "prohibited_sources_or_uses": [
+    "Do not use the 1992 Library of America PDF; its page explicitly states ©1992.",
+    "Do not reuse a modern Russian translation without separate commercial rights proof.",
+    "Do not infer that Project Gutenberg's free download alone clears all territories or every editorial layer."
+  ],
+  "sources": [
+    "https://www.gutenberg.org/ebooks/142",
+    "https://guerillatype.com/stories/a-dogs-tale/",
+    "https://marktwainmuseum.org/learn-with-us/twain-faqs/",
+    "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32006L0116",
+    "https://www.copyright.gov/help/faq/faq-duration.html",
+    "https://copyright.gov/what-is-copyright/",
+    "https://loa-shared.s3.amazonaws.com/static/pdf/Twain_Dogs-Tale.pdf"
+  ]
+}
