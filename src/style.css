@@ -780,7 +780,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
     }
     58%{
       opacity:1;
-      transform:translate3d(calc(var(--deck-x,0)*-.035),-7px,0) rotate(calc(var(--deck-tilt,0deg)*-.08)) scale(1.025);
+      transform:translate3d(0,-7px,0) rotate(0) scale(1.025);
       filter:blur(0);
     }
     78%{
