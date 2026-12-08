@@ -2104,3 +2104,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   outline-color:rgba(139,98,46,.55)!important;
   box-shadow:0 0 0 3px rgba(139,98,46,.16)!important;
 }
+
+/* ЛитоСфера — фирменный знак в шапке и подвале */
+.brand img{width:48px;height:48px;object-fit:contain;flex:0 0 48px;border-radius:50%;filter:drop-shadow(0 0 8px rgba(212,180,119,.22))}
+.footer-brand img{width:64px;height:64px;flex-basis:64px}
+@media(max-width:600px){.brand img{width:42px;height:42px;flex-basis:42px}.footer-brand img{width:56px;height:56px;flex-basis:56px}}
