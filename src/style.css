@@ -1738,3 +1738,136 @@ footer{border-top:1px solid rgba(225,234,248,.12);background:rgba(8,12,20,.3)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* BOOKCHEEF — warm luxury glass palette */
+:root{
+  --bc-ink:#f4f0e8;
+  --bc-muted:#b9b0a2;
+  --bc-line:rgba(222,194,145,.17);
+  --bc-glass:rgba(255,248,235,.055);
+  --bc-glass-strong:rgba(255,248,235,.095);
+  --bc-glass-edge:rgba(230,204,158,.28);
+  --bc-shadow:0 20px 58px rgba(0,0,0,.38);
+  --bc-blue:#d4b477;
+  --bc-blue-strong:#f0d9a9;
+  --accent:#c6a36a;
+}
+html{background:#09090d}
+body{
+ color:#f4f0e8;
+ background:
+  radial-gradient(ellipse at 12% -8%,rgba(198,163,106,.17),transparent 42%),
+  radial-gradient(ellipse at 90% 22%,rgba(126,91,48,.13),transparent 36%),
+  linear-gradient(145deg,#09090d 0%,#17141a 50%,#0b0a0d 100%);
+}
+.app{
+ color:#f4f0e8;
+ background:
+  radial-gradient(ellipse at 15% 0%,rgba(198,163,106,.10),transparent 38%),
+  radial-gradient(ellipse at 92% 40%,rgba(185,157,120,.07),transparent 32%),transparent;
+}
+::selection{background:rgba(198,163,106,.34);color:#fff}
+:focus-visible{outline-color:rgba(226,192,130,.95)!important}
+.top{
+ background:linear-gradient(120deg,rgba(43,35,27,.82),rgba(22,19,19,.76));
+ border-color:rgba(222,194,145,.17);
+ box-shadow:0 12px 40px rgba(0,0,0,.25),inset 0 1px rgba(255,248,235,.1);
+}
+.top:after{background:linear-gradient(90deg,transparent,rgba(218,183,119,.42),rgba(230,204,158,.24),transparent)}
+.top>.brand{color:#f4ead8}
+.top>.brand img,.top>.brand .brand-mark{
+ border-color:rgba(218,183,119,.42);
+ background:linear-gradient(145deg,rgba(198,163,106,.22),rgba(255,248,235,.035));
+ color:#e4c58f;
+}
+.top .nav-menu-trigger,.top>.header-account-link{
+ border-color:rgba(218,183,119,.36);
+ color:#f0e4cf;
+ background:linear-gradient(145deg,rgba(198,163,106,.19),rgba(255,248,235,.045));
+ box-shadow:inset 0 1px rgba(255,248,235,.18),0 7px 20px rgba(0,0,0,.18);
+}
+.top .nav-menu-trigger:hover,.top .nav-menu-trigger.is-open,.top>.header-account-link:hover{
+ color:#fff8eb;border-color:rgba(235,204,148,.72);
+ background:linear-gradient(145deg,rgba(198,163,106,.31),rgba(255,248,235,.08));
+}
+.top .nav-menu-panel{background:rgba(32,26,23,.93);border-color:rgba(218,183,119,.28)}
+.hero h1,.section-head h2{color:#f5eee2}
+.hero p,.detail-copy>p{color:#c6bcae}
+.eyebrow{color:#d6b77d}
+.count{color:#a99d8d}
+.ghost,.cookie-reject,.back-link,.detail-meta button,.text-action{
+ border-color:rgba(224,197,150,.22);
+ color:#e9decc;
+ background:linear-gradient(145deg,rgba(255,248,235,.09),rgba(198,163,106,.035));
+ box-shadow:inset 0 1px rgba(255,248,235,.13),0 5px 16px rgba(0,0,0,.14);
+}
+.ghost:hover,.cookie-reject:hover,.back-link:hover,.detail-meta button:hover,.text-action:hover{
+ color:#fff8eb;border-color:rgba(226,192,130,.62);
+ background:linear-gradient(145deg,rgba(198,163,106,.23),rgba(255,248,235,.06));
+}
+.primary,.hero-cta,.buy,.cookie-accept,.pro-book-cta,.account-admin-entry,.app-download-button{
+ border-color:rgba(255,231,187,.48);
+ color:#1c160d;
+ background:linear-gradient(145deg,#f0d9a9,#d2ad70 58%,#a98248);
+ box-shadow:inset 0 1px rgba(255,255,255,.72),0 9px 24px rgba(111,77,33,.28);
+}
+.primary:hover,.hero-cta:hover,.buy:hover,.cookie-accept:hover,.pro-book-cta:hover,.account-admin-entry:hover,.app-download-button:hover{
+ color:#171108;background:linear-gradient(145deg,#f8e8c5,#e0bd82 60%,#bb9459);
+ box-shadow:inset 0 1px rgba(255,255,255,.88),0 13px 30px rgba(133,94,42,.32);
+}
+.filters button{border-color:rgba(224,197,150,.17);color:#d7cbbb;background:rgba(255,248,235,.04)}
+.filters button:hover,.filters button.active{
+ border-color:rgba(226,192,130,.55);color:#fff7e8;
+ background:linear-gradient(145deg,rgba(198,163,106,.26),rgba(255,248,235,.07));
+}
+.search-box,.panel,.account-panel,.stat-card,.collection-card,.collection-card-wrap,
+.promo-admin-panel,.app-download-panel,.profile-book,.profile-list-row,
+.book-review-form,.book-reviews,.pro-book-gate-card,.success-dialog{
+ border-color:rgba(224,197,150,.16);
+ background:linear-gradient(145deg,rgba(255,248,235,.075),rgba(198,163,106,.025));
+}
+.search-box{background:rgba(255,248,235,.045);border-color:rgba(224,197,150,.18)}
+.search-box input{color:#f4f0e8}
+.panel-title,.stat-card svg{color:#d6b77d}
+.panel-title h2,.login h2,.panel h2,.stat-card b{color:#f4f0e8}
+.panel-hint,.login p,.stat-card span{color:#b9b0a2}
+.empty{border-color:rgba(224,197,150,.24);color:#b9b0a2}
+.warning{border-radius:17px;background:rgba(198,163,106,.09);border-color:rgba(218,183,119,.32)}
+.book-front,.book-back{border-color:rgba(230,204,158,.2)}
+.book-back{background:linear-gradient(155deg,rgba(49,39,31,.98),rgba(20,17,17,.99));border-color:rgba(218,183,119,.2)}
+.book-back h3{color:#f4ead8}.book-back p{color:#c9bdad}
+.new-tag{color:#fff4df;background:rgba(57,43,27,.68);border-color:rgba(230,204,158,.4)}
+.favorite-btn{background:rgba(31,23,18,.52);border-color:rgba(230,204,158,.38)}
+.catalog-tag{border-color:rgba(224,197,150,.18);background:rgba(255,248,235,.05);color:#e9decc}
+.catalog-tag:hover,.catalog-tag:focus-visible{border-color:rgba(226,192,130,.6);background:rgba(198,163,106,.17);color:#fff8eb}
+.newest .book-inner{box-shadow:0 0 0 1px rgba(218,183,119,.42),0 0 32px rgba(198,163,106,.16)}
+.newest:before{background:#c6a36a;opacity:.15}
+.pro-book-card .book-front{border-color:rgba(224,194,133,.72)}
+.detail-meta{color:#b9b0a2}
+.profile-tabs button,.book-visibility-tabs button,.admin-section-tabs button{
+ border-color:rgba(224,197,150,.16);color:#d7cbbb;background:rgba(255,248,235,.04)
+}
+.profile-tabs button.active,.book-visibility-tabs button.active,.admin-section-tabs button.active{
+ border-color:rgba(218,183,119,.5);color:#fff5e2;background:rgba(198,163,106,.17)
+}
+.login input,.editor input,.editor textarea,.settings-grid input:not([type=color]):not([type=checkbox]),.settings-grid textarea,
+.editor select,.settings-grid select,.section-add input,.section-add select{
+ color:#f4f0e8;background:rgba(12,10,10,.62);border-color:rgba(224,197,150,.18)
+}
+.login input:focus,.editor input:focus,.editor textarea:focus,.settings-grid input:focus,.settings-grid textarea:focus,.editor select:focus,.section-add input:focus{
+ border-color:rgba(218,183,119,.68);box-shadow:0 0 0 4px rgba(198,163,106,.11)
+}
+.login label,.editor label,.settings-grid label{color:#d7cbbb}
+.manage-item{border-color:rgba(224,197,150,.13);background:rgba(255,248,235,.035)}
+.manage-info b{color:#f1e7d7}.manage-info small{color:#b9b0a2}
+.section-chip-group span,.section-chip{border-color:rgba(224,197,150,.17);background:rgba(255,248,235,.05);color:#e9decc}
+.toast{color:#21180d;background:linear-gradient(145deg,#f0d9a9,#c9a267);border-color:rgba(255,231,187,.4)}
+.cookie-consent{background:rgba(35,27,22,.91);border-color:rgba(224,197,150,.22)}
+.socials a{border-color:rgba(224,197,150,.2);background:rgba(255,248,235,.045)}
+.socials a:hover{border-color:rgba(218,183,119,.62);color:#f0d9a9;background:rgba(198,163,106,.13)}
+footer{border-top-color:rgba(224,197,150,.13);background:rgba(8,7,7,.34)}
+.copyright{border-top-color:rgba(224,197,150,.1);color:#8f8578}
+*{scrollbar-color:rgba(198,163,106,.38) rgba(255,248,235,.035)}
+::-webkit-scrollbar-thumb{background:rgba(198,163,106,.34);background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(218,183,119,.52);background-clip:padding-box}
