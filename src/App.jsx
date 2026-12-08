@@ -35,17 +35,16 @@ async function compressProfileAvatar(file){
  try{bitmap=await createImageBitmap(file);}catch{throw new Error('Не удалось открыть изображение. Попробуй JPG, PNG или WebP.');}
  try{
   const side=Math.min(bitmap.width,bitmap.height),sx=Math.round((bitmap.width-side)/2),sy=Math.round((bitmap.height-side)/2);
-  for(const target of [192,144]){
+  for(const target of [192,144,96]){
    const canvas=document.createElement('canvas');canvas.width=target;canvas.height=target;
    const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#ffffff';ctx.fillRect(0,0,target,target);
    ctx.drawImage(bitmap,sx,sy,side,side,0,0,target,target);
-   for(const quality of [.62,.5,.4,.32]){
+   for(const quality of [.62,.5,.4,.3,.22]){
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
     if(blob&&blob.size<=48*1024)return blob;
-    if(blob&&quality===.32&&target===144)return blob;
    }
   }
-  throw new Error('Не удалось сжать изображение.');
+  throw new Error('Не удалось уменьшить фото до 48 КБ. Выбери другое изображение.');
  }finally{bitmap.close?.();}
 }
 function getAnalyticsVisitorKey(){
