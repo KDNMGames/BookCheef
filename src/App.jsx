@@ -77,6 +77,22 @@ function InteractiveReader({data,footnotes=[],footnoteStyle={},onFootnoteOpen,in
   return <div className="interactive-reader" ref={sceneRef}><div className="interactive-scene"><div className="interactive-scene-label">ИНТЕРАКТИВНАЯ ГЛАВА</div><h2 className="reader-chapter-heading">{scene.title||scene.id}</h2>{!startImageIsEmbedded&&illustration(scene.image_start,scene.image_start_alt)}{textBlocks.map((block,i)=><React.Fragment key={i}>{renderTextWithImages(block,footnotes,footnoteStyle,onFootnoteOpen)}</React.Fragment>)}{!endImageIsEmbedded&&illustration(scene.image_end,scene.image_end_alt)}</div>{scene.choices?.length?<div className="interactive-choices"><div className="interactive-prompt">Что будете делать?</div>{scene.choices.map((choice,i)=><button key={i} style={{backgroundColor:choice.buttonColor||'#563b78',color:choice.textColor||'#fff'}} onClick={()=>{if(nodes.some(n=>n.id===choice.target))openScene(choice.target);}}>{choice.label}</button>)}</div>:<div className="interactive-ending"><b>Конец этой истории</b><button onClick={()=>openScene(data.start||nodes[0].id)}>Начать заново</button></div>}</div>;
 }
 function renderFootnotedText(text,footnotes=[],style={},onFootnoteOpen){
+ const source=String(text??''),pattern=/(https?:\/\/[^\s<>"'\u00a0]+|www\.[^\s<>"'\u00a0]+|mailto:[^\s<>"'\u00a0]+)/gi;
+ const result=[];let last=0,match,index=0;
+ while((match=pattern.exec(source))!==null){
+  let url=match[0],clean=url;
+  while(/[.,!?;:»”’)}\]]$/.test(clean))clean=clean.slice(0,-1);
+  if(!clean)continue;
+  if(match.index>last)result.push(renderFootnotedTextPlain(source.slice(last,match.index),footnotes,style,onFootnoteOpen));
+  const href=/^www\./i.test(clean)?'https://'+clean:clean;
+  result.push(<a className="book-text-link" key={'book-link-'+index++} href={href} target="_blank" rel="noopener noreferrer">{clean}</a>);
+  if(clean.length<url.length)result.push(url.slice(clean.length));
+  last=match.index+url.length;
+ }
+ if(last<source.length)result.push(renderFootnotedTextPlain(source.slice(last),footnotes,style,onFootnoteOpen));
+ return result.length?result:renderFootnotedTextPlain(source,footnotes,style,onFootnoteOpen);
+}
+function renderFootnotedTextPlain(text,footnotes=[],style={},onFootnoteOpen){
  const source=String(text??'');
  const entries=(footnotes||[]).map((f,i)=>({...f,_index:i,term:String(f.word||f.term||'').trim(),definition:String(f.text||f.note||'').trim()})).filter(f=>f.term&&f.definition).sort((a,b)=>b.term.length-a.term.length);
  if(!entries.length||!source)return source;
@@ -105,7 +121,7 @@ function Footnotes({items,style={}}){
  const list=(items||[]).map((f,i)=>({...f,_index:i})).filter(f=>String(f.word||f.term||'').trim()&&String(f.text||f.note||'').trim());
  if(!list.length)return null;
  const s=style||{};
- return <section className="book-footnotes" style={{background:s.background||'#17151d',color:s.textColor||'#eee8dc',borderColor:s.borderColor||'#6f5a3b'}}><div className="interactive-scene-label" style={{color:s.titleColor||s.markerColor||'#c6a36a'}}>{s.title||'Сноски'}</div><ol>{list.map(f=><li id={'book-footnote-'+f._index} key={f._index} tabIndex={-1}><b>{f.word||f.term}</b><span>{f.text||f.note}</span></li>)}</ol></section>}
+ return <section className="book-footnotes" style={{background:s.background||'#17151d',color:s.textColor||'#eee8dc',borderColor:s.borderColor||'#6f5a3b'}}><div className="interactive-scene-label" style={{color:s.titleColor||s.markerColor||'#c6a36a'}}>{s.title||'Сноски'}</div><ol>{list.map(f=><li id={'book-footnote-'+f._index} key={f._index} tabIndex={-1}><b>{f.word||f.term}</b><span>{renderFootnotedText(f.text||f.note)}</span></li>)}</ol></section>}
 function ReaderQuestions({questions}) { const [opened,setOpened]=useState({}); const answerRefs=useRef({}); useEffect(()=>{const index=Object.keys(opened).find(k=>opened[k]&&answerRefs.current[k]);if(index!==undefined)answerRefs.current[index]?.scrollIntoView({behavior:'smooth',block:'center'});},[opened]); return questions?.length?<section className="reader-questions"><div className="interactive-scene-label">ПРОВЕРЬ СЕБЯ</div><h2>Вопросы к читателю</h2>{questions.map((q,i)=><div className="reader-question" key={i}><h3>{i+1}. {q.question}</h3><button onClick={()=>setOpened(v=>({...v,[i]:!v[i]}))}>{opened[i]?'Скрыть ответ':'Показать ответ'}</button>{opened[i]&&<div className="reader-answer" ref={el=>answerRefs.current[i]=el}>{q.answer}</div>}</div>)}</section>:null; }
 
 function BookReviews({reviews,setReviews,loading,user,isAdmin,form,setForm,onSubmit,onEdit,onDelete,saving,editingReview,onCancelEdit,onNeedLogin}) {
