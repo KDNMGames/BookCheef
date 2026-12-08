@@ -1975,3 +1975,132 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   outline-color:rgba(198,163,106,.45)!important;
   box-shadow:0 0 0 3px rgba(198,163,106,.1);
 }
+
+
+/* BOOKCHEEF — stronger contrast, same warm gold / bronze palette */
+:root{
+  --bc-ink:#fffaf1;
+  --bc-muted:#cfc2ad;
+  --bc-line:rgba(230,195,133,.30);
+  --bc-glass:rgba(255,248,235,.075);
+  --bc-glass-strong:rgba(255,248,235,.14);
+  --bc-glass-edge:rgba(242,210,158,.48);
+  --accent:#e0bb78;
+}
+.top nav button,.top nav a{color:#e4d7c2}
+.top nav button:hover,.top nav a:hover{color:#ffe7b8}
+.hero p,.detail-copy>p,.book-back p,.panel-hint,.login p,
+.stat-card span,.manage-info small,.footer-main p{
+  color:#d0c4b2;
+}
+.count,.copyright{color:#b3a48e}
+.ghost,.back-link,.detail-meta button,.text-action{
+  color:#fff1d8;
+  border-color:rgba(230,195,133,.42);
+  background:linear-gradient(145deg,rgba(255,248,235,.12),rgba(198,163,106,.07));
+}
+.filters button,.profile-tabs button,.book-visibility-tabs button,
+.admin-section-tabs button,.catalog-tag,.section-chip-group span,.section-chip{
+  color:#f0e4d1;
+  border-color:rgba(230,195,133,.32);
+  background:rgba(255,248,235,.075);
+}
+.filters button:hover,.filters button.active,
+.profile-tabs button.active,.book-visibility-tabs button.active,
+.admin-section-tabs button.active{
+  color:#21170a;
+  border-color:#f0d39b;
+  background:linear-gradient(145deg,#f2d9a7,#c99e5d);
+  box-shadow:0 4px 15px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.55);
+}
+.search-box,.panel,.account-panel,.stat-card,.collection-card,.collection-card-wrap,
+.promo-admin-panel,.app-download-panel,.profile-book,.profile-list-row,
+.book-review-form,.book-reviews,.pro-book-gate-card,.success-dialog{
+  border-color:rgba(230,195,133,.28);
+  background:linear-gradient(145deg,rgba(255,248,235,.105),rgba(198,163,106,.045));
+}
+.book-front,.book-back{border-color:rgba(230,195,133,.35)}
+.book-back{
+  background:linear-gradient(145deg,#33271c,#171311);
+}
+.book-back h3,.panel-title h2,.login h2,.panel h2,.stat-card b,
+.manage-info b{color:#fff5e4}
+.catalog-tag:hover,.catalog-tag:focus-visible{
+  color:#fffaf1;border-color:#f0d39b;background:rgba(198,163,106,.28)
+}
+.login label,.editor label,.settings-grid label{color:#f0e3cf}
+.login input,.editor input,.editor textarea,
+.settings-grid input:not([type=color]):not([type=checkbox]),
+.settings-grid textarea,.editor select,.settings-grid select,
+.section-add input,.section-add select{
+  color:#fffaf1;
+  background:#100d0b;
+  border-color:rgba(230,195,133,.38);
+}
+.login input::placeholder,.editor input::placeholder,
+.editor textarea::placeholder,.settings-grid input::placeholder,
+.settings-grid textarea::placeholder{color:#b7a990;opacity:1}
+.login input:focus,.editor input:focus,.editor textarea:focus,
+.settings-grid input:focus,.settings-grid textarea:focus,
+.editor select:focus,.section-add input:focus{
+  border-color:#f0d39b;
+  box-shadow:0 0 0 3px rgba(224,187,120,.22);
+}
+.manage-item{border-color:rgba(230,195,133,.26);background:rgba(255,248,235,.065)}
+.empty{color:#d0c4b2;border-color:rgba(230,195,133,.4)}
+.socials a{color:#f0e4d1;border-color:rgba(230,195,133,.35)}
+.socials a:hover{color:#fff0ca;border-color:#f0d39b;background:rgba(198,163,106,.2)}
+/* The reader is a light paper surface: use deep bronze for accessible contrast. */
+.reader .reader-chapter-heading,
+.reader .reader-chapter-level-1,
+.reader .reader-chapter-level-2,
+.reader .reader-chapter-level-3{
+  color:#76501f!important;
+  border-color:rgba(118,80,31,.42)!important;
+}
+.reader a.book-text-link,.reader .docx-content a[href],
+.reader .bookcheef-native-text a[href],.reader .txt-content a,
+.reader .pdf-viewer a,.reader .document-error a{
+  color:#704719!important;
+  text-decoration-color:#9b7138!important;
+  text-decoration-thickness:1.5px;
+}
+.reader a.book-text-link:hover,.reader .docx-content a[href]:hover,
+.reader .bookcheef-native-text a[href]:hover,.reader .txt-content a:hover{
+  color:#40280f!important;
+}
+.reader .reader-heading{color:#76501f;border-bottom-color:#bca783}
+.reader .reader-heading h2{color:#2b2116}
+.reader .interactive-scene{
+  color:#fff5e4!important;
+  border-color:#b98c4c!important;
+  background:linear-gradient(145deg,#30251b,#17120e)!important;
+}
+.reader .interactive-scene p{color:#f0e5d4!important}
+.reader .interactive-scene-label,.reader .interactive-prompt,
+.reader .reader-questions h2,.reader .reader-question h3{
+  color:#f0cf91!important;
+}
+.reader .interactive-choices,.reader .interactive-ending{
+  border-color:rgba(224,187,120,.55)!important;
+  background:linear-gradient(145deg,#382a1c,#1b1510)!important;
+  color:#fff1d8!important;
+}
+.reader .interactive-choices button,.reader .interactive-ending button,
+.reader .reader-question button{
+  color:#1c1308!important;
+  background:linear-gradient(145deg,#ffe7b8,#d3a65e)!important;
+  border:1px solid #fff0cf!important;
+  font-weight:700;
+}
+.reader .reader-question{
+  color:#30271c!important;
+  background:#eee5d6!important;
+  border:1px solid #b99a6b!important;
+}
+.reader .reader-question h3{color:#704719!important}
+.reader input:focus,.reader textarea:focus,.reader select:focus{
+  border-color:#8b622e!important;
+  outline-color:rgba(139,98,46,.55)!important;
+  box-shadow:0 0 0 3px rgba(139,98,46,.16)!important;
+}
