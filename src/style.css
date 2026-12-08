@@ -1160,3 +1160,179 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .hero-actions .hero-cta{margin-top:0}
 @media(max-width:760px){.hero-actions{align-items:flex-start;gap:12px}.hero-actions .child-mode-toggle{width:auto;min-width:220px;max-width:100%}}
 @media(max-width:540px){.hero-actions{flex-direction:column;align-items:stretch}.hero-actions .child-mode-toggle{width:100%;min-width:0;justify-content:space-between}.hero-actions .child-mode-copy small{white-space:normal}}
+
+
+/* BookCheef — обновлённая шапка: книжная эстетика, мягкое золото и чистая навигация */
+.top{
+  position:relative;
+  z-index:30;
+  width:min(100%,1280px);
+  height:96px;
+  min-height:96px;
+  margin:0 auto;
+  padding:0 34px;
+  display:flex;
+  align-items:center;
+  gap:22px;
+  border:0;
+  border-bottom:1px solid rgba(214,190,145,.22);
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(198,163,106,.13),transparent 42%),
+    linear-gradient(110deg,rgba(24,21,28,.98),rgba(12,12,17,.96) 58%,rgba(25,21,27,.98));
+  box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.045);
+  backdrop-filter:blur(18px);
+}
+.top:after{
+  content:"";
+  position:absolute;
+  left:34px;
+  right:34px;
+  bottom:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(198,163,106,.62) 18%,rgba(198,163,106,.18) 78%,transparent);
+  pointer-events:none;
+}
+.top>.brand{
+  position:relative;
+  z-index:1;
+  display:inline-flex;
+  align-items:center;
+  gap:13px;
+  min-width:0;
+  margin:0;
+  color:#f5efe4;
+  font:700 17px/1 'DM Sans',sans-serif;
+  letter-spacing:.045em;
+  text-shadow:0 2px 18px rgba(0,0,0,.35);
+  transition:color .2s ease,transform .2s ease;
+}
+.top>.brand:hover{color:#fff;transform:translateY(-1px)}
+.top>.brand img{
+  width:42px;
+  height:42px;
+  padding:4px;
+  object-fit:contain;
+  border:1px solid rgba(214,190,145,.32);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025));
+  box-shadow:0 5px 18px rgba(0,0,0,.25);
+}
+.top>.brand .brand-mark{
+  width:44px;
+  height:44px;
+  flex:none;
+  border:1px solid rgba(218,183,119,.58);
+  border-radius:14px;
+  color:#e4c58f;
+  background:linear-gradient(145deg,rgba(198,163,106,.2),rgba(198,163,106,.045));
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 7px 20px rgba(0,0,0,.24);
+}
+.top>.brand .brand-mark svg{width:21px;height:21px;stroke-width:1.7}
+.top>.header-nav-menu{
+  position:relative;
+  z-index:3;
+  margin:0 14px 0 auto;
+  flex:none;
+}
+.top .nav-menu-trigger{
+  min-height:46px;
+  padding:0 18px;
+  gap:10px;
+  border:1px solid rgba(214,190,145,.32);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025));
+  color:#eee4d2;
+  font-size:12px;
+  letter-spacing:.025em;
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 18px rgba(0,0,0,.12);
+}
+.top .nav-menu-trigger:hover,.top .nav-menu-trigger.is-open{
+  border-color:rgba(225,190,126,.8);
+  background:linear-gradient(145deg,rgba(198,163,106,.2),rgba(198,163,106,.07));
+  color:#fff8eb;
+  box-shadow:0 7px 24px rgba(0,0,0,.24),0 0 0 3px rgba(198,163,106,.07);
+}
+.top>.header-account-link{
+  position:static;
+  z-index:5;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:46px;
+  margin:0;
+  padding:0 17px;
+  border:1px solid rgba(218,183,119,.52);
+  border-radius:14px;
+  background:linear-gradient(135deg,#d8b77e,#b68b50);
+  color:#1b1711;
+  font:700 12px 'DM Sans',sans-serif;
+  letter-spacing:.015em;
+  box-shadow:0 7px 22px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.35);
+  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;
+}
+.top>.header-account-link svg{width:17px;height:17px;stroke-width:2}
+.top>.header-account-link:hover{
+  transform:translateY(-2px);
+  border-color:#f0d5a4;
+  background:linear-gradient(135deg,#ebd09e,#c49a5c);
+  color:#17120b;
+  box-shadow:0 10px 28px rgba(0,0,0,.3),0 0 0 3px rgba(198,163,106,.1);
+}
+.top>.child-mode-toggle{display:none!important}
+.top .nav-menu-panel{
+  top:calc(100% + 14px);
+  border-color:rgba(214,190,145,.34);
+  border-radius:16px;
+  background:linear-gradient(155deg,#28232b,#111015 78%);
+  box-shadow:0 24px 70px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.055);
+}
+@media(max-width:760px){
+  .top{
+    height:82px;
+    min-height:82px;
+    padding:0 20px;
+    gap:12px;
+  }
+  .top:after{left:20px;right:20px}
+  .top>.brand{gap:10px;font-size:15px}
+  .top>.brand img,.top>.brand .brand-mark{width:39px;height:39px;border-radius:12px}
+  .top>.header-nav-menu{margin:0 8px 0 auto}
+  .top>.header-account-link{
+    position:static;
+    width:42px;
+    height:42px;
+    min-height:42px;
+    padding:0;
+    border-radius:13px;
+  }
+  .top>.header-account-link span{display:none}
+}
+@media(max-width:540px){
+  .top{
+    height:74px;
+    min-height:74px;
+    padding:0 14px;
+    gap:8px;
+  }
+  .top:after{left:14px;right:14px}
+  .top>.brand{max-width:calc(100% - 108px);gap:8px;font-size:13px;letter-spacing:.025em}
+  .top>.brand img,.top>.brand .brand-mark{width:35px;height:35px;border-radius:11px}
+  .top>.brand .brand-mark svg{width:18px;height:18px}
+  .top>.header-nav-menu{margin:0 4px 0 auto}
+  .top .nav-menu-trigger{
+    width:41px;
+    height:41px;
+    min-height:41px;
+    padding:0;
+    gap:0;
+    border-radius:12px;
+  }
+  .top .nav-menu-trigger>span,.top .nav-menu-trigger>svg:last-child{display:none}
+  .top .nav-menu-trigger>svg:first-child{width:19px;height:19px}
+  .top>.header-account-link{width:39px;height:39px;min-height:39px;border-radius:12px}
+  .top .nav-menu-panel{right:-46px;top:calc(100% + 12px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .top>.brand,.top>.header-account-link{transition:none}
+}
