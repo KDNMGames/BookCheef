@@ -1089,3 +1089,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
  .child-mode-toggle{display:none}
 }
 @media(prefers-reduced-motion:reduce){.nav-menu-panel{animation:none}}
+
+/* Ссылки внутри текста книг */
+.reader a.book-text-link,.reader .docx-content a[href^="http"],.reader .bookcheef-native-text a[href^="http"],.reader .docx-content a[href^="mailto:"],.reader .bookcheef-native-text a[href^="mailto:"],.reader .docx-content a[href^="tel:"],.reader .bookcheef-native-text a[href^="tel:"],.reader .txt-content a{
+ color:#8b5a18;text-decoration:underline;text-decoration-color:rgba(139,90,24,.55);text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer;transition:color .16s,text-decoration-color .16s
+}
+.reader a.book-text-link:hover,.reader .docx-content a[href^="http"]:hover,.reader .bookcheef-native-text a[href^="http"]:hover,.reader .txt-content a:hover{color:#bd7a20;text-decoration-color:currentColor}
+.reader a.book-text-link:focus-visible,.reader .docx-content a:focus-visible,.reader .bookcheef-native-text a:focus-visible,.reader .txt-content a:focus-visible{outline:2px solid #bd7a20;outline-offset:3px;border-radius:2px}
