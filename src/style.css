@@ -763,6 +763,40 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .filters button.active,.filters button:hover{background:var(--ui-gold-soft);border-color:var(--ui-gold);color:#f5e5c6}
 .socials a{border-color:rgba(214,190,145,.28);background:rgba(255,255,255,.035);transition:all .22s var(--ui-ease)}
 .socials a:hover{background:var(--ui-gold-soft);box-shadow:0 4px 18px rgba(198,163,106,.12);transform:translateY(-2px)}
+/* Desktop: first scroll fans book cards out of a shared deck, then settles them into the grid. */
+@media (min-width:801px) and (hover:hover) and (pointer:fine){
+  .book-card.card-arrived{
+    animation:book-card-deck-fan 1.05s cubic-bezier(.18,.78,.22,1) both;
+    animation-delay:calc(var(--arrival-order,0)*75ms);
+    transform-origin:50% 88%;
+    backface-visibility:hidden;
+    will-change:transform,opacity,filter;
+  }
+  @keyframes book-card-deck-fan{
+    0%{
+      opacity:0;
+      transform:translate3d(var(--deck-x,0),82px,0) rotate(var(--deck-tilt,0deg)) scale(.78);
+      filter:blur(3px);
+    }
+    58%{
+      opacity:1;
+      transform:translate3d(calc(var(--deck-x,0)*-.035),-7px,0) rotate(calc(var(--deck-tilt,0deg)*-.08)) scale(1.025);
+      filter:blur(0);
+    }
+    78%{
+      transform:translate3d(0,2px,0) rotate(0) scale(.992);
+    }
+    100%{
+      opacity:1;
+      transform:translate3d(0,0,0) rotate(0) scale(1);
+      filter:none;
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .book-card.card-arrived{animation:none!important;will-change:auto}
+}
+
 /* Cards are revealed as if gently placed onto the shelf while scrolling. */
 .book-card.card-arrived{animation:book-card-place .78s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--arrival-order,0)*65ms);transform-origin:50% 100%}
 @keyframes book-card-place{0%{opacity:.25;transform:translate3d(0,38px,0) rotateX(5deg) scale(.97);filter:blur(2px)}72%{opacity:1;transform:translate3d(0,-3px,0) rotateX(0) scale(1);filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) rotateX(0) scale(1);filter:none}}
