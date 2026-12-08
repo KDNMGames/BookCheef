@@ -6,14 +6,39 @@ function sanitizeBookText(value){
   const fragment=DOMPurify.sanitize(value,{
     RETURN_DOM_FRAGMENT:true,
     ALLOWED_TAGS:['nav','h2','h3','p','ol','li','a','figure','img','figcaption','strong','em','br'],
-    ALLOWED_ATTR:['id','class','href','src','alt','width','height','loading','decoding'],
+    ALLOWED_ATTR:['id','class','href','src','alt','width','height','loading','decoding','target','rel'],
     ALLOW_DATA_ATTR:false,
-    ALLOWED_URI_REGEXP:/^#[a-z0-9][a-z0-9-]*$/,
+    ALLOWED_URI_REGEXP:/^(?:#|https?:|mailto:|tel:)/i,
   });
   for(const image of fragment.querySelectorAll('img')){
     if(!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/i.test(image.getAttribute('src')||''))image.removeAttribute('src');
   }
-  const wrapper=document.createElement('div');wrapper.append(fragment);return wrapper.innerHTML;
+  const wrapper=document.createElement('div');wrapper.append(fragment);for(const link of wrapper.querySelectorAll('a[href]')){if(/^(https?:|mailto:|tel:)/i.test(link.getAttribute('href')||'')){link.setAttribute('target','_blank');link.setAttribute('rel','noopener noreferrer');}}return wrapper.innerHTML;
+}
+function prepareBookHtml(value){
+  const wrapper=document.createElement('div');wrapper.innerHTML=value;
+  for(const link of wrapper.querySelectorAll('a[href]')){
+    if(/^(https?:|mailto:|tel:)/i.test(link.getAttribute('href')||'')){
+      link.setAttribute('target','_blank');link.setAttribute('rel','noopener noreferrer');
+    }
+  }
+  return wrapper.innerHTML;
+}
+function renderTextLinks(value){
+  const source=String(value??''),pattern=/(https?:\/\/[^\s<>"'\u00a0]+|www\.[^\s<>"'\u00a0]+|mailto:[^\s<>"'\u00a0]+)/gi;
+  const result=[];let last=0,match,index=0;
+  while((match=pattern.exec(source))!==null){
+    let url=match[0],clean=url;
+    while(/[.,!?;:»”’)}\]]$/.test(clean))clean=clean.slice(0,-1);
+    if(!clean)continue;
+    if(match.index>last)result.push(source.slice(last,match.index));
+    const href=/^www\./i.test(clean)?'https://'+clean:clean;
+    result.push(<a className="book-text-link" key={'document-link-'+index++} href={href} target="_blank" rel="noopener noreferrer">{clean}</a>);
+    if(clean.length<url.length)result.push(url.slice(clean.length));
+    last=match.index+url.length;
+  }
+  if(last<source.length)result.push(source.slice(last));
+  return result;
 }
 function handleImageError(event){
   const image=event.target;
@@ -46,14 +71,14 @@ export default function BookDocument({url,fileName='',fileType=''}) {
           const result=await mammoth.convertToHtml({arrayBuffer:buffer},{
             convertImage:mammoth.images.inline(async image=>({src:'data:'+image.contentType+';base64,'+await image.read('base64')}))
           });
-          if(active)setHtml(DOMPurify.sanitize(result.value,{ALLOWED_URI_REGEXP:/^(?:(?:https?|mailto|tel):|data:image\/(?:png|jpeg|jpg|gif|webp|bmp);base64,)/i}));
+          if(active)setHtml(prepareBookHtml(DOMPurify.sanitize(result.value,{ALLOWED_URI_REGEXP:/^(?:(?:https?|mailto|tel):|data:image\/(?:png|jpeg|jpg|gif|webp|bmp);base64,)/i})));
         }else if(['txt','md','markdown','rtf'].includes(type)){
           const value=await response.text();
           const clean=type==='rtf'?value.replace(/\\\\'[0-9a-f]{2}/gi,'').replace(/\\\\[a-z]+-?\\d* ?/gi,'').replace(/[{}]/g,''):value;
           if(active)setText(clean.replace(/^\\uFEFF/,''));
         }else if(['html','htm'].includes(type)){
           const value=await response.text();
-          if(active)setHtml(native?sanitizeBookText(value):DOMPurify.sanitize(value));
+          if(active)setHtml(native?sanitizeBookText(value):prepareBookHtml(DOMPurify.sanitize(value)));
         }else{
           throw new Error('Формат .'+type+' не поддерживается для чтения. Можно скачать оригинал.');
         }
@@ -79,5 +104,5 @@ export default function BookDocument({url,fileName='',fileType=''}) {
   if(loading)return <p className="document-status" data-reader-incomplete data-reader-pending>Загружаем документ…</p>;
   if(error)return <div className="document-error" data-reader-incomplete>{error}{!native&&<p><a href={url} target="_blank" rel="noreferrer">Скачать исходный файл</a></p>}</div>;
   if(['docx','html','htm'].includes(type))return <div className={native?'bookcheef-native-text':'docx-content'} onClick={native?followChapter:undefined} onErrorCapture={handleImageError} dangerouslySetInnerHTML={{__html:html}}/>;
-  return <pre className="txt-content">{text}</pre>;
+  return <pre className="txt-content">{renderTextLinks(text)}</pre>;
 }
