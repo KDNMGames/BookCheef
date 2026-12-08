@@ -36,6 +36,9 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
+      - name: Remove Pages-only redirect rules from build output
+        run: rm -f dist/_redirects
+
       - name: Deploy static assets to Cloudflare Workers
         run: npx --yes wrangler@4 deploy
         env:
