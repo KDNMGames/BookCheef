@@ -1096,3 +1096,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 }
 .reader a.book-text-link:hover,.reader .docx-content a[href^="http"]:hover,.reader .bookcheef-native-text a[href^="http"]:hover,.reader .txt-content a:hover{color:#bd7a20;text-decoration-color:currentColor}
 .reader a.book-text-link:focus-visible,.reader .docx-content a:focus-visible,.reader .bookcheef-native-text a:focus-visible,.reader .txt-content a:focus-visible{outline:2px solid #bd7a20;outline-offset:3px;border-radius:2px}
+
+/* Кнопка личного кабинета в шапке — возвращена на прежнее место */
+.header-account-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;margin-left:10px;padding:10px 14px;border:1px solid rgba(214,190,145,.35);border-radius:999px;background:#ffffff08;color:#e8e0d3;font:600 12px 'DM Sans';white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.header-account-link:hover{border-color:var(--accent);background:rgba(198,163,106,.14);color:#fff}
+@media(max-width:760px){.header-account-link{width:40px;height:40px;padding:0;margin-left:0;border-radius:50%}.header-account-link span{display:none}}
+@media(max-width:540px){.header-account-link{width:37px;height:37px;flex:none}}
