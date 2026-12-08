@@ -25,17 +25,17 @@ function prepareBookHtml(value){
   return wrapper.innerHTML;
 }
 function renderTextLinks(value){
-  const source=String(value??''),pattern=/(https?:\/\/[^\s<>"'\u00a0]+|www\.[^\s<>"'\u00a0]+|mailto:[^\s<>"'\u00a0]+)/gi;
+  const source=String(value??''),pattern=/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)|(https?:\/\/[^\s<>"'\u00a0]+|www\.[^\s<>"'\u00a0]+|mailto:[^\s<>"'\u00a0]+|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[^\s<>"'\u00a0]*)?)/gi;
   const result=[];let last=0,match,index=0;
   while((match=pattern.exec(source))!==null){
-    let url=match[0],clean=url;
+    const markdown=Boolean(match[1]),raw=markdown?match[2]:match[3];let clean=raw;
     while(/[.,!?;:»”’)}\]]$/.test(clean))clean=clean.slice(0,-1);
     if(!clean)continue;
     if(match.index>last)result.push(source.slice(last,match.index));
-    const href=/^www\./i.test(clean)?'https://'+clean:clean;
-    result.push(<a className="book-text-link" key={'document-link-'+index++} href={href} target="_blank" rel="noopener noreferrer">{clean}</a>);
-    if(clean.length<url.length)result.push(url.slice(clean.length));
-    last=match.index+url.length;
+    const href=/^(?:www\.|(?!https?:\/\/|mailto:)[a-z0-9-]+\.[a-z]{2,})/i.test(clean)?'https://'+clean:clean;
+    result.push(<a className="book-text-link" key={'document-link-'+index++} href={href} target="_blank" rel="noopener noreferrer">{markdown?match[1]:clean}</a>);
+    if(clean.length<raw.length)result.push(raw.slice(clean.length));
+    last=match.index+match[0].length;
   }
   if(last<source.length)result.push(source.slice(last));
   return result;
