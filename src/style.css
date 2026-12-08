@@ -1102,3 +1102,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .header-account-link:hover{border-color:var(--accent);background:rgba(198,163,106,.14);color:#fff}
 @media(max-width:760px){.header-account-link{width:40px;height:40px;padding:0;margin-left:0;border-radius:50%}.header-account-link span{display:none}}
 @media(max-width:540px){.header-account-link{width:37px;height:37px;flex:none}}
+
+
+/* Контрастные, заметные ссылки в тексте книг */
+.reader a.book-text-link,.reader .docx-content a[href],.reader .bookcheef-native-text a[href],.reader .txt-content a{color:#0877bd!important;font-weight:650;text-decoration:underline!important;text-decoration-color:currentColor!important;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer}
+.reader a.book-text-link:hover,.reader .docx-content a[href]:hover,.reader .bookcheef-native-text a[href]:hover,.reader .txt-content a:hover{color:#004f87!important;text-decoration-thickness:2px}
