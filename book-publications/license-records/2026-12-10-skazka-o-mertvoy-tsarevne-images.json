@@ -1,0 +1,66 @@
+{
+  "record_type": "bookcheef-image-rights-ledger",
+  "version": 1,
+  "checked_at": "2026-12-10",
+  "status": "rights_verified_for_reviewed_markets",
+  "supabase": {
+    "project_id": "wendffewxxmnaglfksfg",
+    "table": "public.books",
+    "id": "db9c4dfb-35d6-4511-bc4b-33f12c468efc",
+    "publication_key": null
+  },
+  "title": "Сказка о мёртвой царевне и о семи богатырях",
+  "author": "Александр Сергеевич Пушкин",
+  "work": {
+    "creation_date": "1833",
+    "first_publication": "1834",
+    "source_page": "https://ru.wikisource.org/wiki/Сказка_о_мёртвой_царевне_и_о_семи_богатырях_(Пушкин)",
+    "rights_basis": "Пушкин умер в 1837 году; обычный срок life+70 истёк 31 декабря 1907 года. Произведение впервые опубликовано при жизни автора в 1834 году."
+  },
+  "materials": [
+    {
+      "element": "Cover",
+      "creator": "Boris Zvorykin (1872–1942)",
+      "edition": "Paris illustrated edition, 1925",
+      "file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boris_Zvorykin_-_Dead_tsarevna_01.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Boris_Zvorykin_-_Dead_tsarevna_01.jpg",
+      "license": "Public Domain Mark 1.0; Commons marks the file public domain in countries with terms of life+80 or fewer and in the United States because it was published before 1931.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_use": true,
+      "attribution": "Boris Zvorykin, illustration to Pushkin's The Tale of the Dead Princess and the Seven Knights, Paris, 1925."
+    },
+    {
+      "element": "Internal illustration 1",
+      "creator": "Boris Zvorykin (1872–1942)",
+      "edition": "Paris illustrated edition, 1925",
+      "file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boris_Zvorykin_-_Dead_tsarevna_02.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Boris_Zvorykin_-_Dead_tsarevna_02.jpg",
+      "license": "Public Domain Mark 1.0; Commons marks the file public domain in countries with terms of life+80 or fewer and in the United States because it was published before 1931.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_use": true,
+      "attribution": "Boris Zvorykin, illustration to Pushkin's The Tale of the Dead Princess and the Seven Knights, Paris, 1925."
+    },
+    {
+      "element": "Internal illustration 2",
+      "creator": "Boris Zvorykin (1872–1942)",
+      "edition": "Paris illustrated edition, 1925",
+      "file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boris_Zvorykin_-_Dead_tsarevna_05.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Boris_Zvorykin_-_Dead_tsarevna_05.jpg",
+      "license": "Public Domain Mark 1.0; Commons marks the file public domain in countries with terms of life+80 or fewer and in the United States because it was published before 1931.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_use": true,
+      "attribution": "Boris Zvorykin, illustration to Pushkin's The Tale of the Dead Princess and the Seven Knights, Paris, 1925."
+    }
+  ],
+  "legal_review": {
+    "result": "public_domain_for_text_and_historical_illustrations_in_reviewed_markets",
+    "jurisdictions": {
+      "Russia": "Pushkin's text is public domain. Zvorykin died in 1942; the 70-year term expired in 2012. Commons identifies the images as public domain.",
+      "EU_EEA_UK": "Pushkin's text is long out of copyright. Zvorykin's life+70 term expired 31 December 2012; images are public domain.",
+      "United_States": "The Commons file pages mark the illustrations public domain because the 1925 edition predates 1 January 1931.",
+      "life_plus_80_markets": "Commons marks these files public domain in jurisdictions with terms of life+80 or fewer; that term expired in 2022 for Zvorykin."
+    },
+    "scope_note": "The Commons Public Domain Mark is a status statement, not a license. Public-domain status is assessed by territory; countries with longer terms require separate review."
+  },
+  "usage_note": "The three historical images replace the prior BookCheef illustrations. No text or audio was changed."
+}
