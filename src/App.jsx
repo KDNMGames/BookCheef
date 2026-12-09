@@ -141,7 +141,20 @@ function Footnotes({items,style={}}){
  if(!list.length)return null;
  const s=style||{};
  return <section className="book-footnotes" style={{background:s.background||'#17151d',color:s.textColor||'#eee8dc',borderColor:s.borderColor||'#6f5a3b'}}><div className="interactive-scene-label" style={{color:s.titleColor||s.markerColor||'#c6a36a'}}>{s.title||'Сноски'}</div><ol>{list.map(f=><li id={'book-footnote-'+f._index} key={f._index} tabIndex={-1}><b>{f.word||f.term}</b><span>{renderFootnotedText(f.text||f.note)}</span></li>)}</ol></section>}
-function ReaderQuestions({questions}) { const [opened,setOpened]=useState({}); const answerRefs=useRef({}); useEffect(()=>{const index=Object.keys(opened).find(k=>opened[k]&&answerRefs.current[k]);if(index!==undefined)answerRefs.current[index]?.scrollIntoView({behavior:'smooth',block:'center'});},[opened]); return questions?.length?<section className="reader-questions"><div className="interactive-scene-label">ПРОВЕРЬ СЕБЯ</div><h2>Вопросы к читателю</h2>{questions.map((q,i)=><div className="reader-question" key={i}><h3>{i+1}. {q.question}</h3><button onClick={()=>setOpened(v=>({...v,[i]:!v[i]}))}>{opened[i]?'Скрыть ответ':'Показать ответ'}</button>{opened[i]&&<div className="reader-answer" ref={el=>answerRefs.current[i]=el}>{q.answer}</div>}</div>)}</section>:null; }
+function ReaderQuestions({questions}) {
+ const [opened,setOpened]=useState({});
+ const answerRefs=useRef({});
+ useEffect(()=>{const index=Object.keys(opened).find(k=>opened[k]&&answerRefs.current[k]);if(index!==undefined)answerRefs.current[index]?.scrollIntoView({behavior:'smooth',block:'center'});},[opened]);
+ return questions?.length?<section className="reader-questions">
+  <div className="reader-questions-kicker">ПРОВЕРЬ СЕБЯ</div><h2>Вопросы к читателю</h2>
+  <p className="reader-questions-intro">Вспомни прочитанное и открой ответ, когда будешь готов.</p>
+  <div className="reader-questions-list">{questions.map((q,i)=><article className={'reader-question'+(opened[i]?' is-open':'')} key={i}>
+   <div className="reader-question-number">{String(i+1).padStart(2,'0')}</div><div className="reader-question-content">
+    <h3>{q.question}</h3>
+    <button type="button" aria-expanded={!!opened[i]} onClick={()=>setOpened(v=>({...v,[i]:!v[i]}))}><span>{opened[i]?'Скрыть ответ':'Показать ответ'}</span><ChevronDown size={16} aria-hidden="true"/></button>
+    {opened[i]&&<div className="reader-answer" ref={el=>answerRefs.current[i]=el}><span className="reader-answer-label">ОТВЕТ</span><p>{String(q.answer??'')}</p></div>}
+   </div></article>)}</div></section>:null;
+}
 
 function BookReviews({reviews,setReviews,loading,user,isAdmin,form,setForm,onSubmit,onEdit,onDelete,saving,editingReview,onCancelEdit,onNeedLogin}) {
  const [replyTo,setReplyTo]=useState(null);
@@ -324,7 +337,24 @@ function updateSocialLink(id,field,value){setSettings(v=>({...v,social_links:(v.
 function removeSocialLink(id){setSettings(v=>({...v,social_links:(v.social_links||[]).filter(link=>link.id!==id)}))}
 async function uploadSocialLogo(id,file){if(!file)return;try{if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))throw Error('Для логотипа подходят PNG, JPG, WebP или GIF.');if(file.size>5*1024*1024)throw Error('Логотип должен быть не больше 5 МБ.');const url=await upload(file);updateSocialLink(id,'image_url',url);setNotice('Логотип загружен. Нажми «Сохранить оформление».')}catch(e){setError(e.message||'Не удалось загрузить логотип.')}}
 async function saveSettings(e){e.preventDefault();setSaving(true);try{let next={...settings,social_links:(settings.social_links||[]).filter(link=>String(link.name||'').trim()&&String(link.url||'').trim())};if(bgFile)next.background_url=await upload(bgFile);const {error}=await supabase.from('site_settings').upsert({id:1,data:next});if(error)throw error;setSettings(next);setBgFile(null);setNotice('Настройки сохранены')}catch(e){setError(e.message)}finally{setSaving(false)}}
-function renderContent(content,notes=[],noteStyle={}){if(!content)return <p>Текст книги пока не добавлен.</p>;return content.split(/\n\s*\n/).map((block,i)=>{const raw=block.trim();const heading=raw.match(/^(#{1,3})\s+(.+)$/);if(heading){const Heading=heading[1].length===1?'h1':heading[1].length===2?'h2':'h3';return <Heading className={'reader-chapter-heading reader-chapter-level-'+heading[1].length} key={i}>{renderFootnotedText(heading[2],notes,noteStyle,setFootnoteReturnId)}</Heading>}return <React.Fragment key={i}>{renderTextWithImages(block,notes,noteStyle,setFootnoteReturnId)}</React.Fragment>})}
+function renderContent(content,notes=[],noteStyle={}){
+ if(!content)return <p>Текст книги пока не добавлен.</p>;
+ const normalized=normalizeBookText(content);
+ return normalized.split(/\n\s*\n/).map((block,i)=>{
+  const raw=block.trim(),heading=raw.match(/^(#{1,3})\s+(.+)$/);
+  if(heading){const Heading=heading[1].length===1?'h1':heading[1].length===2?'h2':'h3';return <Heading className={'reader-chapter-heading reader-chapter-level-'+heading[1].length} key={i}>{renderFootnotedText(heading[2],notes,noteStyle,setFootnoteReturnId)}</Heading>;}
+  return <React.Fragment key={i}>{renderTextWithImages(block,notes,noteStyle,setFootnoteReturnId)}</React.Fragment>;
+ });
+}
+function normalizeBookText(value){
+ const normalized=String(value??'').replace(/^\uFEFF/,'').replace(/\\r\\n|\\n|\\r/g,'\n').replace(/\r\n?/g,'\n').replace(/\\(?=#{1,6}\s)/g,'').replace(/^\s*\\\s*$/gm,'').replace(/[ \t]+\n/g,'\n');
+ const lines=normalized.split('\n'),out=[];let lastHeading='';
+ for(const line of lines){const trimmed=line.trim(),heading=trimmed.match(/^#{1,6}\s+(.+)$/);
+  if(heading){const key=heading[1].trim().replace(/\s+/g,' ').toLocaleLowerCase('ru');if(key===lastHeading)continue;lastHeading=key;out.push(trimmed);}
+  else{if(trimmed)lastHeading='';out.push(line);}
+ }
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
 const metadata=b=>[b.author,b.age,b.category,b.genre,b.series].filter(Boolean).join(' · ');
 function applyCatalogFilter(field,value){
  setFilters({author:'Все',age:'Все',category:'Все',genre:'Все',series:'Все',[field]:value});
