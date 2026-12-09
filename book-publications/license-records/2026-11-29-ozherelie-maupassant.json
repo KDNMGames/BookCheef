@@ -20,7 +20,7 @@
       "row_found": true,
       "title": "Ожерелье",
       "author": "Ги де Мопассан",
-      "cover_url": "https://kdnmgames.github.io/BookCheef/book-covers/ozherelie-maupassant.svg",
+      "cover_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/La_Parure_-_Gil_Blas.jpg",
       "is_free": true,
       "is_hidden_in_books": false
     },
@@ -170,17 +170,24 @@
     },
     {
       "element": "cover",
-      "status": "CC0 1.0",
-      "creator": "BookCheef original vector artwork",
+      "status": "public_domain",
+      "creator": "Théophile Steinlen (1859–1923)",
       "created_for": "BookCheef",
       "asset_path": "book-publications/assets/2026-11-29-ozherelie-maupassant-cover.svg",
       "public_repository_path": "public/book-covers/ozherelie-maupassant.svg",
       "asset_page": "https://github.com/KDNMGames/BookCheef/blob/main/book-publications/assets/2026-11-29-ozherelie-maupassant-cover.svg",
       "public_url": "https://kdnmgames.github.io/BookCheef/book-covers/ozherelie-maupassant.svg",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
       "commercial_reuse_reason": "Original vector artwork prepared specifically for BookCheef; no third-party image, stock asset, embedded font file, or film still is used. Title and author are in a separate typography panel, not over the illustration.",
       "embedded_assets": [],
-      "commercial_use_allowed": true
+      "commercial_use_allowed": true,
+      "date": "1893-10-08",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/La_Parure_-_Gil_Blas.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:La_Parure_-_Gil_Blas.jpg",
+      "license": "Public Domain Mark 1.0",
+      "commercial_reuse": true,
+      "commercial_use_explanation": "Contemporaneous 1893 Gil Blas Illustré image for Maupassant's story. Steinlen died in 1923; the image is marked Public Domain Mark 1.0 and the life-plus-100 term had expired by 2023.",
+      "attribution": "Théophile Steinlen, illustration for La Parure in Gil Blas Illustré, 8 October 1893."
     },
     {
       "element": "description_and_reader_questions",
@@ -189,6 +196,19 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "commercial_use_reason": "Original editorial text created for this BookCheef publication; distributed under the same license as the translated transcription.",
       "reader_questions_count": 4
+    },
+    {
+      "element": "historical_internal_illustration",
+      "status": "public_domain",
+      "creator": "Théophile Steinlen (1859–1923)",
+      "date": "1893-10-08",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/La_Parure_-_Gil_Blas.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:La_Parure_-_Gil_Blas.jpg",
+      "license": "Public Domain Mark 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_reuse": true,
+      "commercial_use_explanation": "Contemporaneous 1893 Gil Blas Illustré image for Maupassant's story. Steinlen died in 1923; the image is marked Public Domain Mark 1.0 and the life-plus-100 term had expired by 2023.",
+      "attribution": "Théophile Steinlen, illustration for La Parure in Gil Blas Illustré, 8 October 1893."
     }
   ],
   "jurisdiction_checks": [
@@ -290,11 +310,11 @@
     "This is a documented rights review, not legal advice or a guarantee for every country in which the website may be reachable.",
     "The rights conclusion is recorded for the jurisdictions listed above; additional territories with unusual transition rules must be reviewed separately before making a worldwide rights claim.",
     "The original work is public domain; the Wikisource transcription and the new Russian translation are separately licensed CC BY-SA 4.0; the original cover is separately released under CC0 1.0.",
-    "No internal story illustrations, comic pages, or visual-novel assets are included.",
     "French wartime extensions were expressly reviewed against Articles L123-8 to L123-10 and the Cour de cassation ruling of 27 February 2007; they were not simply assumed inapplicable because the author died before the wars.",
     "Russia was checked against the 1993 cutoff transition in Federal Law No. 231-FZ, Article 6; Mexico was checked using its current 100-year term. This record still does not constitute a jurisdiction-by-jurisdiction opinion for every territory worldwide.",
     "EU Directive Article 7's third-country comparison rule was reviewed but is not the basis for this work because Guy de Maupassant was a French national; the EU conclusion relies on Articles 1, 8 and 10.",
-    "The French public-domain date was refined after checking the pre-1995 50-year term plus both wartime extensions and the EU 1995 revival threshold. The record does not use a simplistic life-plus-70 calculation as the sole basis."
+    "The French public-domain date was refined after checking the pre-1995 50-year term plus both wartime extensions and the EU 1995 revival threshold. The record does not use a simplistic life-plus-70 calculation as the sole basis.",
+    "One historical illustration from Gil Blas Illustré (1893) is used as the cover and in the text. It is a contemporaneous magazine illustration to the story, not a scan of the 1885 book edition."
   ],
   "quality_checks": {
     "json_validated": true,
@@ -306,7 +326,7 @@
     "placeholder_scan": "passed",
     "reader_language": "Russian",
     "cover_count": 1,
-    "internal_illustrations": 0,
+    "internal_illustrations": 1,
     "file_fields_in_database": "NULL",
     "is_interactive": false
   }
