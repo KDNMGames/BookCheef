@@ -524,18 +524,18 @@ async function generateGeminiText(apiKey: string, systemPrompt: string, userProm
 }
 
 async function buildBookPreflightReport() {
-  const providers = [await checkGeminiFreeAccess()];
+  const providers = [await checkOpenRouterFreeAccess()];
   providers.push({
     provider:"Cursor", credential_configured:Boolean(Deno.env.get("CURSOR_API_KEY")),
     quota:"unknown", free_tier_verified:false, preflight_ready:false, adapter_ready:false,
     status:"not_enabled", note:"Cursor не подключён; провайдер пропущен."
   });
-  providers.push(await checkOpenRouterFreeAccess());
+  providers.push(await checkGeminiFreeAccess());
   const safeReady = providers.some((p:any)=>p.preflight_ready === true && p.adapter_ready === true);
   return {
     checked_at:new Date().toISOString(),
     policy:"free_only_no_billing_no_paid_fallback",
-    provider_order:["Google Gemini","Cursor","OpenRouter"],
+    provider_order:["OpenRouter","Cursor","Google Gemini"],
     providers,
     generation_started:false,
     blocking_reason:safeReady
@@ -664,17 +664,16 @@ function parseModelJsonObject(content: string): any {
 }
 
 async function generateOneFreeBookStep(topic: string, progress: Record<string, any>) {
+  // Prefer the explicitly verified OpenRouter Free Router. Gemini is only a free-tier fallback.
+  const openRouterStatus = await checkOpenRouterFreeAccess();
   const geminiStatus = await checkGeminiFreeAccess();
   let selectedProvider:any = null;
-  if (geminiStatus.preflight_ready === true && geminiStatus.adapter_ready === true) {
+  if (openRouterStatus.preflight_ready === true && openRouterStatus.adapter_ready === true) {
+    selectedProvider = { provider:"OpenRouter", apiKey:Deno.env.get("OPENROUTER_API_KEY") || "" };
+  } else if (geminiStatus.preflight_ready === true && geminiStatus.adapter_ready === true) {
     selectedProvider = { provider:"Google Gemini", apiKey:Deno.env.get("GEMINI_API_KEY") || Deno.env.get("GOOGLE_API_KEY") || "" };
-  } else {
-    const openRouterStatus = await checkOpenRouterFreeAccess();
-    if (openRouterStatus.preflight_ready === true && openRouterStatus.adapter_ready === true) {
-      selectedProvider = { provider:"OpenRouter", apiKey:Deno.env.get("OPENROUTER_API_KEY") || "" };
-    }
   }
-  if (!selectedProvider) throw new Error("FREE_QUOTA_BLOCKED: Gemini is not confirmed free/available and OpenRouter free quota is not available");
+  if (!selectedProvider) throw new Error("FREE_QUOTA_BLOCKED: OpenRouter free quota and Gemini free tier are not confirmed available");
 
   const outlineMode = !progress.outline;
   const chapters = Array.isArray(progress.chapters) ? progress.chapters : [];
@@ -745,6 +744,8 @@ async function generateOneFreeBookStep(topic: string, progress: Record<string, a
     return {
       complete: false,
       generated: "outline",
+      provider: usedProvider,
+      model,
       progress: { outline: parsed, chapters: [], step: "chapter", updated_at: new Date().toISOString() }
     };
   }
@@ -757,6 +758,8 @@ async function generateOneFreeBookStep(topic: string, progress: Record<string, a
     complete: false,
     generated: "chapter",
     chapter_number: chapterNumber,
+    provider: usedProvider,
+    model,
     progress: {
       outline: progress.outline,
       chapters: updatedChapters,
@@ -870,9 +873,10 @@ async function runOneShotBookWorker(requestId: string, userId: string) {
       return;
     }
     const saved = await saveOneShotProgress(request.id, "generating", nextProgress);
+    const route = result.provider === "OpenRouter" ? "OpenRouter Free Router" : "Google Gemini (бесплатный тариф)";
     const message = result.generated === "outline"
-      ? "📑 План готов: " + result.progress.outline.chapter_count + " глав. Генерация продолжится автоматически."
-      : "✍️ Создана глава " + result.chapter_number + "/" + result.progress.outline.chapter_count + ". Контрольная точка сохранена.";
+      ? "📑 План готов: " + result.progress.outline.chapter_count + " глав. Маршрут: " + route + "; модель: " + String(result.model || "не указана") + ". Генерация продолжится автоматически."
+      : "✍️ Создана глава " + result.chapter_number + "/" + result.progress.outline.chapter_count + ". Маршрут: " + route + "; модель: " + String(result.model || "не указана") + ". Контрольная точка сохранена.";
     await sendText(Deno.env.get("TELEGRAM_BOT_TOKEN") || "", request.telegram_chat_id, message);
     EdgeRuntime.waitUntil((async () => {
       await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -1205,7 +1209,7 @@ if (command === "/bookresume") {
           await sendText(token, chat.id, "Запрос заблокирован. Статус: " + request.status + ". Повтори предварительную проверку позже.");
           return json({ ok: true, command: "bookstep_blocked" });
         }
-        await sendText(token, chat.id, "⏳ Запускаю один шаг через OpenRouter Free Router. Будет использована только бесплатная модель; платные маршруты не включены.");
+        await sendText(token, chat.id, "⏳ Запускаю один шаг через приоритетный бесплатный маршрут OpenRouter Free Router. Если он недоступен, разрешён только подтверждённый бесплатный Gemini; платные маршруты отключены.");
         const progress = request.progress && typeof request.progress === "object" ? request.progress : {};
         const result = await generateOneFreeBookStep(request.topic, progress);
         if (result.complete) {
@@ -1214,9 +1218,11 @@ if (command === "/bookresume") {
           return json({ ok: true, command: "bookstep", complete: true });
         }
         const saved = await saveOneShotProgress(request.id, "generating", result.progress);
-        const detail = result.generated === "outline"
+        const route = result.provider === "OpenRouter" ? "OpenRouter Free Router" : "Google Gemini (бесплатный тариф)";
+        const detail = (result.generated === "outline"
           ? "План книги готов (" + result.progress.outline.chapter_count + " глав)."
-          : "Сохранена глава " + result.chapter_number + " из " + result.progress.outline.chapter_count + ".";
+          : "Сохранена глава " + result.chapter_number + " из " + result.progress.outline.chapter_count + ".") +
+          " Маршрут: " + route + "; модель: " + String(result.model || "не указана") + ".";
         await sendText(token, chat.id, "✅ " + detail + "\\nКонтрольная точка сохранена. Следующий шаг: /bookstep " + saved.id);
         return json({ ok: true, command: "bookstep", generated: result.generated, status: saved.status });
       } catch (error) {
