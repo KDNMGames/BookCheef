@@ -517,6 +517,30 @@ Deno.serve(async (req: Request) => {
   }
 
 
+  if (payload.action === "preview_voice") {
+    const voiceName = String(payload.voice ?? "Charon");
+    if (!Object.hasOwn(VOICE_CATALOG, voiceName)) return json({ error: "Неизвестный голос" }, 400);
+    const sampleText = String(payload.text ?? "Здравствуйте! Это короткий пример художественной озвучки на русском языке. Послушайте тембр, интонацию и чёткость произношения.").trim().slice(0, 320);
+    if (!sampleText) return json({ error: "Введите текст для прослушивания" }, 400);
+    const style = [
+      "Русская художественная аудиокнига. Естественная речь, ясная артикуляция, выразительная, но не театральная подача.",
+      String(payload.style ?? "").trim().slice(0, 240),
+    ].filter(Boolean).join(" ");
+    try {
+      const generated = await generateChunk(sampleText, apiKey, voiceName, style);
+      const wav = makeWav(extractPcm(generated.bytes));
+      let binary = "";
+      for (let offset = 0; offset < wav.length; offset += 0x8000) {
+        binary += String.fromCharCode(...wav.subarray(offset, Math.min(offset + 0x8000, wav.length)));
+      }
+      return json({ ok: true, voice: voiceName, model: generated.model, audio_base64: btoa(binary), mime_type: "audio/wav" });
+    } catch (previewError) {
+      const message = String(previewError instanceof Error ? previewError.message : previewError).slice(0, 700);
+      const rateLimited = /429|RESOURCE_EXHAUSTED|quota|rate.?limit|exhausted/i.test(message);
+      return json({ error: message, rate_limited: rateLimited, retry_later: true }, rateLimited ? 429 : 503);
+    }
+  }
+
   if (payload.action === "process_next") {
     if (!internalCall) return json({ error: "Недостаточно прав для фоновой обработки" }, 403);
     const { data: books, error: booksError } = await adminDb.from("books")
