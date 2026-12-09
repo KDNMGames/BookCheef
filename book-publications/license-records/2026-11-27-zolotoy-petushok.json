@@ -11,7 +11,7 @@
   "content_metrics": {
     "chapters": 1,
     "approximate_verse_lines": 224,
-    "images": 2,
+    "images": 3,
     "reader_questions": 4
   },
   "author": {
@@ -39,9 +39,9 @@
     {
       "element": "Обложка",
       "creator": "Ivan Bilibin (1876–1942)",
-      "country_of_creation": "Цифровой оригинал",
-      "creation_date": "2026-11-27",
-      "file_path": "public/book-covers/2026-11-27-zolotoy-petushok.svg",
+      "country_of_creation": "Russian Empire",
+      "creation_date": "1907",
+      "file_path": null,
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/The_Golden_Cockerel_%28Bilibin%29_-_cover_01.jpg",
       "license": "Public Domain; PD-Russia and PD-US; faithful reproduction of a two-dimensional public-domain artwork.",
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
@@ -54,9 +54,9 @@
     {
       "element": "Иллюстрация 1",
       "creator": "Ivan Bilibin (1876–1942)",
-      "country_of_creation": "Цифровой оригинал",
-      "creation_date": "2026-11-27",
-      "file_path": "public/book-illustrations/2026-11-27-petushok-spire.svg",
+      "country_of_creation": "Russian Empire",
+      "creation_date": "1906",
+      "file_path": null,
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Ivan_Bilibin_052.jpeg",
       "license": "Public Domain; PD-Russia and PD-US.",
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
@@ -69,9 +69,9 @@
     {
       "element": "Иллюстрация 2",
       "creator": "Ivan Bilibin (1876–1942)",
-      "country_of_creation": "Цифровой оригинал",
-      "creation_date": "2026-11-27",
-      "file_path": "public/book-illustrations/2026-11-27-petushok-dadon.svg",
+      "country_of_creation": "Russian Empire",
+      "creation_date": "1907",
+      "file_path": null,
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/76/The_Golden_Cockerel_%28Bilibin%29_10.jpg",
       "license": "Public Domain; PD-Russia and PD-US.",
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
@@ -108,12 +108,12 @@
   "package": {
     "json_path": "book-publications/inbox/2026-11-27-zolotoy-petushok.json",
     "rights_record_path": "book-publications/license-records/2026-11-27-zolotoy-petushok.json",
-    "cover_path": "public/book-covers/2026-11-27-zolotoy-petushok.svg",
+    "cover_path": null,
     "illustrations": [
-      "public/book-illustrations/2026-11-27-petushok-spire.svg",
-      "public/book-illustrations/2026-11-27-petushok-dadon.svg"
+      "https://upload.wikimedia.org/wikipedia/commons/d/dd/Ivan_Bilibin_052.jpeg",
+      "https://upload.wikimedia.org/wikipedia/commons/7/76/The_Golden_Cockerel_%28Bilibin%29_10.jpg"
     ],
-    "validation": "JSON schema bookcheef-story v1; one non-empty complete chapter; unique chapter ID; 4 questions; 3 original CC0 SVG assets."
+    "validation": "1 historical Bilibin cover and 2 historical Bilibin illustrations (1906–1907); no original BookCheef CC0 SVG image assets remain in the public entry."
   },
   "publication": {
     "status": "published_in_supabase_and_public_catalog",
