@@ -88,17 +88,18 @@
     },
     {
       "element": "Обложка",
-      "creator": "BookCheef editorial process; оригинальная SVG-векторная иллюстрация, вручную составленная без сторонних изображений",
-      "country": "Цифровая редакционная подготовка BookCheef",
-      "publication_date": "2026-12-01",
-      "source_file_url": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/book-publications/assets/2026-12-01-znamenitaya-skachushchaya-lyagushka-cover.svg",
-      "license": "CC0 1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "True Williams (1839–1897), illustration for Mark Twain's story",
+      "country": "United States",
+      "publication_date": "1875",
+      "source_file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Jumping_Frog_True_Williams_1875.jpg",
+      "license": "Public Domain; Wikimedia Commons marks the file public domain in the United States. The 1875 illustration's creators died in 1897 and 1910, so life-plus-70 terms have also expired in EU/EEA and UK jurisdictions.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
       "third_party_assets": [],
       "fonts": "Только системные serif-шрифты; внешние файлы шрифтов не подключаются.",
       "commercial_use": true,
-      "attribution": "BookCheef — оригинальная векторная обложка, CC0 1.0. Атрибуция не обязательна, но желательна.",
-      "notes": "Иллюстрация расположена в верхней области. Название и автор вынесены в отдельную нижнюю типографическую область."
+      "attribution": "True Williams, illustration to Mark Twain's The Celebrated Jumping Frog of Calaveras County, in Sketches New and Old, 1875.",
+      "notes": "Historical illustration replaces the original BookCheef CC0 SVG cover and is also embedded once in the text.",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Jumping_Frog_True_Williams_1875.jpg"
     },
     {
       "element": "Описание и вопросы читателю",
@@ -109,6 +110,20 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "commercial_use": true,
       "attribution": "BookCheef, редакционные материалы к рассказу Марка Твена, CC BY-SA 4.0."
+    },
+    {
+      "element": "Внутренняя иллюстрация",
+      "creator": "True Williams (1839–1897), illustration for Mark Twain's story",
+      "country": "United States",
+      "publication_date": "1875",
+      "source_file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Jumping_Frog_True_Williams_1875.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Jumping_Frog_True_Williams_1875.jpg",
+      "license": "Public Domain; Wikimedia Commons marks the file public domain in the United States. The 1875 illustration's creators died in 1897 and 1910, so life-plus-70 terms have also expired in EU/EEA and UK jurisdictions.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "third_party_assets": [],
+      "commercial_use": true,
+      "attribution": "True Williams, illustration to Mark Twain's The Celebrated Jumping Frog of Calaveras County, in Sketches New and Old, 1875.",
+      "notes": "Historical illustration replaces the original BookCheef CC0 SVG cover and is also embedded once in the text."
     }
   ],
   "jurisdiction_checks": [
@@ -164,10 +179,10 @@
     }
   ],
   "exclusions": [
-    "Не использованы иллюстрации True Williams или другие изображения из издания 1867 года.",
     "Не использованы современные обложки, кадры фильмов, сканы страниц или сторонние переводы.",
     "Редакторское предисловие и творческий подбор произведений в сборнике 1867 года не воспроизводятся.",
-    "Project Gutenberg 1920 collection использовался только как независимая справочная сверка библиографической атрибуции; его редакторское введение и оформление не копировались."
+    "Project Gutenberg 1920 collection использовался только как независимая справочная сверка библиографической атрибуции; его редакторское введение и оформление не копировались.",
+    "Не использованы другие современные обложки, кадры фильмов, сканы страниц или сторонние переводы; единственная сторонняя иллюстрация — историческая работа True Williams 1875 года с подтверждённым статусом общественного достояния в проверенных юрисдикциях."
   ],
   "attribution_block": {
     "author": "Марк Твен (Сэмюэл Лэнгхорн Клеменс)",
@@ -177,13 +192,14 @@
     "translation": "Русский перевод редакции BookCheef (ИИ-ассистированный), 2026-12-01",
     "translation_license": "CC BY-SA 4.0",
     "translation_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "cover": "Оригинальная обложка BookCheef, CC0 1.0",
-    "cover_license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "modifications": "Полный перевод на русский язык; исправлены очевидные ошибки OCR и переносы строк; сохранены структура и финал."
+    "cover": "Историческая иллюстрация True Williams к рассказу Марка Твена, Sketches New and Old, 1875; общественное достояние.",
+    "cover_license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "modifications": "Полный перевод на русский язык; исправлены очевидные ошибки OCR и переносы строк; сохранены структура и финал.",
+    "illustration": "True Williams, 1875, иллюстрация к The Celebrated Jumping Frog of Calaveras County."
   },
   "review_limitations": [
     "Проверка охватывает перечисленные юрисдикции и не является юридическим заключением по всем странам мира.",
     "Моральные права и право на указание авторства соблюдаются; автор и оригинальное название указаны.",
-    "Публично размещается только текст рассказа, оригинальная обложка и редакционные вопросы; скан 1867 года не публикуется."
+    "Историческая иллюстрация True Williams (1875) используется как обложка и один раз внутри книги; Commons отмечает файл как Public Domain в США, а срок life+70 для создателей истёк в EU/EEA и UK."
   ]
 }
