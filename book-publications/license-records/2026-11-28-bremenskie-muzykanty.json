@@ -51,7 +51,7 @@
     },
     {
       "element": "Historical illustration used as cover and in-book image",
-      "creator": "Rudolf Geisler",
+      "creator": "Rudolf Karl Gottfried Geißler (1834–1906)",
       "date": "1891",
       "source_page": "https://commons.wikimedia.org/wiki/File:Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg",
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg",
@@ -114,10 +114,10 @@
     "source_page": "https://commons.wikimedia.org/wiki/File:Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg",
     "format": "Historical illustration scan (JPEG)",
     "created_on": "1891",
-    "creator_credit": "Rudolf Geisler, 1891; illustration to Die Bremer Stadtmusikanten.",
+    "creator_credit": "Rudolf Karl Gottfried Geißler (1834–1906), 1891; illustration to Die Bremer Stadtmusikanten.",
     "license": "Public Domain Mark 1.0; Library of Congress Rights and Access states no known restrictions on publication.",
     "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "commercial_rights_basis": "The 1891 illustration is marked Public Domain on Wikimedia Commons; the Library of Congress record for this item states that no known restrictions exist on publication.",
+    "commercial_rights_basis": "The 1891 illustration is marked Public Domain on Wikimedia Commons; the Library of Congress item record identifies Rudolf Geissler (1834–1906) and states no known restrictions on publication.",
     "third_party_assets": [],
     "design_notes": "The historical illustration is used as the book cover and as the single in-book illustration; no modern typography or third-party artwork is embedded."
   },
@@ -139,14 +139,14 @@
       "third_party_license": "none; new output assigned to user under OpenAI Europe Terms"
     },
     {
-      "asset": "Historical cover and in-book illustration by Rudolf Geisler (1891)",
+      "asset": "Historical cover and in-book illustration by Rudolf Karl Gottfried Geißler (1834–1906) (1891)",
       "status": "rights_verified",
       "third_party_license": "Public Domain Mark 1.0; Library of Congress says no known restrictions on publication",
       "source_page": "https://commons.wikimedia.org/wiki/File:Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg",
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg"
     }
   ],
-  "attribution_for_publication": "Братья Якоб и Вильгельм Гримм. «Бременские музыканты» (Die Bremer Stadtmusikanten, KHM 27), редакция 1819 года, том 1, с. 141–145. Новый русский перевод подготовлен с помощью ИИ специально для BookCheef 28.11.2026. Оригинальный текст — общественное достояние. Historical illustration: Rudolf Geisler, 1891; source: Wikimedia Commons / Library of Congress, Public Domain Mark 1.0.",
+  "attribution_for_publication": "Братья Якоб и Вильгельм Гримм. «Бременские музыканты» (Die Bremer Stadtmusikanten, KHM 27), редакция 1819 года, том 1, с. 141–145. Новый русский перевод подготовлен с помощью ИИ специально для BookCheef 28.11.2026. Оригинальный текст — общественное достояние. Historical illustration: Rudolf Karl Gottfried Geißler, 1891; source: Wikimedia Commons / Library of Congress, Public Domain Mark 1.0.",
   "limitations": [
     "This record documents the reviewed legal bases and source elements; it is not a legal opinion and does not guarantee that every national rule or local moral-rights provision worldwide has been exhaustively assessed.",
     "Attribution is preserved. No claim is made that the Brothers Grimm endorsed BookCheef or this new translation.",
