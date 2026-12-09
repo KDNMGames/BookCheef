@@ -40,6 +40,19 @@ function renderTextLinks(value){
   if(last<source.length)result.push(source.slice(last));
   return result;
 }
+function normalizeDocumentText(value){
+  const normalized=String(value??'').replace(/^\uFEFF/,'').replace(/\\r\\n|\\n|\\r/g,'\n').replace(/\r\n?/g,'\n').replace(/\\(?=#{1,6}\s)/g,'').replace(/^\s*\\\s*$/gm,'').replace(/[ \t]+\n/g,'\n');
+  const lines=normalized.split('\n'),out=[];let lastHeading='';
+  for(const line of lines){const trimmed=line.trim(),heading=trimmed.match(/^#{1,6}\s+(.+)$/);if(heading){const key=heading[1].trim().replace(/\s+/g,' ').toLocaleLowerCase('ru');if(key===lastHeading)continue;lastHeading=key;out.push(trimmed);}else{if(trimmed)lastHeading='';out.push(line);}}
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function renderDocumentText(value){
+  return normalizeDocumentText(value).split(/\n\s*\n/).filter(block=>block.trim()).map((block,i)=>{
+    const raw=block.trim(),heading=raw.match(/^(#{1,3})\s+(.+)$/);
+    if(heading){const Tag=heading[1].length===1?'h1':heading[1].length===2?'h2':'h3';return <Tag className={'reader-chapter-heading reader-chapter-level-'+heading[1].length} key={i}>{renderTextLinks(heading[2])}</Tag>;}
+    return <p key={i}>{renderTextLinks(raw.replace(/\n/g,' '))}</p>;
+  });
+}
 function handleImageError(event){
   const image=event.target;
   if(image?.tagName!=='IMG'||image.dataset.imageFallback==='true')return;
@@ -104,5 +117,5 @@ export default function BookDocument({url,fileName='',fileType=''}) {
   if(loading)return <p className="document-status" data-reader-incomplete data-reader-pending>Загружаем документ…</p>;
   if(error)return <div className="document-error" data-reader-incomplete>{error}{!native&&<p><a href={url} target="_blank" rel="noreferrer">Скачать исходный файл</a></p>}</div>;
   if(['docx','html','htm'].includes(type))return <div className={native?'bookcheef-native-text':'docx-content'} onClick={native?followChapter:undefined} onErrorCapture={handleImageError} dangerouslySetInnerHTML={{__html:html}}/>;
-  return <pre className="txt-content">{renderTextLinks(text)}</pre>;
+  return <div className="txt-content">{renderDocumentText(text)}</div>;
 }
