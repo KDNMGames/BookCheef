@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="900" viewBox="0 0 600 900">
+<defs>
+ <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#182c42" stop-opacity=".18"/><stop offset=".72" stop-color="#182c42" stop-opacity=".03"/><stop offset="1" stop-color="#182c42" stop-opacity=".48"/></linearGradient>
+ <clipPath id="art"><rect x="30" y="300" width="540" height="420" rx="3"/></clipPath>
+ <filter id="shadow"><feGaussianBlur stdDeviation="8"/></filter>
+ <style>.title{font-family:Georgia,'Noto Serif',serif;font-weight:700;fill:#f0e2c4;letter-spacing:.2px}.author{font-family:Arial,'Noto Sans',sans-serif;font-weight:700;letter-spacing:1.5px;fill:#b58a54}.meta{font-family:Arial,'Noto Sans',sans-serif;font-weight:700;letter-spacing:2px;fill:#f0e2c4}</style>
+</defs>
+<rect width="600" height="900" fill="#182c42"/><path d="M40 42H560M40 858H560" stroke="#b58a54" stroke-width="2"/><path d="M300 32l10 10-10 10-10-10z" fill="#b58a54"/>
+<text x="300" y="92" text-anchor="middle" class="author" font-size="17">ГЕСИОД • ГОМЕР • ПСЕВДО-АПОЛЛОДОР</text>
+<text x="300" y="170" text-anchor="middle" class="title" font-size="51">Древняя</text><text x="300" y="225" text-anchor="middle" class="title" font-size="51">Греция</text>
+<rect x="25" y="288" width="550" height="444" fill="#000" opacity=".18" filter="url(#shadow)"/>
+<g clip-path="url(#art)">
+ <image href="https://wendffewxxmnaglfksfg.supabase.co/storage/v1/object/public/gallery/7b3f3e07-073f-4c08-8f8f-c104180ca6cf/book_1_2.jpg" x="30" y="300" width="540" height="420" preserveAspectRatio="xMidYMid slice"/>
+ <rect x="30" y="300" width="540" height="420" fill="url(#shade)"/>
+</g>
+<rect x="22" y="292" width="556" height="436" fill="none" stroke="#b58a54" stroke-width="3"/>
+<path d="M80 785H520" stroke="#b58a54" stroke-width="1.5" opacity=".9"/>
+<text x="300" y="817" text-anchor="middle" class="meta" font-size="14">МИФОЛОГИИ МИРА  /  ТОМ 1</text>
+<circle cx="300" cy="860" r="28" fill="none" stroke="#b58a54" stroke-width="2"/>
+<text x="300" y="869" text-anchor="middle" class="title" font-size="22">16+</text>
+</svg>
