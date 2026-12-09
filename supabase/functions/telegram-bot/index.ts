@@ -595,11 +595,11 @@ function parsePlainTextOutline(source: string): any {
   const synopsis = readTaggedBlock(source, "SYNOPSIS", ["CHARACTER", "CHAPTER_COUNT", "CHAPTER", "COVER_PROMPT", "ILLUSTRATION"]);
   const cover_prompt = readTaggedBlock(source, "COVER_PROMPT", ["ILLUSTRATION"]);
   const chapterCountText = readTaggedBlock(source, "CHAPTER_COUNT", ["CHAPTER", "COVER_PROMPT", "ILLUSTRATION"]);
-  const chapter_count = Number((chapterCountText.match(/\\d+/) || [])[0] || 0);
-  const characters = [...source.matchAll(/^CHARACTER\\s*:\\s*(.+)$/gim)].map(m => m[1].trim()).filter(Boolean);
-  const chapters = [...source.matchAll(/^CHAPTER\\s*:\\s*(\\d+)\\s*\\|\\s*([^|]+)\\s*\\|\\s*(.+)$/gim)]
+  const chapter_count = Number((chapterCountText.match(/\d+/) || [])[0] || 0);
+  const characters = [...source.matchAll(/^CHARACTER\s*:\s*(.+)$/gim)].map(m => m[1].trim()).filter(Boolean);
+  const chapters = [...source.matchAll(/^CHAPTER\s*:\s*(\d+)\s*\|\s*([^|]+)\s*\|\s*(.+)$/gim)]
     .map(m => ({ number:Number(m[1]), title:m[2].trim(), summary:m[3].trim() }));
-  const illustration_prompts = [...source.matchAll(/^ILLUSTRATION\\s*:\\s*(.+)$/gim)].map(m=>m[1].trim()).filter(Boolean);
+  const illustration_prompts = [...source.matchAll(/^ILLUSTRATION\s*:\s*(.+)$/gim)].map(m=>m[1].trim()).filter(Boolean);
   if (!title || !author || !audience || !/^(0|3|6|12|16|18)\s*\+$/i.test(audience.trim()) || !genre || !synopsis || !chapter_count || chapters.length !== chapter_count || !cover_prompt || illustration_prompts.length < 1) {
     throw new Error("PLAIN_TEXT_OUTLINE_INCOMPLETE: title, author, explicit age rating (0+/3+/6+/12+/16+/18+), genre, synopsis, chapters, cover and illustrations are required");
   }
