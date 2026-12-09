@@ -32,7 +32,7 @@ function parseChapters(markdown,title,interactiveContent){
 const VOICE_OPTIONS=[
   ['Achernar','мягкий'],['Achird','дружелюбный'],['Algenib','слегка хрипловатый'],['Algieba','бархатистый'],['Alnilam','уверенный'],['Aoede','лёгкий'],['Autonoe','яркий'],['Callirrhoe','разговорный'],['Charon','информативный'],['Despina','плавный'],['Enceladus','с придыханием'],['Erinome','чёткий'],['Fenrir','энергичный'],['Gacrux','зрелый'],['Iapetus','ясный'],['Kore','собранный'],['Laomedeia','бодрый'],['Leda','мягкий молодой'],['Orus','твёрдый'],['Puck','живой'],['Pulcherrima','выразительный'],['Rasalgethi','дикторский'],['Sadachbia','эмоциональный'],['Sadaltager','рассудительный'],['Schedar','ровный'],['Sulafat','тёплый'],['Umbriel','естественный'],['Vindemiatrix','нежный'],['Zephyr','светлый'],['Zubenelgenubi','современный']
 ];
-function profileKey(value){return String(value||'').toLocaleLowerCase('ru-RU').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();}
+function profileKey(value){return String(value||'').toLocaleLowerCase('ru-RU').replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
 function durationLabel(value){
   const seconds=Math.max(0,Math.round(Number(value)||0));
   return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
@@ -265,7 +265,7 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
         {voiceSettings.voice_mode==='auto_multi'?<div className="book-audio-speaker-profiles" style={{marginTop:16,paddingTop:14,borderTop:'1px solid var(--border-color, #ddd)'}}>
           <h4 style={{margin:'0 0 8px'}}>Постоянные голоса персонажей</h4>
           <p style={{margin:'0 0 12px',fontSize:13,opacity:.8}}>Закрепи голос и манеру речи за героем. Имя должно совпадать с тем, как персонаж назван в книге. Настройки сохраняются отдельно для каждой книги.</p>
-          {Object.entries(speakerProfiles).map(([key,profile])=><div key={key} style={{display:'grid',gridTemplateColumns:'minmax(120px,1fr) minmax(140px,1fr) minmax(140px,2fr) auto',gap:8,alignItems:'center',marginBottom:8}}>
+          {Object.entries(speakerProfiles).map(([key,profile])=><div key={key} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:8,alignItems:'center',marginBottom:8}}>
             <strong style={{fontSize:13,overflowWrap:'anywhere'}}>{profile.name||key}</strong>
             <select aria-label={'Голос персонажа '+(profile.name||key)} value={profile.voice||'Sulafat'} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,voice:e.target.value}}));setProfilesSaved(false);}}>{VOICE_OPTIONS.map(([voice,description])=><option key={voice} value={voice}>{voice} — {description}</option>)}</select>
             <input aria-label={'Стиль речи '+(profile.name||key)} value={profile.style||''} maxLength={240} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,style:e.target.value}}));setProfilesSaved(false);}} placeholder="Темп, интонация, эмоция" />
