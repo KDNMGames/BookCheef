@@ -216,7 +216,7 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
   function addSpeakerProfile(){
     const name=newSpeakerName.trim();const key=profileKey(name);
     if(!key)return;
-    setSpeakerProfiles(current=>({...current,[key]:{name,voice:'Sulafat',style:'Естественная выразительная речь'}}));
+    setSpeakerProfiles(current=>({...current,[key]:{name,voice:'Sulafat',style:'Естественная выразительная речь',locked:true}}));
     setNewSpeakerName('');setProfilesSaved(false);
   }
 
@@ -282,8 +282,8 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
           </select>
         </label>
         <button type="button" className="ghost" onClick={()=>previewVoice(voiceSettings.narrator_voice,voiceSettings.style_prompt,'Рассказчик')} disabled={!!previewingVoice||voiceSettingsLoading}>{previewingVoice===voiceSettings.narrator_voice?'Создаём образец…':'Прослушать голос рассказчика'}</button>
-        <label>Дополнительное пожелание к озвучке
-          <textarea rows="2" maxLength="500" value={voiceSettings.style_prompt} disabled={generating||voiceSettingsLoading} onChange={e=>setVoiceSettings(v=>({...v,style_prompt:e.target.value}))} placeholder="Например: спокойная сказочная подача, без резких эмоций…"/>
+        <label>Подача и подсказки по произношению
+          <textarea rows="2" maxLength="500" value={voiceSettings.style_prompt} disabled={generating||voiceSettingsLoading} onChange={e=>setVoiceSettings(v=>({...v,style_prompt:e.target.value}))} placeholder="Например: спокойная сказочная подача; имя «Аэлита» произносить с ударением на «э»…"/>
         </label>
         <small>{voiceSettings.voice_mode==='auto_multi'?'ИИ определит рассказчика и персонажей, сохранит их голоса на протяжении книги и подберёт тембр по жанру и характеру.':'Весь текст будет прочитан выбранным голосом.'} Используются только бесплатные модели Gemini; при исчерпании квоты генерация остановится и продолжится позже.</small>
         {voiceSettings.voice_mode==='auto_multi'?<div className="book-audio-speaker-profiles" style={{marginTop:16,paddingTop:14,borderTop:'1px solid var(--border-color, #ddd)'}}>
@@ -291,8 +291,8 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
           <p style={{margin:'0 0 12px',fontSize:13,opacity:.8}}>Закрепи голос и манеру речи за героем. Имя должно совпадать с тем, как персонаж назван в книге. Настройки сохраняются отдельно для каждой книги.</p>
           {Object.entries(speakerProfiles).map(([key,profile])=><div key={key} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:8,alignItems:'center',marginBottom:8}}>
             <strong style={{fontSize:13,overflowWrap:'anywhere'}}>{profile.name||key}</strong>
-            <select aria-label={'Голос персонажа '+(profile.name||key)} value={profile.voice||'Sulafat'} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,voice:e.target.value}}));setProfilesSaved(false);}}>{VOICE_OPTIONS.map(([voice,description])=><option key={voice} value={voice}>{voice} — {description}</option>)}</select>
-            <input aria-label={'Стиль речи '+(profile.name||key)} value={profile.style||''} maxLength={240} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,style:e.target.value}}));setProfilesSaved(false);}} placeholder="Темп, интонация, эмоция" />
+            <select aria-label={'Голос персонажа '+(profile.name||key)} value={profile.voice||'Sulafat'} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,voice:e.target.value,locked:true}}));setProfilesSaved(false);}}>{VOICE_OPTIONS.map(([voice,description])=><option key={voice} value={voice}>{voice} — {description}</option>)}</select>
+            <input aria-label={'Стиль речи '+(profile.name||key)} value={profile.style||''} maxLength={240} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,style:e.target.value,locked:true}}));setProfilesSaved(false);}} placeholder="Темп, интонация, эмоция" />
             <button type="button" className="ghost" onClick={()=>previewVoice(profile.voice||'Sulafat',profile.style||'',profile.name||key)} disabled={!!previewingVoice||generating||voiceSettingsLoading}>{previewingVoice===(profile.voice||'Sulafat')?'…':'Прослушать'}</button>
             <button type="button" className="ghost" disabled={generating||voiceSettingsLoading} onClick={()=>{setSpeakerProfiles(v=>{const next={...v};delete next[key];return next;});setProfilesSaved(false);}} aria-label={'Удалить профиль '+(profile.name||key)}>Удалить</button>
           </div>)}
