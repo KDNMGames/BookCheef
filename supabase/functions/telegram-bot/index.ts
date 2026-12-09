@@ -131,17 +131,22 @@ async function acquireBookAssets(requestId: string, progress: Record<string, any
         const dataUri = "data:" + mime + ";base64," + btoa(binary);
         const xml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
         const words = outlineTitle.split(/\s+/).filter(Boolean);
-        const fontSize = outlineTitle.length > 58 ? 48 : outlineTitle.length > 38 ? 58 : 68;
-        const maxChars = Math.floor(850 / (fontSize * 0.56));
-        const titleLines: string[] = [];
-        let line = "";
-        for (const word of words) {
-          const candidate = line ? line + " " + word : word;
-          if (candidate.length > maxChars && line) { titleLines.push(line); line = word; } else line = candidate;
+        let fontSize = outlineTitle.length > 58 ? 48 : outlineTitle.length > 38 ? 58 : 68;
+        let titleLines: string[] = [];
+        while (fontSize >= 30) {
+          const maxChars = Math.floor(850 / (fontSize * 0.56));
+          titleLines = [];
+          let line = "";
+          for (const word of words) {
+            const candidate = line ? line + " " + word : word;
+            if (candidate.length > maxChars && line) { titleLines.push(line); line = word; } else line = candidate;
+          }
+          if (line) titleLines.push(line);
+          if (titleLines.length <= 7) break;
+          fontSize -= 4;
         }
-        if (line) titleLines.push(line);
-        const shownLines = titleLines.slice(0, 5);
-        const titleSvg = shownLines.map((part, index) => '<text x="84" y="' + (1110 + index * (fontSize + 16)) + '" font-family="Georgia,serif" font-size="' + fontSize + '" font-weight="700" fill="#fffaf0" stroke="#241b16" stroke-width="2" paint-order="stroke">' + xml(part) + '</text>').join("");
+        if (titleLines.length > 7) throw new Error("Book title is too long to fit safely on cover");
+        const titleSvg = titleLines.map((part, index) => '<text x="84" y="' + (1000 + index * (fontSize + 12)) + '" font-family="Georgia,serif" font-size="' + fontSize + '" font-weight="700" fill="#fffaf0" stroke="#241b16" stroke-width="2" paint-order="stroke">' + xml(part) + '</text>').join("");
         const ageWidth = Math.max(100, 42 + ageRating.length * 22);
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1536" viewBox="0 0 1024 1536"><image x="0" y="0" width="1024" height="1536" preserveAspectRatio="xMidYMid slice" xlink:href="' + dataUri + '"/><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120e0b" stop-opacity="0"/><stop offset=".45" stop-color="#120e0b" stop-opacity=".48"/><stop offset="1" stop-color="#120e0b" stop-opacity=".94"/></linearGradient></defs><rect x="0" y="820" width="1024" height="716" fill="url(#shade)"/><rect x="850" y="64" width="' + ageWidth + '" height="74" rx="18" fill="#17120e" fill-opacity=".88" stroke="#e4bd75" stroke-width="3"/><text x="' + (850 + ageWidth/2) + '" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#fff3d6">' + xml(ageRating) + '</text>' + titleSvg + '<text x="84" y="1450" font-family="Arial,sans-serif" font-size="34" font-weight="600" fill="#f3d9aa">Автор: ' + xml(outlineAuthor) + '</text><rect x="52" y="24" width="920" height="1488" rx="12" fill="none" stroke="#e4bd75" stroke-opacity=".7" stroke-width="3"/></svg>';
         const svgBytes = new TextEncoder().encode(svg);
