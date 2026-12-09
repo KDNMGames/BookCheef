@@ -56,7 +56,7 @@ function splitBook(markdown: string, bookTitle: string, interactiveContent?: any
 }
 
 
-const SERIES_BOOK_IDS = new Set(["1c202832-95ff-4a94-bd5b-d05593f663f7","f176810c-ec87-4a9d-9d50-734f12fded2c","5e9c2a0f-3428-46f3-a741-e920cb5a28c7","6815397d-f2a2-47d1-b1b2-8b5f63bbd890","d1255b41-aa02-4245-ba3b-67557a7d70cc"]);
+const SERIES_BOOK_IDS = new Set(["1c202832-95ff-4a94-bd5b-d05593f663f7","f176810c-ec87-4a9d-9d50-734f12fded2c","5e9c2a0f-3428-46f3-a741-e920cb5a28c7","6815397d-f2a2-47d1-b1b2-8b5f63bbd890","d1255b41-aa02-4245-ba3b-67557a7d70cc","4dd0484e-363c-4f01-97b4-a087b22cd5bf"]);
 function decodeHtmlEntities(value: string) {
   return value.replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi, (_m, n) => String.fromCodePoint(parseInt(n, 16)));
 }
