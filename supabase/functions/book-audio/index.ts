@@ -235,7 +235,7 @@ async function buildAudioHash(text: string, settings: ReturnType<typeof normaliz
   // Automatically learned profiles do not invalidate sibling chapters. Explicitly locked admin profiles do.
   const lockedProfiles = Object.fromEntries(
     Object.entries(settings.speaker_profiles ?? {})
-      .filter(([, profile]: [string, any]) => profile?.locked === true)
+      .filter(([, profile]: [string, any]) => profile?.locked === true || Boolean(profile?.name))
       .sort(([a], [b]) => a.localeCompare(b, "ru"))
       .map(([key, profile]: [string, any]) => [key, {
         voice: String(profile?.voice ?? ""),
@@ -374,12 +374,13 @@ ${text}
   return { speakers: [...speakers.values()], segments: safeSegments, usedSafeFallback: false };
 }
 
-function naturalPauseMs(text: string, nextText = "", speakerChanges = false) {
-  const ending = String(text ?? "").trimEnd();
+function naturalPauseMs(text: string, _nextText = "", speakerChanges = false) {
+  const raw = String(text ?? "");
+  const ending = raw.trimEnd();
   if (!ending) return speakerChanges ? 360 : 180;
-  if (/[\\n\\r]$/.test(String(text ?? ""))) return speakerChanges ? 560 : 420;
-  if (/[.!?…][\\\"'»”’)]*$/u.test(ending)) return speakerChanges ? 520 : 320;
-  if (/[,;:][\\\"'»”’)]*$/u.test(ending)) return speakerChanges ? 360 : 210;
+  if (/\\n\\s*$/.test(raw)) return speakerChanges ? 560 : 420;
+  if (/[.!?…]["'»”’)]*$/u.test(ending)) return speakerChanges ? 520 : 320;
+  if (/[,;:]["'»”’)]*$/u.test(ending)) return speakerChanges ? 360 : 210;
   if (/[—–-]$/.test(ending)) return speakerChanges ? 380 : 230;
   return speakerChanges ? 420 : 180;
 }
