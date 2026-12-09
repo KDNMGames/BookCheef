@@ -2124,6 +2124,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .reader-question button svg{transition:transform .2s}.reader-question.is-open button svg{transform:rotate(180deg)}
 .reader-answer{margin-top:14px!important;padding:17px 18px!important;border:1px solid rgba(151,111,55,.2)!important;border-left:4px solid #a77d43!important;border-radius:12px;background:#fffaf1!important;color:#382d20!important;box-shadow:inset 0 1px rgba(255,255,255,.9)}
 .reader-answer-label{display:block;margin-bottom:7px;color:#98703a;font:700 9px 'DM Sans';letter-spacing:.18em}
-.reader-answer p{margin:0!important;color:#382d20!important;font:16px/1.75 Georgia,serif!important;white-space:pre-wrap}
+.reader-answer p{margin:0!important;color:#382d20!important;font:calc(16px * var(--reader-scale,1))/1.75 Georgia,serif!important;white-space:pre-wrap}
 .reader .txt-content>p{margin:0 0 1.25em;white-space:pre-wrap}
 @media(max-width:540px){.reader-questions{padding:18px!important;border-radius:16px}.reader-question{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:13px!important}.reader-question-number{width:30px;height:30px;border-radius:10px}.reader-question h3{font-size:15px!important}.reader-answer{padding:14px!important}}
