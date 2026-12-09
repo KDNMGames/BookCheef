@@ -571,8 +571,11 @@ async function claimOneShotBookWorker(requestId: string, userId: string) {
     url.searchParams.set("status", "eq.worker_running");
     url.searchParams.set("updated_at", "lt." + staleBefore);
   } else if (request.status === "awaiting_free_provider" || request.status === "generating") {
+    // The status transition itself is the atomic compare-and-set: once one
+    // worker changes generating -> worker_running, parallel claims no longer match.
+    // Avoid timestamp equality filters here; PostgREST may reject timestamp
+    // serialization from older rows with varying timezone precision.
     url.searchParams.set("status", "eq." + request.status);
-    if (request.updated_at) url.searchParams.set("updated_at", "eq." + request.updated_at);
   } else {
     return null;
   }
@@ -585,7 +588,10 @@ async function claimOneShotBookWorker(requestId: string, userId: string) {
     headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation" },
     body: JSON.stringify({ status: "worker_running", updated_at: claimedAt })
   });
-  if (!response.ok) throw new Error("Could not claim book worker: HTTP " + response.status);
+  if (!response.ok) {
+    const details = (await response.text()).slice(0, 500);
+    throw new Error("Could not claim book worker: HTTP " + response.status + " " + details);
+  }
   const rows = await response.json();
   if (!Array.isArray(rows) || rows.length !== 1) return null;
   return { ...request, status: "worker_running", updated_at: claimedAt };
