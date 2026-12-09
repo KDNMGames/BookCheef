@@ -2127,3 +2127,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .reader-answer p{margin:0!important;color:#382d20!important;font:calc(16px * var(--reader-scale,1))/1.75 Georgia,serif!important;white-space:pre-wrap}
 .reader .txt-content>p{margin:0 0 1.25em;white-space:pre-wrap}
 @media(max-width:540px){.reader-questions{padding:18px!important;border-radius:16px}.reader-question{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:13px!important}.reader-question-number{width:30px;height:30px;border-radius:10px}.reader-question h3{font-size:15px!important}.reader-answer{padding:14px!important}}
+
+
+/* Editorial covers for public-domain and historical editions */
+.book-front.editorial-cover{isolation:isolate;background:#17202b}
+.book-front.editorial-cover>img{filter:saturate(.9) contrast(1.04)}
+.editorial-cover-shade{background:linear-gradient(180deg,rgba(7,12,19,.92) 0%,rgba(7,12,19,.62) 20%,rgba(7,12,19,.04) 48%,rgba(7,12,19,.12) 68%,rgba(7,12,19,.88) 100%)}
+.editorial-cover-title{position:absolute;z-index:2;top:24px;left:22px;right:22px;display:flex;flex-direction:column;gap:9px;color:#fff3d5;text-align:left;pointer-events:none;text-shadow:0 2px 12px #000b}
+.editorial-cover-title>span{font:800 9px/1.35 'DM Sans',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e9bd69;max-width:100%;overflow-wrap:anywhere}
+.editorial-cover-title h2{margin:0;font:700 clamp(22px,2.4vw,35px)/.98 'Playfair Display',Georgia,serif;letter-spacing:-.025em;color:#fff0cf;text-wrap:balance;overflow-wrap:anywhere}
+.editorial-cover .front-caption{bottom:18px;align-items:flex-end;gap:12px}
+.editorial-cover .front-caption>span{max-width:78%;font-size:8px;line-height:1.35;color:#fff1d6;letter-spacing:.12em;text-shadow:0 1px 8px #000}
+.editorial-cover .front-caption>b{font:700 13px/1 'DM Sans',Arial,sans-serif;letter-spacing:.04em;border:1px solid #f2d18b;border-radius:999px;padding:7px 9px;color:#fff1d6;background:#111a22b8;white-space:nowrap}
+@media(max-width:520px){.editorial-cover-title{top:18px;left:16px;right:16px;gap:7px}.editorial-cover-title>span{font-size:8px}.editorial-cover-title h2{font-size:clamp(20px,6vw,29px)}.editorial-cover .front-caption{left:16px;right:16px;bottom:14px}.editorial-cover .front-caption>span{font-size:7px}}
