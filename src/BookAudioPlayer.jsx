@@ -54,6 +54,9 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
   const [newSpeakerName,setNewSpeakerName]=useState('');
   const [profilesSaving,setProfilesSaving]=useState(false);
   const [profilesSaved,setProfilesSaved]=useState(false);
+  const [previewingVoice,setPreviewingVoice]=useState('');
+  const [previewAudioUrl,setPreviewAudioUrl]=useState('');
+  const [previewAudioLabel,setPreviewAudioLabel]=useState('');
   const [voiceSettingsLoading,setVoiceSettingsLoading]=useState(false);
   const audioRef=useRef(null);
 
@@ -178,6 +181,26 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
     }finally{setGenerating(false);}
   }
 
+  async function previewVoice(voice,style='',label='Голос'){
+    if(!supabase||!allowGeneration||previewingVoice)return;
+    setPreviewingVoice(voice);setError('');setPreviewAudioLabel(label);
+    try{
+      const {data,error:invokeError}=await supabase.functions.invoke('book-audio',{
+        body:{action:'preview_voice',voice,style,text:'Здравствуйте! Это короткий пример художественной озвучки на русском языке. Послушайте тембр, интонацию и чёткость произношения.'}
+      });
+      if(invokeError)throw new Error(invokeError.message||'Не удалось запросить образец голоса');
+      if(data?.error)throw new Error(data.error);
+      if(!data?.audio_base64)throw new Error('Сервис не вернул аудиофайл образца');
+      const binary=atob(data.audio_base64);
+      const bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      const url=URL.createObjectURL(new Blob([bytes],{type:data.mime_type||'audio/wav'}));
+      setPreviewAudioUrl(previous=>{if(previous)URL.revokeObjectURL(previous);return url;});
+      setPreviewAudioLabel(label+' · '+data.voice+' · '+data.model);
+    }catch(e){setError(e?.message||'Не удалось создать образец голоса');}
+    finally{setPreviewingVoice('');}
+  }
+
   async function saveSpeakerProfiles(){
     if(!supabase||!allowGeneration||profilesSaving)return;
     setProfilesSaving(true);setProfilesSaved(false);setError('');
@@ -258,6 +281,7 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
             <option value="Zubenelgenubi">Zubenelgenubi — современный разговорный</option>
           </select>
         </label>
+        <button type="button" className="ghost" onClick={()=>previewVoice(voiceSettings.narrator_voice,voiceSettings.style_prompt,'Рассказчик')} disabled={!!previewingVoice||voiceSettingsLoading}>{previewingVoice===voiceSettings.narrator_voice?'Создаём образец…':'Прослушать голос рассказчика'}</button>
         <label>Дополнительное пожелание к озвучке
           <textarea rows="2" maxLength="500" value={voiceSettings.style_prompt} disabled={generating||voiceSettingsLoading} onChange={e=>setVoiceSettings(v=>({...v,style_prompt:e.target.value}))} placeholder="Например: спокойная сказочная подача, без резких эмоций…"/>
         </label>
@@ -269,6 +293,7 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
             <strong style={{fontSize:13,overflowWrap:'anywhere'}}>{profile.name||key}</strong>
             <select aria-label={'Голос персонажа '+(profile.name||key)} value={profile.voice||'Sulafat'} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,voice:e.target.value}}));setProfilesSaved(false);}}>{VOICE_OPTIONS.map(([voice,description])=><option key={voice} value={voice}>{voice} — {description}</option>)}</select>
             <input aria-label={'Стиль речи '+(profile.name||key)} value={profile.style||''} maxLength={240} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,style:e.target.value}}));setProfilesSaved(false);}} placeholder="Темп, интонация, эмоция" />
+            <button type="button" className="ghost" onClick={()=>previewVoice(profile.voice||'Sulafat',profile.style||'',profile.name||key)} disabled={!!previewingVoice||generating||voiceSettingsLoading}>{previewingVoice===(profile.voice||'Sulafat')?'…':'Прослушать'}</button>
             <button type="button" className="ghost" disabled={generating||voiceSettingsLoading} onClick={()=>{setSpeakerProfiles(v=>{const next={...v};delete next[key];return next;});setProfilesSaved(false);}} aria-label={'Удалить профиль '+(profile.name||key)}>Удалить</button>
           </div>)}
           <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>
@@ -279,6 +304,10 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
           </div>
         </div>:null}
       </div>
+      {previewAudioUrl?<div className="book-audio-preview" style={{margin:'12px 0',padding:12,border:'1px solid var(--border-color, #ddd)',borderRadius:12}}>
+        <div style={{fontSize:13,marginBottom:8}}>Образец: {previewAudioLabel}</div>
+        <audio controls preload="none" src={previewAudioUrl} style={{width:'100%'}}/>
+      </div>:null}
       <button type="button" className="primary" onClick={generateAll} disabled={generating||voiceSettingsLoading}>
         {generating?<><LoaderCircle size={16} className="spin"/> Озвучиваем {progress.done}/{progress.total}</>:<><RefreshCw size={16}/> {readyCount?'Продолжить озвучку':'Создать аудиокнигу'}</>}
       </button>
