@@ -1,0 +1,112 @@
+{
+  "record_type": "bookcheef-public-domain-image-audit",
+  "version": 1,
+  "checked_at": "2026-12-10",
+  "scope": {
+    "catalogue_books_reviewed": 65,
+    "public_domain_or_ancient_source_candidates": 19,
+    "historical_or_museum_image_sets_ready": 16,
+    "books_kept_on_original_cc0_assets_pending_historical_sources": 3,
+    "rule": "Only images with a verifiable public-domain status or a license permitting commercial reuse were embedded. No text or audio was changed."
+  },
+  "updated_books": [
+    {
+      "title": "Бременские музыканты",
+      "status": "historical_images_updated",
+      "images": "Rudolf Geisler, 1891; Library of Congress reports no known publication restrictions; Public Domain Mark 1.0."
+    },
+    {
+      "title": "Сказка о золотом петушке",
+      "status": "historical_images_updated",
+      "images": "Ivan Bilibin, 1906–1907; original illustrated cover and two historical illustrations."
+    },
+    {
+      "title": "Сказка о рыбаке и рыбке",
+      "status": "historical_images_updated",
+      "images": "Ivan Bilibin, 1908; original historical illustrations; removed the less-clearly-cleared 1939 reproduction."
+    },
+    {
+      "title": "Ожерелье",
+      "status": "historical_images_updated",
+      "images": "Théophile Steinlen, Gil Blas Illustré, 8 October 1893; Public Domain Mark 1.0."
+    },
+    {
+      "title": "Знаменитая скачущая лягушка из округа Калаверас",
+      "status": "historical_images_updated",
+      "images": "True Williams, illustration in Sketches New and Old, 1875; Public Domain in the United States and life+70 jurisdictions."
+    },
+    {
+      "title": "Сказка о мёртвой царевне и о семи богатырях",
+      "status": "historical_images_updated",
+      "images": "Boris Zvorykin, historical illustrations from the 1925 illustrated edition; Public Domain Mark 1.0."
+    },
+    {
+      "title": "Сказка о царе Салтане",
+      "status": "historical_cover_updated",
+      "images": "Original 1905 Ivan Bilibin book cover; four existing in-book Bilibin illustrations retained."
+    }
+  ],
+  "existing_historical_image_sets": [
+    {
+      "title": "Василиса Прекрасная",
+      "images": "Ivan Bilibin, 1902; existing historical cover and illustrations retained."
+    },
+    {
+      "title": "Мифологии мира. Том 1. Древняя Греция",
+      "images": "Existing museum/public-domain and CC0/CC BY image set retained; commercial use permitted under the listed licenses with attribution where required."
+    },
+    {
+      "title": "Мифологии мира. Том 2. Скандинавская мифология",
+      "images": "Lorenz Frølich, 1895; Royal Danish Library historical illustrations; public domain."
+    },
+    {
+      "title": "Мифологии мира. Том 3. Древний Египет",
+      "images": "Existing historical museum/CC0 image set retained."
+    },
+    {
+      "title": "Мифологии мира. Том 4. Японские мифы",
+      "images": "Existing historical/CC0 image set retained."
+    },
+    {
+      "title": "Мифологии мира. Том 5. Пополь-Вух",
+      "images": "Existing historical/public-domain/CC0 image set retained."
+    },
+    {
+      "title": "Мифологии мира. Том 6. Месопотамия",
+      "images": "Existing museum Open Access/CC0 image set retained."
+    },
+    {
+      "title": "Мифологии мира. Том 7. Китайские мифы",
+      "images": "Existing historical/public-domain/CC0 image set retained."
+    },
+    {
+      "title": "Мифологии мира. Том 8. Индийские мифы",
+      "images": "Existing historical/CC0 image set retained."
+    }
+  ],
+  "pending_historical_sources": [
+    {
+      "title": "Дары волхвов",
+      "current_assets": "Original BookCheef CC0 cover; no historical in-book image added.",
+      "reason": "Located the 1911 illustrated edition with four plates by Charles M. Relyea, but could not verify standalone plate files with an independently reusable commercial-rights source. Kept the existing CC0 cover rather than hotlinking an unverified scan."
+    },
+    {
+      "title": "Лягушка-путешественница",
+      "current_assets": "Original BookCheef CC0 cover and two CC0 in-book illustrations retained.",
+      "reason": "Located an 1887 M. Malyshev illustration in a scholarly PDF, but not as a standalone image file. A later 1930s image has a territorial rights caveat, so it was not used."
+    },
+    {
+      "title": "Филипок",
+      "current_assets": "Original BookCheef CC0 cover retained; no historical in-book illustration added.",
+      "reason": "The original 1875 edition has no illustrations. A 1929 illustrated edition exists, but its scan is only available through a restricted reading-room/catalog preview and no standalone commercial reuse permission was verified."
+    }
+  ],
+  "safeguards": {
+    "text_changed": false,
+    "audio_changed": false,
+    "other_book_records_changed": false,
+    "android_code_changed": false,
+    "deployment_required": false,
+    "delivery": "Image and cover changes were made in the shared Supabase catalogue. The public book_catalog view reflects the new cover URLs; the site and Android client can read the same updated records."
+  }
+}
