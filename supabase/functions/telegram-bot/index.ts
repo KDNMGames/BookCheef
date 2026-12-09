@@ -115,7 +115,55 @@ async function acquireBookAssets(requestId: string, progress: Record<string, any
   const assets: any[] = [];
   const coverQuery = openverseQueryFromPrompt(outline.cover_prompt || outline.title);
   const cover = await findAndStoreOpenverseImage(coverQuery, requestId, "cover");
-  if (cover) assets.push({ ...cover, role: "cover" });
+  if (cover) {
+    const outlineTitle = String(outline.title || "Без названия");
+    const outlineAuthor = String(outline.author || "").trim();
+    const ageRating = String(outline.audience || "").trim();
+    if (outlineAuthor && /^(0|3|6|12|16|18)\s*\+$/i.test(ageRating)) {
+      try {
+        const imageResponse = await fetch(cover.public_url);
+        if (!imageResponse.ok) throw new Error("cover background fetch failed");
+        const mime = (imageResponse.headers.get("content-type") || "image/jpeg").split(";")[0];
+        const bytes = new Uint8Array(await imageResponse.arrayBuffer());
+        if (!bytes.length || bytes.length > 8 * 1024 * 1024) throw new Error("cover background size invalid");
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        const dataUri = "data:" + mime + ";base64," + btoa(binary);
+        const xml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+        const words = outlineTitle.split(/\s+/).filter(Boolean);
+        const fontSize = outlineTitle.length > 58 ? 48 : outlineTitle.length > 38 ? 58 : 68;
+        const maxChars = Math.floor(850 / (fontSize * 0.56));
+        const titleLines: string[] = [];
+        let line = "";
+        for (const word of words) {
+          const candidate = line ? line + " " + word : word;
+          if (candidate.length > maxChars && line) { titleLines.push(line); line = word; } else line = candidate;
+        }
+        if (line) titleLines.push(line);
+        const shownLines = titleLines.slice(0, 5);
+        const titleSvg = shownLines.map((part, index) => '<text x="84" y="' + (1110 + index * (fontSize + 16)) + '" font-family="Georgia,serif" font-size="' + fontSize + '" font-weight="700" fill="#fffaf0" stroke="#241b16" stroke-width="2" paint-order="stroke">' + xml(part) + '</text>').join("");
+        const ageWidth = Math.max(100, 42 + ageRating.length * 22);
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1536" viewBox="0 0 1024 1536"><image x="0" y="0" width="1024" height="1536" preserveAspectRatio="xMidYMid slice" xlink:href="' + dataUri + '"/><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120e0b" stop-opacity="0"/><stop offset=".45" stop-color="#120e0b" stop-opacity=".48"/><stop offset="1" stop-color="#120e0b" stop-opacity=".94"/></linearGradient></defs><rect x="0" y="820" width="1024" height="716" fill="url(#shade)"/><rect x="850" y="64" width="' + ageWidth + '" height="74" rx="18" fill="#17120e" fill-opacity=".88" stroke="#e4bd75" stroke-width="3"/><text x="' + (850 + ageWidth/2) + '" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#fff3d6">' + xml(ageRating) + '</text>' + titleSvg + '<text x="84" y="1450" font-family="Arial,sans-serif" font-size="34" font-weight="600" fill="#f3d9aa">Автор: ' + xml(outlineAuthor) + '</text><rect x="52" y="24" width="920" height="1488" rx="12" fill="none" stroke="#e4bd75" stroke-opacity=".7" stroke-width="3"/></svg>';
+        const svgBytes = new TextEncoder().encode(svg);
+        const base = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
+        const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+        const path = "one-shot/" + requestId + "/cover-card.svg";
+        const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+        const upload = await fetch(base + "/storage/v1/object/gallery/" + encodedPath, {
+          method: "POST",
+          headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "image/svg+xml", "x-upsert": "true" },
+          body: svgBytes
+        });
+        if (!upload.ok) throw new Error("cover typography upload failed: HTTP " + upload.status);
+        assets.push({ ...cover, role: "cover", public_url: base + "/storage/v1/object/public/gallery/" + encodedPath, provider: "Openverse + BookCheef typography", mime_type: "image/svg+xml", title_overlay: outlineTitle, author_overlay: outlineAuthor, age_overlay: ageRating });
+      } catch (error) {
+        console.warn("Cover text composition failed", String(error).slice(0, 200));
+        assets.push({ ...cover, role: "cover_background_only", title_overlay: null, author_overlay: null, age_overlay: null });
+      }
+    } else {
+      assets.push({ ...cover, role: "cover_background_only", title_overlay: null, author_overlay: null, age_overlay: null });
+    }
+  }
   const prompts = Array.isArray(outline.illustration_prompts) ? outline.illustration_prompts.slice(0, 4) : [];
   for (let i = 0; i < prompts.length; i++) {
     const query = openverseQueryFromPrompt(prompts[i]);
@@ -132,9 +180,10 @@ function validateAndAssembleOneShotDraft(topic: string, progress: Record<string,
   const warnings: string[] = [];
   const expected = Number(outline.chapter_count || 0);
   if (!String(outline.title || "").trim()) issues.push("missing_title");
+  if (!String(outline.author || "").trim()) issues.push("missing_author");
+  if (!/^(0|3|6|12|16|18)\s*\+$/i.test(String(outline.audience || "").trim())) issues.push("invalid_or_missing_age_rating");
   if (!String(outline.synopsis || "").trim()) issues.push("missing_synopsis");
   if (!String(outline.genre || "").trim()) issues.push("missing_genre");
-  if (!String(outline.audience || "").trim()) issues.push("missing_audience");
   if (!Array.isArray(outline.characters) || outline.characters.length < 1) warnings.push("characters_not_defined");
   if (expected < 8 || expected > 12) issues.push("chapter_count_out_of_range");
   if (chapters.length !== expected) issues.push("chapter_count_mismatch");
@@ -176,8 +225,8 @@ function validateAndAssembleOneShotDraft(topic: string, progress: Record<string,
     cover_url: String(assets.find((asset: any) => asset.role === "cover")?.public_url || ""),
     buy_url: "",
     views: 0,
-    author: "BookCheef — оригинальная история",
-    age: String(outline.audience || "12+"),
+    author: String(outline.author || "").trim(),
+    age: String(outline.audience || "").trim(),
     genre: String(outline.genre || ""),
     series: "",
     is_free: true,
@@ -191,7 +240,7 @@ function validateAndAssembleOneShotDraft(topic: string, progress: Record<string,
     reader_questions: []
   };
 
-  const missingAssets = [assets.some((asset: any) => asset.role === "cover") ? null : "cover", assets.some((asset: any) => asset.role === "chapter_illustration") ? null : "chapter_illustrations"].filter(Boolean);
+  const missingAssets = [assets.some((asset: any) => asset.role === "cover" && asset.title_overlay && asset.author_overlay && asset.age_overlay) ? null : "cover_with_title_author_age", assets.some((asset: any) => asset.role === "chapter_illustration") ? null : "chapter_illustrations"].filter(Boolean);
   const report = {
     checked_at: new Date().toISOString(),
     expected_chapters: expected,
@@ -534,7 +583,8 @@ function readTaggedBlock(source: string, tag: string, nextTags: string[]): strin
 }
 
 function parsePlainTextOutline(source: string): any {
-  const title = readTaggedBlock(source, "TITLE", ["AUDIENCE", "GENRE", "SYNOPSIS", "CHARACTER", "CHAPTER_COUNT", "CHAPTER", "COVER_PROMPT", "ILLUSTRATION"]);
+  const title = readTaggedBlock(source, "TITLE", ["AUTHOR", "AUDIENCE", "GENRE", "SYNOPSIS", "CHARACTER", "CHAPTER_COUNT", "CHAPTER", "COVER_PROMPT", "ILLUSTRATION"]);
+  const author = readTaggedBlock(source, "AUTHOR", ["AUDIENCE", "GENRE", "SYNOPSIS", "CHARACTER", "CHAPTER_COUNT", "CHAPTER", "COVER_PROMPT", "ILLUSTRATION"]);
   const audience = readTaggedBlock(source, "AUDIENCE", ["GENRE", "SYNOPSIS", "CHARACTER", "CHAPTER_COUNT", "CHAPTER", "COVER_PROMPT", "ILLUSTRATION"]);
   const genre = readTaggedBlock(source, "GENRE", ["SYNOPSIS", "CHARACTER", "CHAPTER_COUNT", "CHAPTER", "COVER_PROMPT", "ILLUSTRATION"]);
   const synopsis = readTaggedBlock(source, "SYNOPSIS", ["CHARACTER", "CHAPTER_COUNT", "CHAPTER", "COVER_PROMPT", "ILLUSTRATION"]);
@@ -545,10 +595,10 @@ function parsePlainTextOutline(source: string): any {
   const chapters = [...source.matchAll(/^CHAPTER\\s*:\\s*(\\d+)\\s*\\|\\s*([^|]+)\\s*\\|\\s*(.+)$/gim)]
     .map(m => ({ number:Number(m[1]), title:m[2].trim(), summary:m[3].trim() }));
   const illustration_prompts = [...source.matchAll(/^ILLUSTRATION\\s*:\\s*(.+)$/gim)].map(m=>m[1].trim()).filter(Boolean);
-  if (!title || !audience || !genre || !synopsis || !chapter_count || chapters.length !== chapter_count || !cover_prompt || illustration_prompts.length < 1) {
-    throw new Error("PLAIN_TEXT_OUTLINE_INCOMPLETE");
+  if (!title || !author || !audience || !/^(0|3|6|12|16|18)\s*\+$/i.test(audience.trim()) || !genre || !synopsis || !chapter_count || chapters.length !== chapter_count || !cover_prompt || illustration_prompts.length < 1) {
+    throw new Error("PLAIN_TEXT_OUTLINE_INCOMPLETE: title, author, explicit age rating (0+/3+/6+/12+/16+/18+), genre, synopsis, chapters, cover and illustrations are required");
   }
-  return { title, audience, genre, synopsis, characters, chapter_count, chapters, cover_prompt, illustration_prompts };
+  return { title, author, audience: audience.trim().replace(/\s+/g, ""), genre, synopsis, characters, chapter_count, chapters, cover_prompt, illustration_prompts };
 }
 
 function parsePlainTextChapter(source: string, chapterNumber: number, fallbackTitle = ""): any {
@@ -632,7 +682,7 @@ async function generateOneFreeBookStep(topic: string, progress: Record<string, a
   let userPrompt = "";
   if (outlineMode) {
     userPrompt = "Создай подробный план книги по теме: " + topic +
-      ". Целевая длительность чтения около 2 часов. Определи аудиторию, жанр, аннотацию, героев и структуру из 8–12 глав. Верни ОБЫЧНЫЙ ТЕКСТ строго в формате, по одной метке на строку:\\nTITLE: название\\nAUDIENCE: возрастная аудитория\\nGENRE: жанр\\nSYNOPSIS: аннотация (можно несколько абзацев)\\nCHARACTER: имя и описание персонажа (повтори для каждого героя)\\nCHAPTER_COUNT: число от 8 до 12\\nCHAPTER: номер | название | краткое содержание (отдельная строка для каждой главы)\\nCOVER_PROMPT: подробное описание обложки\\nILLUSTRATION: описание иллюстрации (3–6 отдельных строк). Не добавляй нумерованные списки вместо меток.";
+      ". Целевая длительность чтения около 2 часов. Придумай оригинальный псевдоним автора и укажи точный возрастной рейтинг только из 0+, 3+, 6+, 12+, 16+, 18+. Определи жанр, аннотацию, героев и структуру из 8–12 глав. Верни ОБЫЧНЫЙ ТЕКСТ строго в формате, по одной метке на строку:\\nTITLE: название\\nAUTHOR: имя или псевдоним автора\\nAUDIENCE: строго один рейтинг 0+/3+/6+/12+/16+/18+\\nGENRE: жанр\\nSYNOPSIS: аннотация (можно несколько абзацев)\\nCHARACTER: имя и описание персонажа (повтори для каждого героя)\\nCHAPTER_COUNT: число от 8 до 12\\nCHAPTER: номер | название | краткое содержание (отдельная строка для каждой главы)\\nCOVER_PROMPT: подробное описание обложки\\nILLUSTRATION: описание иллюстрации (3–6 отдельных строк). Не добавляй нумерованные списки вместо меток.";
   } else {
     userPrompt = "Напиши главу " + chapterNumber + " из " + chapterCount + " книги на тему: " + topic +
       ". План: " + JSON.stringify(progress.outline) +
