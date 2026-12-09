@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="900" viewBox="0 0 600 900">
+<defs>
+ <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173d4b" stop-opacity=".18"/><stop offset=".72" stop-color="#173d4b" stop-opacity=".03"/><stop offset="1" stop-color="#173d4b" stop-opacity=".48"/></linearGradient>
+ <clipPath id="art"><rect x="30" y="270" width="540" height="460" rx="22"/></clipPath>
+ <filter id="shadow"><feGaussianBlur stdDeviation="8"/></filter>
+ <style>.title{font-family:Georgia,'Noto Serif',serif;font-weight:700;fill:#f4e8ce;letter-spacing:.2px}.author{font-family:Arial,'Noto Sans',sans-serif;font-weight:700;letter-spacing:1.5px;fill:#7eafb2}.meta{font-family:Arial,'Noto Sans',sans-serif;font-weight:700;letter-spacing:2px;fill:#f4e8ce}</style>
+</defs>
+<path d="M0 0H600V900H0Z" fill="#173d4b"/><path d="M0 0H600V245H0Z" fill="#173d4b"/><path d="M0 0L600 0L600 18L0 18Z" fill="#7eafb2"/><circle cx="300" cy="105" r="42" fill="none" stroke="#7eafb2" stroke-width="2"/><path d="M278 105H322M300 83V127" stroke="#7eafb2" stroke-width="1"/>
+<text x="300" y="92" text-anchor="middle" class="author" font-size="19">АЛЕКСАНДР ПУШКИН</text>
+<text x="300" y="170" text-anchor="middle" class="title" font-size="51">Сказка о</text><text x="300" y="225" text-anchor="middle" class="title" font-size="51">рыбаке и рыбке</text>
+<rect x="25" y="258" width="550" height="484" fill="#000" opacity=".18" filter="url(#shadow)"/>
+<g clip-path="url(#art)">
+ <image href="https://upload.wikimedia.org/wikipedia/commons/6/64/Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-1908-11.jpg" x="30" y="270" width="540" height="460" preserveAspectRatio="xMidYMid slice"/>
+ <rect x="30" y="270" width="540" height="460" fill="url(#shade)"/>
+</g>
+<rect x="18" y="262" width="564" height="476" fill="none" stroke="#7eafb2" stroke-width="4"/>
+<path d="M80 785H520" stroke="#7eafb2" stroke-width="1.5" opacity=".9"/>
+<text x="300" y="817" text-anchor="middle" class="meta" font-size="14">РУССКАЯ КЛАССИКА  /  СКАЗКА В СТИХАХ</text>
+<circle cx="300" cy="860" r="28" fill="none" stroke="#7eafb2" stroke-width="2"/>
+<text x="300" y="869" text-anchor="middle" class="title" font-size="22">6+</text>
+</svg>
