@@ -2140,3 +2140,47 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .editorial-cover .front-caption>span{max-width:78%;font-size:8px;line-height:1.35;color:#fff1d6;letter-spacing:.12em;text-shadow:0 1px 8px #000}
 .editorial-cover .front-caption>b{font:700 13px/1 'DM Sans',Arial,sans-serif;letter-spacing:.04em;border:1px solid #f2d18b;border-radius:999px;padding:7px 9px;color:#fff1d6;background:#111a22b8;white-space:nowrap}
 @media(max-width:520px){.editorial-cover-title{top:18px;left:16px;right:16px;gap:7px}.editorial-cover-title>span{font-size:8px}.editorial-cover-title h2{font-size:clamp(20px,6vw,29px)}.editorial-cover .front-caption{left:16px;right:16px;bottom:14px}.editorial-cover .front-caption>span{font-size:7px}}
+
+
+/* Mobile cards: keep the cover facing forward; reveal synopsis below it and expose a reliable open action. */
+.mobile-book-open{display:none}
+@media (hover:none), (pointer:coarse){
+  .book-card:hover .book-inner,
+  .book-card:focus-within .book-inner,
+  .book-card.is-touch-flipped .book-inner,
+  .book-card:active .book-inner,
+  .book-card.is-touch-flipped:active .book-inner{
+    transform:none!important;
+  }
+  .book-card .book-description-drawer{
+    max-height:0!important;
+    padding:0 15px!important;
+    opacity:0!important;
+    transform:translateY(-8px)!important;
+    overflow:hidden;
+  }
+  .book-card.is-touch-flipped .book-description-drawer{
+    max-height:2000px!important;
+    padding:13px 15px 15px!important;
+    opacity:1!important;
+    transform:translateY(0)!important;
+    border-color:rgba(198,163,106,.32)!important;
+    overflow:visible;
+  }
+  .book-card .mobile-book-open{
+    display:flex;
+    width:100%;
+    min-height:42px;
+    margin-top:12px;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border:1px solid var(--accent);
+    border-radius:5px;
+    background:var(--accent);
+    color:#17120b;
+    font:700 12px 'DM Sans';
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+}
