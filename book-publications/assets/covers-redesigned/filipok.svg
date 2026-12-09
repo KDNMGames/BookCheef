@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="900" viewBox="0 0 600 900">
+<defs>
+ <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2b20" stop-opacity=".18"/><stop offset=".72" stop-color="#3b2b20" stop-opacity=".03"/><stop offset="1" stop-color="#3b2b20" stop-opacity=".48"/></linearGradient>
+ <clipPath id="art"><rect x="30" y="285" width="540" height="445" rx="3"/></clipPath>
+ <filter id="shadow"><feGaussianBlur stdDeviation="8"/></filter>
+ <style>.title{font-family:Georgia,'Noto Serif',serif;font-weight:700;fill:#f4e5c9;letter-spacing:.2px}.author{font-family:Arial,'Noto Sans',sans-serif;font-weight:700;letter-spacing:1.5px;fill:#b77c45}.meta{font-family:Arial,'Noto Sans',sans-serif;font-weight:700;letter-spacing:2px;fill:#f4e5c9}</style>
+</defs>
+<rect width="600" height="900" fill="#3b2b20"/><path d="M40 42H560M40 858H560" stroke="#b77c45" stroke-width="2"/><path d="M52 52V848M548 52V848" stroke="#b77c45" stroke-width="1" opacity=".7"/>
+<text x="300" y="92" text-anchor="middle" class="author" font-size="19">ЛЕВ НИКОЛАЕВИЧ ТОЛСТОЙ</text>
+<text x="300" y="170" text-anchor="middle" class="title" font-size="51">Филипок</text>
+<rect x="25" y="273" width="550" height="469" fill="#000" opacity=".18" filter="url(#shadow)"/>
+<g clip-path="url(#art)">
+ <image href="https://raw.githubusercontent.com/KDNMGames/BookCheef/main/book-publications/assets/2026-12-02-filipok-cover.svg" x="30" y="285" width="540" height="445" preserveAspectRatio="xMidYMid slice"/>
+ <rect x="30" y="285" width="540" height="445" fill="url(#shade)"/>
+</g>
+<rect x="22" y="277" width="556" height="461" fill="none" stroke="#b77c45" stroke-width="3"/>
+<path d="M80 785H520" stroke="#b77c45" stroke-width="1.5" opacity=".9"/>
+<text x="300" y="817" text-anchor="middle" class="meta" font-size="14">ДЕТСКИЙ РАССКАЗ  /  РУССКАЯ КЛАССИКА</text>
+<circle cx="300" cy="860" r="28" fill="none" stroke="#b77c45" stroke-width="2"/>
+<text x="300" y="869" text-anchor="middle" class="title" font-size="22">6+</text>
+</svg>
