@@ -1,0 +1,87 @@
+{
+  "record_type": "bookcheef-image-rights-ledger",
+  "version": 1,
+  "checked_at": "2026-12-10",
+  "status": "rights_verified_for_reviewed_markets",
+  "supabase": {
+    "project_id": "wendffewxxmnaglfksfg",
+    "table": "public.books",
+    "id": "5c010edb-448f-403e-961e-a5c03d5dde03",
+    "publication_key": null
+  },
+  "title": "Сказка о царе Салтане",
+  "author": "Александр Сергеевич Пушкин",
+  "work": {
+    "creation_date": "1831",
+    "first_publication": "1832",
+    "source_page": "https://ru.wikisource.org/wiki/Сказка_о_царе_Салтане_(Пушкин)",
+    "rights_basis": "Пушкин умер в 1837 году; срок life+70 истёк 31 декабря 1907 года. Первое издание сказки вышло в 1832 году."
+  },
+  "materials": [
+    {
+      "element": "Cover",
+      "creator": "Ivan Bilibin (1876–1942)",
+      "date": "1905",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/25/The_Tale_of_Tsar_Saltan_%28Bilibin%2C_1905%29_-_The_Wave.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/Category:The_Tale_of_Tsar_Saltan_(Bilibin,_1905)",
+      "license": "Public Domain; PD-Russia and PD-US; faithful reproduction of a two-dimensional public-domain artwork.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_use": true,
+      "attribution": "Ivan Bilibin, The Wave, illustration to Pushkin's The Tale of Tsar Saltan, 1905."
+    },
+    {
+      "element": "Internal illustration 1",
+      "creator": "Ivan Bilibin (1876–1942)",
+      "date": "1905",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/25/The_Tale_of_Tsar_Saltan_%28Bilibin%2C_1905%29_-_The_Wave.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/Category:The_Tale_of_Tsar_Saltan_(Bilibin,_1905)",
+      "license": "Public Domain; PD-Russia and PD-US.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_use": true,
+      "attribution": "Ivan Bilibin, The Wave, 1905."
+    },
+    {
+      "element": "Internal illustration 2",
+      "creator": "Ivan Bilibin (1876–1942)",
+      "date": "1905",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/13/The_Tale_of_Tsar_Saltan_%28Bilibin%2C_1905%29_-_Buyan_Island.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:The_Tale_of_Tsar_Saltan_(Bilibin,_1905)_-_Buyan_Island.jpg",
+      "license": "Public Domain; PD-Russia and PD-US.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_use": true,
+      "attribution": "Ivan Bilibin, Buyan Island, 1905."
+    },
+    {
+      "element": "Internal illustration 3",
+      "creator": "Ivan Bilibin (1876–1942)",
+      "date": "1905",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/49/The_Tale_of_Tsar_Saltan_%28Bilibin%2C_1905%29_-_33_Bogatyrs.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/Category:The_Tale_of_Tsar_Saltan_(Bilibin,_1905)",
+      "license": "Public Domain; PD-Russia and PD-US.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_use": true,
+      "attribution": "Ivan Bilibin, The Thirty-Three Bogatyrs, 1905."
+    },
+    {
+      "element": "Internal illustration 4",
+      "creator": "Ivan Bilibin (1876–1942)",
+      "date": "1905",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/The_Tale_of_Tsar_Saltan_%28Bilibin%2C_1905%29_-_Farewell.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/Category:The_Tale_of_Tsar_Saltan_(Bilibin,_1905)",
+      "license": "Public Domain; PD-Russia and PD-US.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commercial_use": true,
+      "attribution": "Ivan Bilibin, The Tsar's Departure and Farewell, 1905."
+    }
+  ],
+  "legal_review": {
+    "result": "public_domain_for_text_and_historical_illustrations_in_reviewed_markets",
+    "jurisdictions": {
+      "Russia": "Pushkin's text is public domain. Bilibin's 1905 illustrations were published before 1931 and the artist died in 1942; Commons marks the works public domain in Russia.",
+      "EU_EEA_UK": "Pushkin's text is long out of copyright. Bilibin's life+70 term expired 31 December 2012.",
+      "United_States": "Commons marks the 1905 illustrations public domain because they were published before 1 January 1931."
+    },
+    "scope_note": "Public-domain status is assessed by territory. The Commons file pages identify PD-Russia and PD-US; the author's death date supports life+70 expiry in EU/EEA/UK."
+  },
+  "usage_note": "The cover now uses one of the historical 1905 Bilibin illustrations already used in the book. Existing four in-text illustrations remain; no text or audio was changed."
+}
