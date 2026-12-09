@@ -1249,11 +1249,12 @@ if (command === "/bookresume") {
           await sendText(token, chat.id, "Запрос не найден или принадлежит другому администратору.");
           return json({ ok: true, command: "bookstep_not_found" });
         }
-        if (request.status === "worker_running") {
+        if (request.status === "worker_running" && request.updated_at &&
+            Date.now() - Date.parse(request.updated_at) < 7 * 60 * 1000) {
           await sendText(token, chat.id, "⏳ Эта книга уже генерируется. Повторный параллельный запуск заблокирован.");
           return json({ ok: true, command: "bookstep_already_running" });
         }
-        if (request.status !== "awaiting_free_provider" && request.status !== "generating") {
+        if (request.status !== "awaiting_free_provider" && request.status !== "generating" && request.status !== "worker_running") {
           await sendText(token, chat.id, "Запрос нельзя запустить из текущего статуса: " + request.status + ". Для возобновления используй /bookresume " + requestId);
           return json({ ok: true, command: "bookstep_blocked" });
         }
