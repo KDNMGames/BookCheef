@@ -75,17 +75,17 @@
       "creation_date": "1908",
       "source_page": "https://commons.wikimedia.org/wiki/File:Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-1908-11.jpg",
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-1908-11.jpg",
-      "file_path": "book-publications/assets/2026-11-27-skazka-o-rybake-i-rybke-cover.svg",
+      "file_path": null,
       "license": "Public Domain; PD-Russia and PD-US; faithful reproduction of a two-dimensional public-domain artwork.",
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
       "attribution": "Иван Яковлевич Билибин, иллюстрация к «Сказке о рыбаке и рыбке», 1908.",
       "restrictions": "Preserve author attribution; no known economic copyright restrictions in reviewed jurisdictions.",
       "commercial_use_explanation": "Wikimedia Commons marks the 1908 artwork public domain in Russia and the United States. Bilibin died in 1942; the life-plus-70 term expired in 2012 in EU/EEA and UK jurisdictions.",
       "validation": {
-        "svg_valid": true,
-        "embedded_text": false,
-        "external_assets": false,
-        "third_party_assets": []
+        "external_historical_image": true,
+        "local_svg": false,
+        "creator": "Ivan Bilibin",
+        "date": "1908"
       }
     },
     {
@@ -207,11 +207,11 @@
   },
   "package": {
     "json_path": "book-publications/inbox/2026-11-27-skazka-o-rybake-i-rybke.json",
-    "cover_path": "book-publications/assets/2026-11-27-skazka-o-rybake-i-rybke-cover.svg",
+    "cover_path": null,
     "rights_record_path": "book-publications/license-records/2026-11-27-skazka-o-rybake-i-rybke.json",
-    "cover_url": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/book-publications/assets/2026-11-27-skazka-o-rybake-i-rybke-cover.svg",
+    "cover_url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-1908-11.jpg",
     "json_validation": "valid JSON; 1 non-empty chapter; unique chapter ID; 4 questions; no placeholder; full final text only",
-    "image_validation": "1 original SVG cover, 1200x1600, no text, no external assets"
+    "image_validation": "2 internal historical Bilibin JPEG illustrations from 1908; cover uses one of the same public-domain illustrations. No original BookCheef SVG cover is used."
   },
   "publication": {
     "status": "published_in_supabase_and_public_catalog",
