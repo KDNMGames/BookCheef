@@ -11,7 +11,7 @@
   "content_metrics": {
     "chapters": 1,
     "approximate_verse_lines": 224,
-    "images": 3,
+    "images": 2,
     "reader_questions": 4
   },
   "author": {
@@ -32,48 +32,54 @@
       "license": "CC BY-SA 4.0 (транскрипция Викитеки) + public domain (оригинал)",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "attribution": "Александр Сергеевич Пушкин, «Сказка о золотом петушке»; транскрипция участников русской Викитеки, версия страницы от 10 сентября 2026 года; CC BY-SA 4.0.",
-      "changes": "Словесный текст не сокращён и не пересказан. Сохранены авторские слова и последовательность; добавлены переносы строк для Markdown-ридера и две оригинальные иллюстрации BookCheef. Адаптация текста распространяется по CC BY-SA 4.0.",
+      "changes": "Словесный текст не сокращён и не пересказан. Сохранены авторские слова и последовательность; добавлены переносы строк для Markdown-ридера. Обложка и внутренние иллюстрации заменены на исторические работы Ивана Билибина 1906–1907 годов.",
       "commercial_use_explanation": "Пушкин умер в 1837 году. Произведение создано и впервые опубликовано при его жизни в 1834–1835 годах; обычный срок жизни автора плюс 70 лет закончился 31 декабря 1907 года. Страница-транскрипция отдельно доступна по CC BY-SA 4.0, которая прямо разрешает коммерческое повторное использование и адаптацию при атрибуции и ShareAlike.",
       "scan_used": false
     },
     {
       "element": "Обложка",
-      "creator": "BookCheef editorial artwork; создано специально для этой публикации",
+      "creator": "Ivan Bilibin (1876–1942)",
       "country_of_creation": "Цифровой оригинал",
       "creation_date": "2026-11-27",
       "file_path": "public/book-covers/2026-11-27-zolotoy-petushok.svg",
-      "file_url": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/public/book-covers/2026-11-27-zolotoy-petushok.svg",
-      "license": "CC0 1.0 Universal Public Domain Dedication",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "attribution": "Оригинальная векторная обложка BookCheef, CC0 1.0",
-      "restrictions": "Нет сторонних ресурсов, шрифтов, фотографий или встроенных текстовых надписей; разрешено коммерческое использование и изменение.",
-      "commercial_use_explanation": "SVG-композиции созданы специально для BookCheef и посвящены в общественное достояние по CC0 1.0."
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/The_Golden_Cockerel_%28Bilibin%29_-_cover_01.jpg",
+      "license": "Public Domain; PD-Russia and PD-US; faithful reproduction of a two-dimensional public-domain artwork.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "attribution": "Иван Яковлевич Билибин, обложка «Сказки о Золотом Петушке», 1907.",
+      "restrictions": "Preserve author attribution; no known economic copyright restrictions in reviewed jurisdictions.",
+      "commercial_use_explanation": "Bilibin died in 1942; the work was published in 1907. Wikimedia Commons marks the artwork public domain in Russia and the United States; the life-plus-70 term expired in 2012 in EU/EEA and UK jurisdictions.",
+      "date": "1907",
+      "source_page": "https://commons.wikimedia.org/wiki/File:The_Golden_Cockerel_(Bilibin)_-_cover_01.jpg"
     },
     {
       "element": "Иллюстрация 1",
-      "creator": "BookCheef editorial artwork; создано специально для этой публикации",
+      "creator": "Ivan Bilibin (1876–1942)",
       "country_of_creation": "Цифровой оригинал",
       "creation_date": "2026-11-27",
       "file_path": "public/book-illustrations/2026-11-27-petushok-spire.svg",
-      "file_url": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/public/book-illustrations/2026-11-27-petushok-spire.svg",
-      "license": "CC0 1.0 Universal Public Domain Dedication",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "attribution": "Оригинальная векторная иллюстрация BookCheef: петушок на спице, CC0 1.0",
-      "restrictions": "Нет сторонних ресурсов, шрифтов, фотографий или встроенных текстовых надписей; разрешено коммерческое использование и изменение.",
-      "commercial_use_explanation": "SVG-композиции созданы специально для BookCheef и посвящены в общественное достояние по CC0 1.0."
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Ivan_Bilibin_052.jpeg",
+      "license": "Public Domain; PD-Russia and PD-US.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "attribution": "Иван Яковлевич Билибин, «Звездочёт перед Дадоном», 1906.",
+      "restrictions": "Preserve author attribution.",
+      "commercial_use_explanation": "Wikimedia Commons marks the historical 1906 illustration public domain in Russia and the United States; Bilibin's life-plus-70 term expired in 2012 in EU/EEA and UK jurisdictions.",
+      "date": "1906",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ivan_Bilibin_052.jpeg"
     },
     {
       "element": "Иллюстрация 2",
-      "creator": "BookCheef editorial artwork; создано специально для этой публикации",
+      "creator": "Ivan Bilibin (1876–1942)",
       "country_of_creation": "Цифровой оригинал",
       "creation_date": "2026-11-27",
       "file_path": "public/book-illustrations/2026-11-27-petushok-dadon.svg",
-      "file_url": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/public/book-illustrations/2026-11-27-petushok-dadon.svg",
-      "license": "CC0 1.0 Universal Public Domain Dedication",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "attribution": "Оригинальная векторная иллюстрация BookCheef: царь Дадон и петушок, CC0 1.0",
-      "restrictions": "Нет сторонних ресурсов, шрифтов, фотографий или встроенных текстовых надписей; разрешено коммерческое использование и изменение.",
-      "commercial_use_explanation": "SVG-композиции созданы специально для BookCheef и посвящены в общественное достояние по CC0 1.0."
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/76/The_Golden_Cockerel_%28Bilibin%29_10.jpg",
+      "license": "Public Domain; PD-Russia and PD-US.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "attribution": "Иван Яковлевич Билибин, иллюстрация к «Сказке о Золотом Петушке», 1907.",
+      "restrictions": "Preserve author attribution.",
+      "commercial_use_explanation": "Wikimedia Commons marks the historical 1907 illustration public domain in Russia and the United States; Bilibin's life-plus-70 term expired in 2012 in EU/EEA and UK jurisdictions.",
+      "date": "1907",
+      "source_page": "https://commons.wikimedia.org/wiki/File:The_Golden_Cockerel_(Bilibin)_10.jpg"
     }
   ],
   "legal_review": {
