@@ -549,11 +549,46 @@ async function getOneShotRequestById(id: string, userId: string) {
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   if (!base || !key) throw new Error("Supabase service credentials are unavailable");
   const url = base + "/rest/v1/bookcheef_one_shot_requests?id=eq." + encodeURIComponent(id) +
-    "&telegram_user_id=eq." + encodeURIComponent(userId) + "&select=id,topic,status,progress,telegram_chat_id,postflight_report";
+    "&telegram_user_id=eq." + encodeURIComponent(userId) + "&select=id,topic,status,progress,telegram_chat_id,postflight_report,updated_at";
   const response = await fetch(url, { headers: { apikey: key, Authorization: "Bearer " + key } });
   if (!response.ok) throw new Error("Could not load request: HTTP " + response.status);
   const rows = await response.json();
   return Array.isArray(rows) ? rows[0] || null : null;
+}
+
+async function claimOneShotBookWorker(requestId: string, userId: string) {
+  const request = await getOneShotRequestById(requestId, userId);
+  if (!request) return null;
+  const now = new Date();
+  const url = new URL((Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "") + "/rest/v1/bookcheef_one_shot_requests");
+  url.searchParams.set("id", "eq." + requestId);
+  url.searchParams.set("telegram_user_id", "eq." + userId);
+  if (request.status === "worker_running") {
+    // All supported Edge Function plans have a <=400s wall-clock limit.
+    // Reclaim only after a 7-minute lease, so a live worker cannot be duplicated.
+    const staleBefore = new Date(now.getTime() - 7 * 60 * 1000).toISOString();
+    if (!request.updated_at || Date.parse(request.updated_at) >= Date.parse(staleBefore)) return null;
+    url.searchParams.set("status", "eq.worker_running");
+    url.searchParams.set("updated_at", "lt." + staleBefore);
+  } else if (request.status === "awaiting_free_provider" || request.status === "generating") {
+    url.searchParams.set("status", "eq." + request.status);
+    if (request.updated_at) url.searchParams.set("updated_at", "eq." + request.updated_at);
+  } else {
+    return null;
+  }
+  const base = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!base || !key) throw new Error("Supabase service credentials are unavailable");
+  const claimedAt = now.toISOString();
+  const response = await fetch(url.toString(), {
+    method: "PATCH",
+    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation" },
+    body: JSON.stringify({ status: "worker_running", updated_at: claimedAt })
+  });
+  if (!response.ok) throw new Error("Could not claim book worker: HTTP " + response.status);
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.length !== 1) return null;
+  return { ...request, status: "worker_running", updated_at: claimedAt };
 }
 
 async function saveOneShotProgress(id: string, status: string, progress: Record<string, unknown>) {
@@ -799,8 +834,11 @@ async function scheduleOneShotBookWorker(requestId: string, userId: string) {
 }
 
 async function runOneShotBookWorker(requestId: string, userId: string) {
-  const request = await getOneShotRequestById(requestId, userId);
-  if (!request || !["awaiting_free_provider", "generating"].includes(request.status)) return;
+  const request = await claimOneShotBookWorker(requestId, userId);
+  if (!request) {
+    console.log("Book worker skipped: request is already claimed, stale, or not resumable", requestId);
+    return;
+  }
   const progress = request.progress && typeof request.progress === "object" ? request.progress : {};
   const steps = Number(progress.worker_step_count || 0);
   if (steps >= 20) {
@@ -879,8 +917,14 @@ async function runOneShotBookWorker(requestId: string, userId: string) {
       : "✍️ Создана глава " + result.chapter_number + "/" + result.progress.outline.chapter_count + ". Маршрут: " + route + "; модель: " + String(result.model || "не указана") + ". Контрольная точка сохранена.";
     await sendText(Deno.env.get("TELEGRAM_BOT_TOKEN") || "", request.telegram_chat_id, message);
     EdgeRuntime.waitUntil((async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      await scheduleOneShotBookWorker(saved.id, userId);
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        await scheduleOneShotBookWorker(saved.id, userId);
+      } catch (scheduleError) {
+        console.error("Could not enqueue next book chapter", saved.id, String(scheduleError));
+        await sendText(Deno.env.get("TELEGRAM_BOT_TOKEN") || "", request.telegram_chat_id,
+          "⚠️ Не удалось автоматически поставить следующий шаг в очередь. Прогресс сохранён. Возобновить: /bookresume " + saved.id);
+      }
     })());
   } catch (error) {
     const message = String(error);
@@ -1191,12 +1235,12 @@ if (command === "/bookresume") {
     }
     if (command === "/bookstep") {
       if (!adminIds.has(senderId)) {
-        await sendText(token, chat.id, "Запуск шага книги доступен только администратору.");
+        await sendText(token, chat.id, "Запуск генерации книги доступен только администратору.");
         return json({ ok: true, command: "bookstep_denied" });
       }
       const requestId = text.split(/\s+/)[1] || "";
       if (!/^[0-9a-f-]{36}$/i.test(requestId)) {
-        await sendText(token, chat.id, "Формат: /bookstep UUID_ЗАПРОСА. Сначала создай запрос командой /book.");
+        await sendText(token, chat.id, "Формат: /bookstep UUID_ЗАПРОСА");
         return json({ ok: true, command: "bookstep_usage" });
       }
       try {
@@ -1205,36 +1249,27 @@ if (command === "/bookresume") {
           await sendText(token, chat.id, "Запрос не найден или принадлежит другому администратору.");
           return json({ ok: true, command: "bookstep_not_found" });
         }
+        if (request.status === "worker_running") {
+          await sendText(token, chat.id, "⏳ Эта книга уже генерируется. Повторный параллельный запуск заблокирован.");
+          return json({ ok: true, command: "bookstep_already_running" });
+        }
         if (request.status !== "awaiting_free_provider" && request.status !== "generating") {
-          await sendText(token, chat.id, "Запрос заблокирован. Статус: " + request.status + ". Повтори предварительную проверку позже.");
+          await sendText(token, chat.id, "Запрос нельзя запустить из текущего статуса: " + request.status + ". Для возобновления используй /bookresume " + requestId);
           return json({ ok: true, command: "bookstep_blocked" });
         }
-        await sendText(token, chat.id, "⏳ Запускаю один шаг через приоритетный бесплатный маршрут OpenRouter Free Router. Если он недоступен, разрешён только подтверждённый бесплатный Gemini; платные маршруты отключены.");
-        const progress = request.progress && typeof request.progress === "object" ? request.progress : {};
-        const result = await generateOneFreeBookStep(request.topic, progress);
-        if (result.complete) {
-          await saveOneShotProgress(request.id, "editing", result.progress);
-          await sendText(token, chat.id, "📘 Главы книги подготовлены. Следующий этап — редактура и проверка. Публикации не было.");
-          return json({ ok: true, command: "bookstep", complete: true });
-        }
-        const saved = await saveOneShotProgress(request.id, "generating", result.progress);
-        const route = result.provider === "OpenRouter" ? "OpenRouter Free Router" : "Google Gemini (бесплатный тариф)";
-        const detail = (result.generated === "outline"
-          ? "План книги готов (" + result.progress.outline.chapter_count + " глав)."
-          : "Сохранена глава " + result.chapter_number + " из " + result.progress.outline.chapter_count + ".") +
-          " Маршрут: " + route + "; модель: " + String(result.model || "не указана") + ".";
-        await sendText(token, chat.id, "✅ " + detail + "\\nКонтрольная точка сохранена. Следующий шаг: /bookstep " + saved.id);
-        return json({ ok: true, command: "bookstep", generated: result.generated, status: saved.status });
+        await sendText(token, chat.id, "▶️ Запускаю продолжение книги с сохранённой контрольной точки. Следующие главы будут создаваться автоматически; повторные параллельные запуски защищены.");
+        EdgeRuntime.waitUntil((async () => {
+          try {
+            await scheduleOneShotBookWorker(requestId, senderId);
+          } catch (scheduleError) {
+            console.error("Could not start requested book worker", requestId, String(scheduleError));
+            await sendText(token, chat.id, "❌ Не удалось поставить генерацию в очередь: " + String(scheduleError).slice(0, 180));
+          }
+        })());
+        return json({ ok: true, command: "bookstep_queued", request_id: requestId });
       } catch (error) {
-        const message = String(error);
-        if (message.indexOf("FREE_QUOTA_BLOCKED") >= 0) {
-          const latest = await getOneShotRequestById(requestId, senderId);
-          if (latest) await saveOneShotProgress(latest.id, "awaiting_free_provider", latest.progress || {});
-          await sendText(token, chat.id, "⏸ Бесплатная квота недоступна. Прогресс сохранён; платные API не запускались.");
-          return json({ ok: true, command: "bookstep_quota_blocked" });
-        }
-        await sendText(token, chat.id, "❌ Шаг не завершён: " + message.slice(0, 300) + "\\nКонтрольная точка сохранена без изменений.");
-        return json({ ok: false, command: "bookstep", error: message.slice(0, 300) }, 502);
+        await sendText(token, chat.id, "Ошибка запуска: " + String(error).slice(0, 250));
+        return json({ ok: false, command: "bookstep", error: String(error).slice(0, 250) }, 502);
       }
     }
     if (command === "/bookstatus") {
