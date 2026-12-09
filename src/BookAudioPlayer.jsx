@@ -29,6 +29,10 @@ function parseChapters(markdown,title,interactiveContent){
   });
   return result;
 }
+const VOICE_OPTIONS=[
+  ['Achernar','мягкий'],['Achird','дружелюбный'],['Algenib','слегка хрипловатый'],['Algieba','бархатистый'],['Alnilam','уверенный'],['Aoede','лёгкий'],['Autonoe','яркий'],['Callirrhoe','разговорный'],['Charon','информативный'],['Despina','плавный'],['Enceladus','с придыханием'],['Erinome','чёткий'],['Fenrir','энергичный'],['Gacrux','зрелый'],['Iapetus','ясный'],['Kore','собранный'],['Laomedeia','бодрый'],['Leda','мягкий молодой'],['Orus','твёрдый'],['Puck','живой'],['Pulcherrima','выразительный'],['Rasalgethi','дикторский'],['Sadachbia','эмоциональный'],['Sadaltager','рассудительный'],['Schedar','ровный'],['Sulafat','тёплый'],['Umbriel','естественный'],['Vindemiatrix','нежный'],['Zephyr','светлый'],['Zubenelgenubi','современный']
+];
+function profileKey(value){return String(value||'').toLocaleLowerCase('ru-RU').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();}
 function durationLabel(value){
   const seconds=Math.max(0,Math.round(Number(value)||0));
   return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
@@ -46,6 +50,10 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
   const [error,setError]=useState('');
   const [playingAll,setPlayingAll]=useState(false);
   const [voiceSettings,setVoiceSettings]=useState({voice_mode:'auto_multi',narrator_voice:'Charon',style_prompt:''});
+  const [speakerProfiles,setSpeakerProfiles]=useState({});
+  const [newSpeakerName,setNewSpeakerName]=useState('');
+  const [profilesSaving,setProfilesSaving]=useState(false);
+  const [profilesSaved,setProfilesSaved]=useState(false);
   const [voiceSettingsLoading,setVoiceSettingsLoading]=useState(false);
   const audioRef=useRef(null);
 
@@ -61,6 +69,8 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
       setAudioChapters(rows);
       setSelectedIndex(previous=>rows.some(x=>x.chapter_index===previous)?previous:(rows[0]?.chapter_index??null));
     }
+    const {data:settingsRow}=await supabase.from('book_audio_settings').select('speaker_profiles').eq('book_id',book.id).maybeSingle();
+    if(settingsRow?.speaker_profiles&&typeof settingsRow.speaker_profiles==='object')setSpeakerProfiles(settingsRow.speaker_profiles);
     setLoading(false);
   }
 
@@ -71,7 +81,7 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
     let active=true;
     setVoiceSettingsLoading(true);
     supabase.from('book_audio_settings')
-      .select('voice_mode,narrator_voice,style_prompt')
+      .select('voice_mode,narrator_voice,style_prompt,speaker_profiles')
       .eq('book_id',book.id).maybeSingle()
       .then(({data,error:settingsError})=>{
         if(!active)return;
@@ -83,8 +93,10 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
             narrator_voice:data.narrator_voice||'Charon',
             style_prompt:data.style_prompt||''
           });
+          setSpeakerProfiles(data.speaker_profiles&&typeof data.speaker_profiles==='object'?data.speaker_profiles:{});
         }else{
           setVoiceSettings({voice_mode:'auto_multi',narrator_voice:'Charon',style_prompt:''});
+          setSpeakerProfiles({});
         }
         setVoiceSettingsLoading(false);
       });
@@ -146,6 +158,7 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
         voice_mode:voiceSettings.voice_mode,
         narrator_voice:voiceSettings.narrator_voice,
         style_prompt:voiceSettings.style_prompt.trim().slice(0,500),
+        speaker_profiles:speakerProfiles,
         updated_at:new Date().toISOString()
       },{onConflict:'book_id'});
       if(settingsError)throw new Error('Не удалось сохранить настройки голосов: '+settingsError.message);
@@ -163,6 +176,25 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
     }catch(e){
       setError(e?.message||'Не удалось создать аудиокнигу. Можно продолжить после устранения ошибки.');
     }finally{setGenerating(false);}
+  }
+
+  async function saveSpeakerProfiles(){
+    if(!supabase||!allowGeneration||profilesSaving)return;
+    setProfilesSaving(true);setProfilesSaved(false);setError('');
+    const {error:saveError}=await supabase.from('book_audio_settings').upsert({
+      book_id:book.id,voice_mode:voiceSettings.voice_mode,narrator_voice:voiceSettings.narrator_voice,
+      style_prompt:voiceSettings.style_prompt.trim().slice(0,500),speaker_profiles:speakerProfiles,
+      updated_at:new Date().toISOString()
+    },{onConflict:'book_id'});
+    if(saveError)setError('Не удалось сохранить голоса персонажей: '+saveError.message);
+    else setProfilesSaved(true);
+    setProfilesSaving(false);
+  }
+  function addSpeakerProfile(){
+    const name=newSpeakerName.trim();const key=profileKey(name);
+    if(!key)return;
+    setSpeakerProfiles(current=>({...current,[key]:{name,voice:'Sulafat',style:'Естественная выразительная речь'}}));
+    setNewSpeakerName('');setProfilesSaved(false);
   }
 
   const readyCount=audioChapters.length;
@@ -229,7 +261,23 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
         <label>Дополнительное пожелание к озвучке
           <textarea rows="2" maxLength="500" value={voiceSettings.style_prompt} disabled={generating||voiceSettingsLoading} onChange={e=>setVoiceSettings(v=>({...v,style_prompt:e.target.value}))} placeholder="Например: спокойная сказочная подача, без резких эмоций…"/>
         </label>
-        <small>{voiceSettings.voice_mode==='auto_multi'?'ИИ определит рассказчика и персонажей, сохранит их голоса на протяжении главы и подберёт тембр по жанру и характеру.':'Весь текст будет прочитан выбранным голосом.'} Используются только бесплатные модели Gemini; при исчерпании квоты генерация остановится и продолжится позже.</small>
+        <small>{voiceSettings.voice_mode==='auto_multi'?'ИИ определит рассказчика и персонажей, сохранит их голоса на протяжении книги и подберёт тембр по жанру и характеру.':'Весь текст будет прочитан выбранным голосом.'} Используются только бесплатные модели Gemini; при исчерпании квоты генерация остановится и продолжится позже.</small>
+        {voiceSettings.voice_mode==='auto_multi'?<div className="book-audio-speaker-profiles" style={{marginTop:16,paddingTop:14,borderTop:'1px solid var(--border-color, #ddd)'}}>
+          <h4 style={{margin:'0 0 8px'}}>Постоянные голоса персонажей</h4>
+          <p style={{margin:'0 0 12px',fontSize:13,opacity:.8}}>Закрепи голос и манеру речи за героем. Имя должно совпадать с тем, как персонаж назван в книге. Настройки сохраняются отдельно для каждой книги.</p>
+          {Object.entries(speakerProfiles).map(([key,profile])=><div key={key} style={{display:'grid',gridTemplateColumns:'minmax(120px,1fr) minmax(140px,1fr) minmax(140px,2fr) auto',gap:8,alignItems:'center',marginBottom:8}}>
+            <strong style={{fontSize:13,overflowWrap:'anywhere'}}>{profile.name||key}</strong>
+            <select aria-label={'Голос персонажа '+(profile.name||key)} value={profile.voice||'Sulafat'} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,voice:e.target.value}}));setProfilesSaved(false);}}>{VOICE_OPTIONS.map(([voice,description])=><option key={voice} value={voice}>{voice} — {description}</option>)}</select>
+            <input aria-label={'Стиль речи '+(profile.name||key)} value={profile.style||''} maxLength={240} disabled={generating||voiceSettingsLoading} onChange={e=>{setSpeakerProfiles(v=>({...v,[key]:{...profile,style:e.target.value}}));setProfilesSaved(false);}} placeholder="Темп, интонация, эмоция" />
+            <button type="button" className="ghost" disabled={generating||voiceSettingsLoading} onClick={()=>{setSpeakerProfiles(v=>{const next={...v};delete next[key];return next;});setProfilesSaved(false);}} aria-label={'Удалить профиль '+(profile.name||key)}>Удалить</button>
+          </div>)}
+          <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>
+            <input value={newSpeakerName} onChange={e=>setNewSpeakerName(e.target.value)} maxLength={60} placeholder="Имя персонажа для закрепления" aria-label="Имя нового персонажа" />
+            <button type="button" className="ghost" onClick={addSpeakerProfile} disabled={!newSpeakerName.trim()||generating}>Добавить персонажа</button>
+            <button type="button" className="ghost" onClick={saveSpeakerProfiles} disabled={generating||profilesSaving||voiceSettingsLoading}>{profilesSaving?'Сохраняем…':'Сохранить голоса'}</button>
+            {profilesSaved?<span role="status" style={{alignSelf:'center',fontSize:13}}>Сохранено</span>:null}
+          </div>
+        </div>:null}
       </div>
       <button type="button" className="primary" onClick={generateAll} disabled={generating||voiceSettingsLoading}>
         {generating?<><LoaderCircle size={16} className="spin"/> Озвучиваем {progress.done}/{progress.total}</>:<><RefreshCw size={16}/> {readyCount?'Продолжить озвучку':'Создать аудиокнигу'}</>}
