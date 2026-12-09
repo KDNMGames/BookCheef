@@ -5,7 +5,7 @@ on:
     workflows: ["Publish BookCheef book"]
     types: [completed]
   schedule:
-    - cron: "30 2 * * *"
+    - cron: "30 */6 * * *"
   workflow_dispatch:
   push:
     paths:
@@ -64,7 +64,7 @@ jobs:
               exit 1
             fi
             if echo "${body}" | jq -e '.empty == true' >/dev/null 2>&1; then
-              echo "No pending ordinary-book chapters remain."
+              echo "No pending published-book chapters remain."
               break
             fi
 
