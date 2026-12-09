@@ -87,12 +87,21 @@
       "credit": "Новый русский перевод подготовлен с помощью ИИ специально для BookCheef, 28.11.2026."
     },
     "cover": {
-      "file_url": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/book-publications/assets/2026-11-28-bremenskie-muzykanty-cover.svg",
-      "commercial_basis": "Original vector output created for BookCheef; OpenAI Europe Terms of Use assign any OpenAI rights in Output to the user to the extent permitted by law.",
-      "source_url": "https://openai.com/policies/eu-terms-of-use/",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg",
+      "commercial_basis": "Historical public-domain illustration by Rudolf Geisler, 1891; Commons Public Domain Mark 1.0 and Library of Congress no-known-restrictions note.",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg",
       "external_assets": [],
-      "typography": "Title and author are in separate top and bottom areas, not over the illustration."
+      "format": "Historical JPEG scan"
+    },
+    "historical_illustration": {
+      "creator": "Rudolf Geisler",
+      "date": 1891,
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Die_Bremer_Stadtmusikanten_-_Rud._Geisler_del._LCCN2011645371.jpg",
+      "license": "Public Domain Mark 1.0; Library of Congress says no known restrictions on publication.",
+      "commercial_use": true,
+      "attribution": "Rudolf Geisler, 1891, Die Bremer Stadtmusikanten."
     }
   },
-  "final_assessment": "The original 1819 text is public domain in the reviewed EU/EEA, Germany, Netherlands, Poland, Mexico (100-year maximum check), and United States contexts. The historical scan files each carry Public Domain Mark 1.0. No later translation, critical edition, posthumous publication, historical illustration, or third-party cover is used. This assessment is documented for the reviewed territories and is not a universal legal opinion for every jurisdiction."
+  "final_assessment": "The original 1819 text is public domain in the reviewed jurisdictions. The public BookCheef entry now uses a separate historical illustration by Rudolf Geisler from 1891 as both cover and in-book image. Wikimedia Commons marks the file Public Domain Mark 1.0 and the Library of Congress states no known restrictions on publication. This assessment covers the reviewed territories and is not a universal legal opinion."
 }
