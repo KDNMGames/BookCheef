@@ -12,7 +12,7 @@
     "chapters": 1,
     "poem_lines": 206,
     "approximate_words": 950,
-    "images": 1,
+    "images": 2,
     "reader_questions": 4,
     "comic_pages": 0,
     "visual_novel_scenes": 0
@@ -69,18 +69,18 @@
     },
     {
       "element": "Обложка",
-      "title": "Оригинальная векторная иллюстрация BookCheef",
-      "creator": "BookCheef editorial automation; оригинальная SVG-композиция создана для этой публикации",
-      "country_of_creation": "Цифровой оригинал; страна издания не применима",
-      "creation_date": "2026-11-27",
-      "source_page": "https://github.com/KDNMGames/BookCheef/blob/main/book-publications/assets/2026-11-27-skazka-o-rybake-i-rybke-cover.svg",
-      "file_url": "https://raw.githubusercontent.com/KDNMGames/BookCheef/main/book-publications/assets/2026-11-27-skazka-o-rybake-i-rybke-cover.svg",
+      "title": "Историческая иллюстрация Ивана Билибина",
+      "creator": "Ivan Bilibin (1876–1942)",
+      "country_of_creation": "Russian Empire",
+      "creation_date": "1908",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-1908-11.jpg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-1908-11.jpg",
       "file_path": "book-publications/assets/2026-11-27-skazka-o-rybake-i-rybke-cover.svg",
-      "license": "CC0 1.0 Universal Public Domain Dedication",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "attribution": "Атрибуция не обязательна; рекомендуемая подпись: «Оригинальная иллюстрация BookCheef, CC0 1.0».",
-      "restrictions": "Нет ограничений авторского права в максимально допустимой законом степени; сторонние изображения, шрифты, логотипы и текстовые надписи не использованы.",
-      "commercial_use_explanation": "Оригинальный SVG-файл создан для BookCheef, состоит из собственных векторных фигур и не содержит сторонних ресурсов. Файл прямо посвящён CC0 1.0, разрешающей копирование, изменение, распространение и коммерческое использование по всему миру.",
+      "license": "Public Domain; PD-Russia and PD-US; faithful reproduction of a two-dimensional public-domain artwork.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "attribution": "Иван Яковлевич Билибин, иллюстрация к «Сказке о рыбаке и рыбке», 1908.",
+      "restrictions": "Preserve author attribution; no known economic copyright restrictions in reviewed jurisdictions.",
+      "commercial_use_explanation": "Wikimedia Commons marks the 1908 artwork public domain in Russia and the United States. Bilibin died in 1942; the life-plus-70 term expired in 2012 in EU/EEA and UK jurisdictions.",
       "validation": {
         "svg_valid": true,
         "embedded_text": false,
@@ -97,6 +97,28 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attribution": "Не требуется; создано специально для этой публикации.",
       "commercial_use_explanation": "Четыре коротких вопроса и ответа написаны специально для BookCheef и не копируют чужие комментарии или учебное пособие."
+    },
+    {
+      "element": "Иллюстрация 1",
+      "creator": "Ivan Bilibin (1876–1942)",
+      "date": "1908",
+      "file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-19081.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-19081.jpg",
+      "license": "Public Domain; PD-Russia and PD-US.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "attribution": "Иван Яковлевич Билибин, иллюстрация к «Сказке о рыбаке и рыбке», 1908.",
+      "commercial_use_explanation": "Wikimedia Commons marks the 1908 artwork public domain in Russia and the United States; the author's life-plus-70 term expired in 2012 in EU/EEA and UK jurisdictions."
+    },
+    {
+      "element": "Иллюстрация 2",
+      "creator": "Ivan Bilibin (1876–1942)",
+      "date": "1908",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-1908-11.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ivan_Bilibin_-_illustration-for-the-poem-the-tale-of-the-fisherman-and-the-fish-by-alexander-pushkin-1908-11.jpg",
+      "license": "Public Domain; PD-Russia and PD-US.",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "attribution": "Иван Яковлевич Билибин, иллюстрация к «Сказке о рыбаке и рыбке», 1908.",
+      "commercial_use_explanation": "Wikimedia Commons marks the 1908 artwork public domain in Russia and the United States; the author's life-plus-70 term expired in 2012 in EU/EEA and UK jurisdictions."
     }
   ],
   "legal_review": {
