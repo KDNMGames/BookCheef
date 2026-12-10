@@ -2194,3 +2194,36 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .pro-book-card .book-open-action{border-color:#f0d39b;background:linear-gradient(145deg,#ffe7b8,#d3a65e)}
 .book-card .mobile-book-open{display:none!important}
 @media(max-width:600px){.book-card .book-open-action{min-height:44px;flex-basis:44px;font-size:11px;margin-top:10px}}
+
+/* Keep the book-opening action visible even when a title or metadata is unusually long. */
+.book-back{min-height:0}
+.book-back h3{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  min-height:2.4em;
+  max-height:2.4em;
+  overflow-wrap:anywhere;
+}
+.book-back-metadata{
+  flex:0 1 auto;
+  min-height:0;
+  max-height:clamp(92px,22vh,132px);
+  overflow:hidden;
+}
+.book-back-metadata-row>b{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.book-back .buy{
+  position:relative;
+  z-index:2;
+  flex:0 0 44px;
+  min-height:44px;
+  margin-top:auto;
+  white-space:nowrap;
+}
