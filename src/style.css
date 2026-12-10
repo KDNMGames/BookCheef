@@ -2227,3 +2227,28 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   margin-top:auto;
   white-space:nowrap;
 }
+
+
+/* Каталог: вместо квадратной рамки у поля поиска — мягкое свечение контейнера. */
+.search-box{
+  border:1px solid rgba(224,197,150,.16);
+  border-radius:16px;
+  transition:border-color .22s ease,box-shadow .22s ease,background .22s ease;
+}
+.search-box:focus-within{
+  border-color:rgba(226,192,130,.48);
+  box-shadow:0 0 0 1px rgba(226,192,130,.12),0 0 22px rgba(198,163,106,.19),0 0 42px rgba(198,163,106,.08);
+  background:rgba(255,248,235,.065);
+}
+.search-box input,
+.search-box input:focus,
+.search-box input:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0;
+}
+.search-box:focus-within svg{color:#e2c38d;transition:color .22s ease}
+@media(prefers-reduced-motion:reduce){
+  .search-box,.search-box svg{transition:none}
+}
