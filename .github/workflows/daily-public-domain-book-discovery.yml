@@ -1,0 +1,32 @@
+name: Daily public-domain book discovery
+
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bookcheef-public-domain-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout BookCheef
+        uses: actions/checkout@v4
+
+      - name: Find Russian-language public-domain candidates and screen author terms
+        run: node scripts/public-domain-book-discovery.mjs
+
+      - name: Save daily rights-screening report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookcheef-public-domain-candidates-${{ github.run_id }}
+          path: book-research/reports/public-domain-candidates-latest.md
+          if-no-files-found: error
+          retention-days: 30
