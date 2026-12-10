@@ -2252,3 +2252,97 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 @media(prefers-reduced-motion:reduce){
   .search-box,.search-box svg{transition:none}
 }
+
+
+/* Motion language: tactile feedback for buttons, toggles, ratings and favorite actions. */
+:root{--ui-ease:cubic-bezier(.2,.75,.25,1)}
+button,a,.collection-card,.profile-book,.manage-item,.filter-select,.catalog-tag{
+  -webkit-tap-highlight-color:transparent;
+}
+button:not(:disabled),.collection-card,.socials a,.favorite-chip,.collection-favorite,.book-review-actions button{
+  transition:transform .22s var(--ui-ease),color .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+button:not(:disabled):active,.collection-card:active,.socials a:active{
+  transform:scale(.97);
+}
+button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.58}
+.favorite-chip.active svg,.collection-favorite.active svg{
+  animation:bc-heart-pop .38s var(--ui-ease);
+}
+@keyframes bc-heart-pop{0%{transform:scale(.55)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+.book-review-actions button.selected svg{animation:bc-like-pop .32s var(--ui-ease)}
+@keyframes bc-like-pop{0%{transform:scale(.65) rotate(-12deg)}70%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1)}}
+.filters button,.profile-tabs button,.admin-section-tabs button,.analytics-tabs button,.book-visibility-tabs button{
+  transition:transform .2s var(--ui-ease),background .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.filters button:active,.profile-tabs button:active,.admin-section-tabs button:active,.analytics-tabs button:active{transform:scale(.96)}
+input,textarea,select{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease}
+input[type=checkbox],input[type=radio]{accent-color:#d8b77c}
+::selection{background:rgba(224,187,120,.42);color:#fffaf1}
+
+/* High-contrast native dropdowns, including the browser's opened option list. */
+select,.filter-select select,.book-audio-select-label select,.book-audio-voice-settings select,
+.editor select,.settings-grid select,.section-add select,.scene-admin select,
+.choice-admin select,.analytics-period select,.admin-audio-book-select select{
+  color:#fff8e9!important;
+  background-color:#17130f!important;
+  border:1px solid rgba(226,192,130,.48)!important;
+  border-radius:11px!important;
+  min-height:40px;
+  padding:10px 38px 10px 13px!important;
+  font:600 12px/1.35 'DM Sans',sans-serif!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 4px 14px rgba(0,0,0,.13);
+  color-scheme:dark;
+}
+select option,optgroup{
+  color:#fff5e4!important;
+  background:#211a13!important;
+  font-weight:500;
+}
+select:hover:not(:disabled){border-color:#f0d39b!important;background-color:#211a13!important}
+select:focus-visible{outline:2px solid rgba(240,211,155,.7)!important;outline-offset:2px;box-shadow:0 0 0 4px rgba(224,187,120,.16),0 8px 22px rgba(0,0,0,.2)!important}
+select:disabled{opacity:.55;cursor:not-allowed}
+.filter-select select{min-height:30px;padding:5px 28px 5px 8px!important;border:0!important;box-shadow:none!important;background-color:transparent!important}
+.filter-select:focus-within{border-color:#e0bb78;box-shadow:0 0 0 3px rgba(224,187,120,.13)}
+.reader select{color:#2d2419!important;background-color:#fffaf1!important;border-color:#b99a6b!important;color-scheme:light}
+.reader select option{color:#2d2419!important;background:#fffaf1!important}
+
+/* Custom audiobook transport and seek slider. */
+.book-audio-custom-player{
+  flex:1 1 300px;min-width:230px;display:grid;grid-template-columns:44px minmax(90px,1fr) 34px 34px;
+  align-items:center;gap:10px;padding:10px 13px;border:1px solid rgba(224,187,120,.36);
+  border-radius:16px;background:linear-gradient(145deg,rgba(255,248,235,.095),rgba(198,163,106,.045));
+  box-shadow:inset 0 1px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.14);
+}
+.book-audio-custom-player .book-audio-element{display:none}
+.book-audio-main-play{
+  width:42px;height:42px;display:grid;place-items:center;border:1px solid #f2d9a5;border-radius:50%;
+  color:#21170b;background:linear-gradient(145deg,#f5dfb1,#c99b58);
+  box-shadow:0 4px 14px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.65);cursor:pointer;
+  transition:transform .2s var(--ui-ease),box-shadow .2s ease,filter .2s ease;
+}
+.book-audio-main-play:hover{transform:scale(1.06);box-shadow:0 7px 20px rgba(198,163,106,.25)}
+.book-audio-main-play:active{transform:scale(.94)}
+.book-audio-timeline{min-width:0;display:grid;gap:7px}
+.book-audio-time-row{display:flex;justify-content:space-between;color:#f0e3cd;font:600 10px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums}
+.book-audio-seek{
+  display:block;width:100%;height:6px;margin:0;padding:0;border:0!important;border-radius:99px;appearance:none;
+  background:linear-gradient(to right,#f0d39b 0 var(--audio-progress,0%),rgba(255,255,255,.19) var(--audio-progress,0%) 100%)!important;
+  box-shadow:none!important;cursor:pointer;outline:none!important;
+}
+.book-audio-seek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border:2px solid #fff4df;border-radius:50%;background:#c99b58;box-shadow:0 1px 8px #0008;transition:transform .16s ease}
+.book-audio-seek::-moz-range-thumb{width:11px;height:11px;border:2px solid #fff4df;border-radius:50%;background:#c99b58;box-shadow:0 1px 8px #0008;transition:transform .16s ease}
+.book-audio-seek:hover::-webkit-slider-thumb{transform:scale(1.22)}
+.book-audio-seek:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(224,187,120,.25)}
+.book-audio-skip{position:relative;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#e9d8b9;cursor:pointer}
+.book-audio-skip:hover{background:rgba(224,187,120,.15);color:#fff0ca}
+.book-audio-skip small{position:absolute;bottom:2px;font-size:7px;line-height:1;color:inherit}
+.book-audio-preview-element{width:100%;max-width:100%;accent-color:#c6a36a}
+@media(max-width:600px){
+ .book-audio-custom-player{flex:1 1 100%;min-width:0;grid-template-columns:42px minmax(0,1fr) 30px 30px;gap:7px;padding:10px}
+ .book-audio-main-play{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+ button:not(:disabled),.collection-card,.socials a,.favorite-chip,.collection-favorite{transition:none!important}
+ .favorite-chip.active svg,.collection-favorite.active svg,.book-review-actions button.selected svg{animation:none!important}
+}
