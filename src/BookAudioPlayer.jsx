@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {supabase} from './supabase';
-import {Headphones,RefreshCw,LoaderCircle,Volume2,CheckCircle2} from 'lucide-react';
+import {Headphones,RefreshCw,LoaderCircle,Volume2,CheckCircle2,Play,Pause,SkipBack,SkipForward} from 'lucide-react';
 
 function parseChapters(markdown,title,interactiveContent){
   const nodes=Array.isArray(interactiveContent?.nodes)?interactiveContent.nodes:[];
@@ -59,6 +59,11 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
   const [previewAudioLabel,setPreviewAudioLabel]=useState('');
   const [voiceSettingsLoading,setVoiceSettingsLoading]=useState(false);
   const audioRef=useRef(null);
+  const [currentTime,setCurrentTime]=useState(0);
+  const [duration,setDuration]=useState(0);
+  const [isPlaying,setIsPlaying]=useState(false);
+  const formatTime=value=>{const n=Math.max(0,Math.floor(Number(value)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
+  function seekAudio(value){if(!audioRef.current)return;const next=Math.max(0,Math.min(Number(value)||0,duration||0));audioRef.current.currentTime=next;setCurrentTime(next);}
 
   async function reload(){
     if(!supabase||!book?.id){setAudioChapters([]);setLoading(false);return;}
@@ -235,7 +240,16 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
       <button type="button" className="ghost book-audio-play-all" onClick={playingAll?()=>{setPlayingAll(false);audioRef.current?.pause();}:playWholeBook} disabled={!audioChapters.length||urlLoading}>
         {playingAll?'Стоп':'Вся книга'}
       </button>
-      {urlLoading?<span className="book-audio-loading"><LoaderCircle size={16}/></span>:audioUrl?<audio ref={audioRef} controls preload="metadata" src={audioUrl} onEnded={handleTrackEnded} className="book-audio-element">Ваш браузер не поддерживает аудиоплеер.</audio>:null}
+      {urlLoading?<span className="book-audio-loading"><LoaderCircle size={16}/></span>:audioUrl?<div className="book-audio-custom-player">
+        <audio ref={audioRef} preload="metadata" src={audioUrl} onLoadedMetadata={e=>{setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0);setCurrentTime(e.currentTarget.currentTime||0);}} onTimeUpdate={e=>setCurrentTime(e.currentTarget.currentTime||0)} onPlay={()=>setIsPlaying(true)} onPause={()=>setIsPlaying(false)} onEnded={()=>{setIsPlaying(false);setCurrentTime(0);handleTrackEnded();}} className="book-audio-element">Ваш браузер не поддерживает аудиоплеер.</audio>
+        <button type="button" className="book-audio-main-play" aria-label={isPlaying?'Пауза':'Воспроизвести'} onClick={()=>{const audio=audioRef.current;if(!audio)return;if(audio.paused)audio.play().catch(()=>setIsPlaying(false));else audio.pause();}}>{isPlaying?<Pause size={19} fill="currentColor"/>:<Play size={19} fill="currentColor"/>}</button>
+        <div className="book-audio-timeline">
+          <div className="book-audio-time-row"><span>{formatTime(currentTime)}</span><span>{formatTime(duration)}</span></div>
+          <input className="book-audio-seek" type="range" min="0" max={duration||0} step="0.1" value={Math.min(currentTime,duration||0)} style={{'--audio-progress':(duration?currentTime/duration*100:0)+'%'}} aria-label="Позиция воспроизведения" onChange={e=>seekAudio(e.target.value)} disabled={!duration}/>
+        </div>
+        <button type="button" className="book-audio-skip" aria-label="Назад на 10 секунд" onClick={()=>seekAudio(currentTime-10)}><SkipBack size={17}/><small>10</small></button>
+        <button type="button" className="book-audio-skip" aria-label="Вперёд на 10 секунд" onClick={()=>seekAudio(currentTime+10)}><SkipForward size={17}/><small>10</small></button>
+      </div>:null}
       {selected?.voice_name?<small className="book-audio-voice-cast">Голоса главы: {selected.voice_name}</small>:null}
     </div>:null}
     {allowGeneration&&chapters.length>0?<div className="book-audio-admin">
@@ -306,7 +320,7 @@ export default function BookAudioPlayer({book,allowGeneration=false}){
       </div>
       {previewAudioUrl?<div className="book-audio-preview" style={{margin:'12px 0',padding:12,border:'1px solid var(--border-color, #ddd)',borderRadius:12}}>
         <div style={{fontSize:13,marginBottom:8}}>Образец: {previewAudioLabel}</div>
-        <audio controls preload="none" src={previewAudioUrl} style={{width:'100%'}}/>
+        <audio controls preload="none" src={previewAudioUrl} className="book-audio-preview-element"/>
       </div>:null}
       <button type="button" className="primary" onClick={generateAll} disabled={generating||voiceSettingsLoading}>
         {generating?<><LoaderCircle size={16} className="spin"/> Озвучиваем {progress.done}/{progress.total}</>:<><RefreshCw size={16}/> {readyCount?'Продолжить озвучку':'Создать аудиокнигу'}</>}
