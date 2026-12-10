@@ -2184,3 +2184,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
     -webkit-tap-highlight-color:transparent;
   }
 }
+
+
+/* Stable book-opening action: one consistent full-width button on every card and viewport. */
+.book-card{display:flex;flex-direction:column;min-width:0}
+.book-card .book-open-action{display:flex!important;width:calc(100% - 16px);min-height:46px;flex:0 0 46px;margin:12px 8px 0;padding:10px 14px;align-items:center;justify-content:center;gap:8px;border:1px solid #d8b77c;border-radius:8px;background:linear-gradient(145deg,#f0d9a9,#c99e5d);color:#21170a;font:700 12px/1.2 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.55);-webkit-tap-highlight-color:transparent}
+.book-card .book-open-action:hover{filter:brightness(1.06)}
+.book-card .book-open-action:focus-visible{outline:3px solid rgba(240,211,155,.65);outline-offset:3px}
+.pro-book-card .book-open-action{border-color:#f0d39b;background:linear-gradient(145deg,#ffe7b8,#d3a65e)}
+.book-card .mobile-book-open{display:none!important}
+@media(max-width:600px){.book-card .book-open-action{min-height:44px;flex-basis:44px;font-size:11px;margin-top:10px}}
