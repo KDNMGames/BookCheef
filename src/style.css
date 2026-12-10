@@ -2346,3 +2346,69 @@ select:disabled{opacity:.55;cursor:not-allowed}
  button:not(:disabled),.collection-card,.socials a,.favorite-chip,.collection-favorite{transition:none!important}
  .favorite-chip.active svg,.collection-favorite.active svg,.book-review-actions button.selected svg{animation:none!important}
 }
+
+
+/* Полировка взаимодействий: единый ритм анимаций для интерфейса */
+:root{--ui-duration:220ms;--ui-spring:cubic-bezier(.2,.8,.2,1);--ui-gold:#e8c98f}
+a,button,[role="button"],.book-card,.collection-card,.manage-item,.stat-card,.panel,.toast{
+  -webkit-tap-highlight-color:transparent;
+}
+button:not(:disabled),a,.favorite-chip,.collection-favorite,.filter-select,.catalog-tag,
+.book-front,.book-back,.profile-tabs button,.admin-section-tabs button,
+.analytics-tabs button,.book-visibility-tabs button,.socials a,.icon-btn,.ghost,.primary,.buy{
+  transition:transform var(--ui-duration) var(--ui-spring),background-color var(--ui-duration) ease,
+  color var(--ui-duration) ease,border-color var(--ui-duration) ease,
+  box-shadow var(--ui-duration) ease,opacity var(--ui-duration) ease,filter var(--ui-duration) ease;
+}
+button:not(:disabled):active,.icon-btn:not(:disabled):active,.favorite-chip:active,
+.collection-favorite:active,.primary:not(:disabled):active,.buy:active,.ghost:active{
+  transform:translateY(1px) scale(.97);
+}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible{
+  outline:2px solid rgba(240,211,155,.9);outline-offset:3px;
+}
+.favorite-chip.active,.collection-favorite.active{color:#ff8298;border-color:#ff9bac;background:rgba(255,111,143,.14);box-shadow:0 0 0 4px rgba(255,111,143,.08)}
+.favorite-chip.active svg,.collection-favorite.active svg{filter:drop-shadow(0 0 7px rgba(255,111,143,.45))}
+.book-review-actions button.selected{color:#ffe0a6;border-color:#e8c98f;background:rgba(232,201,143,.13);box-shadow:0 0 0 3px rgba(232,201,143,.07)}
+.filters button:hover,.profile-tabs button:hover,.admin-section-tabs button:hover,
+.analytics-tabs button:hover,.book-visibility-tabs button:hover,.catalog-tag:hover{
+  transform:translateY(-1px);
+}
+.panel,.stat-card,.manage-item,.collection-card,.book-review,.reader-questions{
+  transition:box-shadow .25s ease,border-color .25s ease,background-color .25s ease;
+}
+.panel:hover{border-color:rgba(232,201,143,.25)}
+.toast{animation:bc-toast-in .28s var(--ui-spring) both}
+@keyframes bc-toast-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Согласованный внешний вид select: стрелка, глубина, состояния и контраст */
+select,.filter-select select,.editor select,.settings-grid select,.section-add select,
+.scene-admin select,.choice-admin select,.analytics-period select,.admin-audio-book-select select{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e8c98f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 13px center!important;
+  background-size:14px!important;padding-right:40px!important;
+  cursor:pointer;
+}
+select option:checked{background:#59442a!important;color:#fff8e9!important}
+.filter-select select{background-position:right 7px center!important;padding-right:29px!important}
+.reader select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23704b20' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
+
+/* Общая выразительность текста и читаемость вторичных подписей */
+:where(.panel,.admin,.detail-page,.catalog,.reader) :where(p,small,.panel-hint,.count,.admin-toolbar,.manage-info small){
+  text-shadow:0 1px 0 rgba(0,0,0,.12);
+}
+:where(.panel,.admin,.detail-page,.catalog) :where(label,legend,.panel-hint){
+  color:#e4d8c6;
+}
+:where(input,textarea)::placeholder{color:#b9ad9a;opacity:1}
+
+/* Аудио-ползунок: стили готовы для подключённого контроллера воспроизведения */
+.book-audio-custom-player{backdrop-filter:blur(14px);border-color:rgba(232,201,143,.42)}
+.book-audio-seek{touch-action:pan-y}
+.book-audio-seek:focus-visible{outline:2px solid #f0d39b!important;outline-offset:5px!important}
+.book-audio-time-row{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.book-audio-main-play:focus-visible,.book-audio-skip:focus-visible{outline:2px solid #f0d39b;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
