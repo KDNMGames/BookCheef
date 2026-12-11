@@ -3041,3 +3041,7 @@ select:focus-visible{
 @media(max-width:800px){
   .catalog .book-inner{height:440px!important}
 }
+
+
+/* Описание раздела «Новинки» располагается под карточками. */
+#new .new-section-description{max-width:680px;margin:26px auto 0;text-align:center;}
