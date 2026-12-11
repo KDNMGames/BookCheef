@@ -2557,3 +2557,7 @@ select:focus-visible{
 .nav-menu-panel .nav-menu-extra{padding-top:2px}
 #top-paid .section-head h2{color:#e8c98f}
 @media(max-width:540px){.nav-menu-panel{width:min(310px,calc(100vw - 24px));padding:11px}.nav-menu-panel .nav-menu-group>button,.nav-menu-panel .nav-menu-extra>button{min-height:42px}}
+
+/* Five-card ranking rows: all five entries fit on a single desktop/tablet row. */
+@media(min-width:801px){.top-five-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 18px}.top-five-grid .book-inner{height:390px}.top-five-grid .book-back{padding:22px 18px}.top-five-grid .book-back h3{font-size:21px;margin:25px 0 10px}.top-five-grid .book-back p{font-size:11px;line-height:1.6}}
+@media(min-width:601px) and (max-width:800px){.top-five-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.top-five-grid .book-inner{height:280px}.top-five-grid .book-back{padding:10px}.top-five-grid .book-back h3{font-size:15px;margin:15px 0 7px}.top-five-grid .book-back p{font-size:9px;line-height:1.4}.top-five-grid .buy{padding:8px;font-size:9px}}
