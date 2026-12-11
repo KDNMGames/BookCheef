@@ -3071,3 +3071,29 @@ select:focus-visible{
   box-shadow:none!important;
   background-color:transparent!important;
 }
+
+
+/* Жёстко отключаем любые состояния фокуса у внутреннего select фильтра.
+   Подсветка остаётся только на внешнем label.filter-select. */
+.filters .filter-select > select,
+.filters .filter-select > select:hover,
+.filters .filter-select > select:focus,
+.filters .filter-select > select:focus-visible,
+.filters .filter-select > select:active,
+.filters .filter-select > select:focus-within{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  border:0!important;
+  outline:0!important;
+  outline-color:transparent!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.filters .filter-select:focus-within{
+  outline:0!important;
+  border:1px solid #f0d39b!important;
+  background:rgba(224,187,120,.10)!important;
+  box-shadow:0 0 0 3px rgba(224,187,120,.20),0 0 18px rgba(198,163,106,.22)!important;
+}
