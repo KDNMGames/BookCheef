@@ -426,7 +426,7 @@ async function submitAuthorApplication(e){
   if(payload.about.length<20)throw Error('Расскажи о себе и своих книгах подробнее — минимум 20 символов.');
   const {data,error}=await supabase.from('author_applications').insert(payload).select('*').single();
   if(error)throw error;
-  setMyAuthorApplication(data);setAuthorPhotoFile(null);setNotice('Заявка отправлена! Редакция ЛитоСферы рассмотрит её и свяжется с тобой.');
+  setMyAuthorApplication(data);setAuthorPhotoFile(null);const delivery=await supabase.functions.invoke('collaboration-telegram',{body:{type:'author',application_id:data.id}});setNotice(delivery.error?'Заявка сохранена. Telegram-уведомления пока не настроены; редакция сможет увидеть заявку в панели.':'Заявка отправлена! Редакция получит её в Telegram.');
  }catch(err){setError(err.code==='23505'?'У тебя уже есть заявка на рассмотрении.':'Не удалось отправить заявку: '+(err.message||'ошибка'));}
  finally{setApplicationSaving(false);}
 }
@@ -437,7 +437,7 @@ async function submitModeratorApplication(e){
   if(moderatorForm.photo_file)photoUrl=await upload(moderatorForm.photo_file,'authors','moderator-'+user.id+'-'+Date.now()+'.'+fileExtension(moderatorForm.photo_file.name));
   const payload={user_id:user.id,full_name:moderatorForm.full_name.trim(),profile_photo_url:photoUrl,about:moderatorForm.about.trim(),telegram_username:moderatorForm.telegram_username.trim().replace(/^@/,''),work_email:moderatorForm.work_email.trim()};
   const {data,error}=await supabase.from('moderator_applications').insert(payload).select('*').single();if(error)throw error;
-  setMyModeratorApplication(data);setNotice('Заявка отправлена редакции.');setModeratorForm({full_name:'',profile_photo_url:'',about:'',telegram_username:'',work_email:'',photo_file:null});
+  setMyModeratorApplication(data);const delivery=await supabase.functions.invoke('collaboration-telegram',{body:{type:'moderator',application_id:data.id}});setNotice(delivery.error?'Заявка сохранена. Telegram-уведомления пока не настроены; редакция сможет увидеть заявку в панели.':'Заявка отправлена! Редакция получит её в Telegram.');setModeratorForm({full_name:'',profile_photo_url:'',about:'',telegram_username:'',work_email:'',photo_file:null});
  }catch(err){setError(err.code==='23505'?'Заявка уже находится на рассмотрении.':err.message||'Не удалось отправить заявку.');}
  finally{setModeratorSaving(false);}
 }
