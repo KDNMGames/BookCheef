@@ -2829,3 +2829,53 @@ select:focus-visible{
     transition:none!important;will-change:auto;
   }
 }
+
+
+/* Four-book ranking layout: four across on desktop, 2x2 on phones. */
+#bestsellers .bestsellers-grid,
+#top-books .top-three-grid,
+#top-free .top-three-grid,
+#top-paid .top-three-grid,
+#short-books .top-three-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  width:100%!important;
+  max-width:1200px!important;
+  margin-inline:auto!important;
+  justify-content:stretch!important;
+  gap:24px!important;
+}
+#bestsellers .bestsellers-grid .book-inner,
+#top-books .top-three-grid .book-inner,
+#top-free .top-three-grid .book-inner,
+#top-paid .top-three-grid .book-inner,
+#short-books .top-three-grid .book-inner{height:360px}
+@media(min-width:601px) and (max-width:900px){
+  #bestsellers .bestsellers-grid,
+  #top-books .top-three-grid,
+  #top-free .top-three-grid,
+  #top-paid .top-three-grid,
+  #short-books .top-three-grid{gap:14px!important}
+  #bestsellers .bestsellers-grid .book-inner,
+  #top-books .top-three-grid .book-inner,
+  #top-free .top-three-grid .book-inner,
+  #top-paid .top-three-grid .book-inner,
+  #short-books .top-three-grid .book-inner{height:300px}
+}
+@media(max-width:600px){
+  #bestsellers .bestsellers-grid,
+  #top-books .top-three-grid,
+  #top-free .top-three-grid,
+  #top-paid .top-three-grid,
+  #short-books .top-three-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:100%!important;
+    max-width:460px!important;
+    gap:18px 12px!important;
+  }
+  #bestsellers .bestsellers-grid .book-inner,
+  #top-books .top-three-grid .book-inner,
+  #top-free .top-three-grid .book-inner,
+  #top-paid .top-three-grid .book-inner,
+  #short-books .top-three-grid .book-inner{height:290px}
+}
