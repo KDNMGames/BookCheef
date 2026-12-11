@@ -3372,3 +3372,34 @@ footer{width:100%}
 .author-profile-details .author-genre-link{border-color:color-mix(in srgb,var(--author-accent,#c6a36a) 42%,transparent)}
 .author-profile-details .author-genre-link:hover{background:color-mix(in srgb,var(--author-accent,#c6a36a) 13%,transparent)}
 @media(max-width:700px){.author-design-editor{padding:12px}.author-design-editor .settings-grid{grid-template-columns:1fr}}
+
+
+/* Страница сотрудничества и анкета будущего автора. */
+.cooperation-page{width:min(100% - 32px,980px);margin:0 auto;padding:30px 0 70px}
+.cooperation-panel{padding:clamp(20px,4vw,42px);border:1px solid rgba(198,163,106,.22);border-radius:22px;background:linear-gradient(145deg,rgba(35,29,39,.96),rgba(17,16,22,.98))}
+.cooperation-panel>h1{text-align:center;margin:10px 0 12px;font-family:'Playfair Display',Georgia,serif}
+.cooperation-panel>.eyebrow{text-align:center;justify-content:center}
+.cooperation-intro{max-width:680px;margin:0 auto 28px;text-align:center;color:#c9c0b5;line-height:1.75}
+.cooperation-form{display:grid;gap:18px}
+.cooperation-account-note{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 15px;border:1px solid rgba(198,163,106,.22);border-radius:12px;color:#d9c8a9;background:#ffffff06;font-size:13px}
+.cooperation-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cooperation-fields label{display:flex;flex-direction:column;gap:7px;color:#dfcda9;font-size:12px}
+.cooperation-fields label.wide{grid-column:1/-1}
+.cooperation-fields input,.cooperation-fields textarea{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid rgba(198,163,106,.24);border-radius:10px;background:#0d0c12;color:#f4f0e8;font:inherit;font-size:14px;resize:vertical}
+.cooperation-fields input:focus,.cooperation-fields textarea:focus{outline:2px solid rgba(198,163,106,.38);border-color:#c6a36a}
+.cooperation-moderation-note{display:flex;align-items:center;gap:8px;color:#b9aa91;font-size:12px;line-height:1.6}
+.cooperation-login,.cooperation-status{max-width:620px;margin:24px auto 0;padding:24px;text-align:center;border:1px solid rgba(198,163,106,.24);border-radius:16px;background:#ffffff06}
+.cooperation-login h2,.cooperation-status h2{margin-top:0;color:#ead6b3}
+.cooperation-login p,.cooperation-status p{color:#c9c0b5;line-height:1.7}
+.cooperation-footer-link{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid rgba(198,163,106,.45);border-radius:999px;background:rgba(198,163,106,.08);color:#e5c998;font:inherit;font-size:12px;cursor:pointer;transition:background .2s,border-color .2s}
+.cooperation-footer-link:hover{background:rgba(198,163,106,.17);border-color:#d8b77c}
+.author-applications-admin{grid-column:1/-1;min-width:0}
+.author-application-card{padding:16px 0;border-top:1px solid #ffffff14}
+.author-application-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.author-application-heading>div{display:grid;gap:5px;min-width:0}
+.author-application-heading b{color:#ead6b3}
+.author-application-heading small,.author-application-card>small{color:#aaa097;font-size:11px;overflow-wrap:anywhere}
+.author-application-heading select{max-width:180px;padding:8px;border:1px solid rgba(198,163,106,.3);border-radius:8px;background:#17141d;color:#eee}
+.author-application-card p{color:#d0c8bd;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.author-application-card details{color:#d9c8a9;font-size:12px}
+@media(max-width:620px){.cooperation-page{width:calc(100% - 24px);padding-top:18px}.cooperation-fields{grid-template-columns:1fr}.cooperation-fields label.wide{grid-column:auto}.author-application-heading{align-items:flex-start;flex-direction:column}.author-application-heading select{max-width:100%;width:100%}.cooperation-account-note{align-items:flex-start}}
