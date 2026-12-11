@@ -17,6 +17,16 @@ create table if not exists public.user_collaboration_roles(
 alter table public.user_collaboration_roles enable row level security;
 revoke all on public.user_collaboration_roles from public,anon,authenticated;
 grant select on public.user_collaboration_roles to authenticated;
+drop policy if exists "Users read own collaboration roles" on public.user_collaboration_roles;
+drop policy if exists "Admins manage collaboration roles" on public.user_collaboration_roles;
+drop policy if exists "Users read own moderator applications" on public.moderator_applications;
+drop policy if exists "Users submit moderator applications" on public.moderator_applications;
+drop policy if exists "Admins review moderator applications" on public.moderator_applications;
+drop policy if exists "Authors read own book submissions" on public.user_book_submissions;
+drop policy if exists "Authors submit book versions" on public.user_book_submissions;
+drop policy if exists "Admins review user book submissions" on public.user_book_submissions;
+drop policy if exists "Public can read published author profiles" on public.author_profiles;
+drop policy if exists "Authors moderators and admins delete book reviews" on public.book_reviews;
 create policy "Users read own collaboration roles" on public.user_collaboration_roles
  for select to authenticated using(user_id=(select auth.uid()) or public.is_bookcheef_admin());
 create policy "Admins manage collaboration roles" on public.user_collaboration_roles
@@ -142,4 +152,27 @@ end $$;
 revoke all on function public.handle_user_book_submission_review() from public,anon,authenticated;
 drop trigger if exists user_book_submission_publish on public.user_book_submissions;
 create trigger user_book_submission_publish after update of status on public.user_book_submissions for each row execute function public.handle_user_book_submission_review();
+
+-- Counts and export are calculated server-side; client-supplied values are ignored.
+drop policy if exists "Users submit moderator applications" on public.moderator_applications;
+create policy "Users submit moderator applications" on public.moderator_applications
+ for insert to authenticated with check(user_id=(select auth.uid()) and status='pending' and moderator_note='');
+create or replace function public.prepare_moderator_application()
+returns trigger language plpgsql security definer set search_path='' as $
+declare uid uuid:=auth.uid();
+begin
+ if uid is null or new.user_id<>uid then raise exception 'Недопустимый пользователь'; end if;
+ select count(*) into new.reviews_count from public.book_reviews r where r.user_id=uid and coalesce(r.is_automated,false)=false;
+ select count(distinct h.book_id) into new.read_books_count from public.user_reading_history h where h.user_id=uid;
+ select count(*) into new.ratings_count from public.book_ratings br where br.user_id=uid;
+ if new.reviews_count<100 or new.read_books_count<200 or new.ratings_count<100 then raise exception 'Пока что вы не подходите на должность модератора'; end if;
+ select coalesce(string_agg(b.title||' — '||r.body,E'\\n' order by r.created_at),'') into new.review_export_text
+ from public.book_reviews r join public.books b on b.id=r.book_id where r.user_id=uid and coalesce(r.is_automated,false)=false;
+ new.updated_at:=now(); return new;
+end $;
+revoke all on function public.prepare_moderator_application() from public,anon,authenticated;
+drop trigger if exists prepare_moderator_application_before_insert on public.moderator_applications;
+create trigger prepare_moderator_application_before_insert before insert on public.moderator_applications
+ for each row execute function public.prepare_moderator_application();
+
 notify pgrst,'reload schema';
