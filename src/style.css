@@ -2879,3 +2879,16 @@ select:focus-visible{
   #top-paid .top-three-grid .book-inner,
   #short-books .top-three-grid .book-inner{height:290px}
 }
+
+
+/* Author ranking cards. */
+.author-top-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:100%;max-width:1200px;margin:0 auto}
+.author-top-card{min-width:0;display:flex;align-items:center;gap:13px;padding:18px 16px;text-align:left;color:var(--ink,#f4f0e8);background:linear-gradient(145deg,rgba(42,35,47,.94),rgba(25,22,31,.94));border:1px solid rgba(198,163,106,.24);border-radius:17px;cursor:pointer;transition:transform .22s ease,border-color .22s ease,background .22s ease}
+.author-top-card:hover{transform:translateY(-3px);border-color:rgba(198,163,106,.65);background:linear-gradient(145deg,rgba(57,45,57,.98),rgba(29,25,35,.98))}
+.author-top-rank{flex:0 0 auto;color:rgba(220,190,143,.7);font-size:11px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.author-top-avatar{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:#f2dfbd;background:linear-gradient(145deg,#66513d,#342b38);border:1px solid rgba(220,190,143,.38);font-size:13px;font-weight:700}
+.author-top-copy{min-width:0;display:grid;gap:4px;flex:1}
+.author-top-copy b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.author-top-copy small{color:rgba(238,229,214,.62);font-size:11px}
+.author-top-card>svg{flex:0 0 auto;color:#c6a36a}
+@media(max-width:600px){.author-top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.author-top-card{gap:8px;padding:12px 9px;border-radius:13px}.author-top-rank{font-size:9px}.author-top-avatar{flex-basis:34px;width:34px;height:34px;font-size:11px}.author-top-copy b{font-size:11px}.author-top-copy small{font-size:10px}.author-top-card>svg{width:14px;height:14px}}
