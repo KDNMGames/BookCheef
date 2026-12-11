@@ -21,6 +21,9 @@ drop policy if exists "Admins can delete author profiles" on public.author_profi
 create policy "Admins can delete author profiles" on public.author_profiles for delete to authenticated using (public.is_bookcheef_admin());
 grant select on public.author_profiles to anon, authenticated;
 grant insert, update, delete on public.author_profiles to authenticated;
+
+update public.books set author='Александр Сергеевич Пушкин' where trim(author)='Александр Сергеевич Пушкин (1799–1837)';
+
 insert into public.author_profiles(author_name,photo_url,bio,style,genres,themes,audience,profile_type,notes) values
 ('BookCheef — оригинальная история','','Авторская команда BookCheef создаёт самостоятельные истории о любознательных героях, открытиях и приключениях.','Ясное доброжелательное повествование, соединяющее приключение и познавательные детали.',ARRAY['Приключения','Познавательная проза','Научная фантастика'],ARRAY['Океан','Природа','Наука','Дружба'],'Дети, подростки, семейное чтение','studio','Коллективная подпись проекта, а не отдельный биографический автор.'),
 ('Александр Сергеевич Пушкин','','Русский поэт, драматург и прозаик (1799–1837), одна из центральных фигур русской литературы. Его сказки соединяют фольклорные мотивы, выразительный стих и живую речь.','Музыкальный стих, яркие характеры, ирония и ясная сказочная драматургия.',ARRAY['Литературная сказка','Стихотворная сказка','Классика'],ARRAY['Фольклор','Справедливость','Испытание характера','Добро и зло'],'Широкая аудитория, семейное чтение','historical','Объединены книги с вариантами подписи имени с датами и без.'),
