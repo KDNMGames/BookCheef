@@ -38,11 +38,11 @@ declare
  'идиот[а-яё]*','дебил[а-яё]*','кретин[а-яё]*','тупиц[а-яё]*','туп(ой|ая|ое|ые|ого|ому|ым|ых)','дурак[а-яё]*','глуп[а-яё]*','бездар[а-яё]*','урод[а-яё]*','мраз[а-яё]*','ничтож[а-яё]*','чмо[а-яё]*','лох[а-яё]*','сволоч[а-яё]*','ублюд[а-яё]*','коз[её]л[а-яё]*','твар[а-яё]*','долбо[её]б[а-яё]*','долба[её]б[а-яё]*',
  'fuck[[:alnum:]_]*','shit[[:alnum:]_]*','bitch[[:alnum:]_]*','asshole[[:alnum:]_]*','motherfucker[[:alnum:]_]*','dick[[:alnum:]_]*','cunt[[:alnum:]_]*','bastard[[:alnum:]_]*','bullshit[[:alnum:]_]*'
  ];
- field_name text; field_value text; w text; censored boolean := false;
+ field_name text; field_value text; w text; i integer; censored boolean := false;
 begin
  if tg_op='INSERT' then new.status:='pending'; new.moderator_note:=''; end if;
- foreach field_name in array array['full_name','pen_name','about','experience','sample_text','sample_links'] loop
-   field_value := case field_name when 'full_name' then new.full_name when 'pen_name' then new.pen_name when 'about' then new.about when 'experience' then new.experience when 'sample_text' then new.sample_text else new.sample_links end;
+ foreach field_name in array array['full_name','pen_name','about','experience','sample_text','sample_links','contacts'] loop
+   field_value := case field_name when 'full_name' then new.full_name when 'pen_name' then new.pen_name when 'about' then new.about when 'experience' then new.experience when 'sample_text' then new.sample_text when 'sample_links' then new.sample_links else new.contacts end;
    if field_value is null then continue; end if;
    foreach w in array bad loop
      if field_value ~* ('(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)') then
@@ -57,8 +57,20 @@ begin
      when 'experience' then new.experience:=field_value;
      when 'sample_text' then new.sample_text:=field_value;
      when 'sample_links' then new.sample_links:=field_value;
+     when 'contacts' then new.contacts:=field_value;
    end case;
  end loop;
+ if new.genres is not null then
+   for i in 1..coalesce(array_length(new.genres,1),0) loop
+     field_value:=new.genres[i];
+     foreach w in array bad loop
+       if field_value ~* ('(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)') then
+         field_value:=regexp_replace(field_value,'(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)','\1****\3','gi'); censored:=true;
+       end if;
+     end loop;
+     new.genres[i]:=field_value;
+   end loop;
+ end if;
  new.moderation_status := case when censored then 'censored' else 'clean' end;
  new.updated_at := now();
  return new;
@@ -97,6 +109,11 @@ begin
    if new.body ~* ('(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)') then
      new.body:=regexp_replace(new.body,'(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)','\1****\3','gi');
      new.moderation_status:='censored';
+   end if;
+ end loop;
+ foreach w in array bad loop
+   if new.author_name ~* ('(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)') then
+     new.author_name:=regexp_replace(new.author_name,'(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)','\1****\3','gi'); new.moderation_status:='censored';
    end if;
  end loop;
  new.updated_at:=now(); return new;
