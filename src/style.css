@@ -2614,3 +2614,122 @@ select:focus-visible{
   .bestsellers-grid{grid-template-columns:repeat(2,minmax(0,min(44vw,220px)))!important;justify-content:center!important;gap:16px!important}
   .bestsellers-grid .book-inner{height:300px}
 }
+
+
+/* Главная: центрированная композиция рейтинговых разделов и единый ритм секций. */
+#bestsellers .section-head,
+#top-books .section-head,
+#top-free .section-head,
+#top-paid .section-head,
+#short-books .section-head,
+#interactive-books .section-head{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:112px;
+  margin:0 auto 34px;
+  padding:0 12px 24px;
+  position:relative;
+  text-align:center;
+}
+#bestsellers .section-head>div,
+#top-books .section-head>div,
+#top-free .section-head>div,
+#top-paid .section-head>div,
+#short-books .section-head>div,
+#interactive-books .section-head>div{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+}
+#bestsellers .section-head .eyebrow,
+#top-books .section-head .eyebrow,
+#top-free .section-head .eyebrow,
+#top-paid .section-head .eyebrow,
+#short-books .section-head .eyebrow,
+#interactive-books .section-head .eyebrow{
+  margin:0;
+  font-size:10px;
+  line-height:1.5;
+  letter-spacing:.22em;
+  text-align:center;
+  opacity:.9;
+}
+#bestsellers .section-head h2,
+#top-books .section-head h2,
+#top-free .section-head h2,
+#top-paid .section-head h2,
+#short-books .section-head h2,
+#interactive-books .section-head h2{
+  margin:0;
+  max-width:100%;
+  font-size:clamp(29px,3.2vw,40px);
+  line-height:1.14;
+  letter-spacing:-.025em;
+  text-align:center;
+  text-wrap:balance;
+}
+#bestsellers .section-head .count,
+#top-books .section-head .count,
+#top-free .section-head .count,
+#top-paid .section-head .count,
+#short-books .section-head .count,
+#interactive-books .section-head .count{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:25px;
+  padding:5px 12px;
+  border:1px solid rgba(224,197,150,.22);
+  border-radius:999px;
+  background:linear-gradient(120deg,rgba(224,197,150,.11),rgba(255,255,255,.035));
+  color:#e4d1ad;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.13em;
+  line-height:1;
+}
+#bestsellers,#top-books,#top-free,#top-paid,#short-books,#interactive-books{
+  scroll-margin-top:90px;
+}
+#bestsellers .grid,#top-books .grid,#top-free .grid,#top-paid .grid,#short-books .grid,#interactive-books .grid{
+  margin-inline:auto;
+}
+@media(max-width:600px){
+  #bestsellers .section-head,#top-books .section-head,#top-free .section-head,
+  #top-paid .section-head,#short-books .section-head,#interactive-books .section-head{
+    min-height:0;
+    gap:9px;
+    margin-bottom:27px;
+    padding:0 4px 19px;
+  }
+  #bestsellers .section-head h2,#top-books .section-head h2,#top-free .section-head h2,
+  #top-paid .section-head h2,#short-books .section-head h2,#interactive-books .section-head h2{
+    font-size:clamp(25px,7vw,32px);
+  }
+  #bestsellers .section-head .eyebrow,#top-books .section-head .eyebrow,
+  #top-free .section-head .eyebrow,#top-paid .section-head .eyebrow,
+  #short-books .section-head .eyebrow,#interactive-books .section-head .eyebrow{
+    font-size:8px;
+    letter-spacing:.16em;
+  }
+  #bestsellers .section-head .count,#top-books .section-head .count,
+  #top-free .section-head .count,#top-paid .section-head .count,
+  #short-books .section-head .count,#interactive-books .section-head .count{
+    min-height:23px;
+    font-size:8px;
+  }
+}
+/* Общая согласованность заголовков и расстояний между каталогами. */
+.catalog .section-head h2{line-height:1.16;text-wrap:balance}
+.catalog .section-head .eyebrow{line-height:1.55}
+@media(min-width:601px){
+  .catalog{padding-bottom:clamp(72px,7vw,104px)}
+}
+@media(max-width:600px){
+  .catalog{padding-bottom:68px}
+}
