@@ -3433,3 +3433,5 @@ footer{width:100%}
 .account-identities-entry{width:100%;display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;padding:15px 18px;margin:4px 0 18px;border-radius:14px}
 .account-identities-entry span{font-weight:700}.account-identities-entry small{font-weight:400;opacity:.78;margin-left:4px;flex:1}.account-identities-entry svg{margin-left:auto;flex:0 0 auto}
 @media(max-width:560px){.account-identities-entry{flex-wrap:wrap;gap:6px 10px}.account-identities-entry small{flex-basis:100%;margin-left:0}.account-identities-entry svg{position:absolute;right:28px}}
+
+@media(max-width:560px){.account-identities-entry svg{position:static;margin-left:auto}}
