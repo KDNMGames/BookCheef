@@ -3182,3 +3182,40 @@ select:focus-visible{
   box-shadow:0 0 0 3px #09090d,0 0 13px rgba(224,187,120,.5),inset 0 0 5px rgba(224,187,120,.25);
   transform:translateX(-50%) rotate(45deg);
 }
+
+
+/* Краткая аннотация автора в карточке топа. */
+.author-top-bio{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+  color:rgba(238,229,214,.72);
+  font-size:10px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+/* Жанры автора — интерактивные фильтры каталога. */
+.author-tag-list .author-genre-link{
+  appearance:none;
+  padding:7px 10px;
+  border:1px solid rgba(198,163,106,.28);
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(198,163,106,.10),rgba(255,255,255,.025));
+  color:#e4cfaa;
+  font:inherit;
+  font-size:11px;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.author-tag-list .author-genre-link:hover,
+.author-tag-list .author-genre-link:focus-visible{
+  border-color:rgba(240,211,155,.85);
+  background:rgba(224,187,120,.16);
+  box-shadow:0 0 12px rgba(198,163,106,.16);
+  outline:none;
+  transform:translateY(-1px);
+}
+@media(max-width:600px){
+  .author-top-bio{font-size:9px;-webkit-line-clamp:2;}
+}
