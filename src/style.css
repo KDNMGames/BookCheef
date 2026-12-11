@@ -3484,3 +3484,17 @@ footer{width:100%}
  .social-auth-button>svg{width:19px;height:19px;flex-basis:19px}
 }
 @media(max-width:350px){.social-auth-grid{grid-template-columns:1fr}}
+
+
+/* Author and moderator collaboration workspace */
+.role-badge{display:inline-flex;align-items:center;margin-left:7px;padding:3px 8px;border:1px solid rgba(198,163,106,.42);border-radius:999px;color:#e5c58d;font-size:11px;font-weight:700;vertical-align:middle}
+.cooperation-role-tabs{margin:22px 0 26px}
+.author-account-workspace{margin:24px 0;padding:24px}
+.author-account-workspace h3{margin:24px 0 10px}
+.author-account-workspace .cooperation-form{margin-top:16px}
+.author-account-workspace .author-application-card{margin-top:12px}
+.author-account-workspace .check{display:flex;align-items:center;gap:10px}
+.author-applications-admin pre{font:12px/1.5 ui-monospace,monospace;color:var(--ink,#eee)}
+.author-applications-admin details{margin:12px 0}
+.author-applications-admin .cooperation-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:680px){.author-account-workspace{padding:16px}.author-applications-admin .cooperation-fields{grid-template-columns:1fr}.cooperation-role-tabs{display:grid;grid-template-columns:1fr 1fr}}
