@@ -3045,3 +3045,29 @@ select:focus-visible{
 
 /* Описание раздела «Новинки» располагается под карточками. */
 #new .new-section-description{max-width:680px;margin:26px auto 0;text-align:center;}
+
+
+/* Фильтры каталога: подсветка только внешней овальной оболочки. */
+.filter-select{
+  border:1px solid rgba(226,192,130,.48);
+  border-radius:999px!important;
+  outline:none!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 4px 14px rgba(0,0,0,.13);
+  transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease;
+}
+.filter-select:focus-within{
+  border-color:#f0d39b!important;
+  background:rgba(224,187,120,.10)!important;
+  outline:none!important;
+  box-shadow:0 0 0 3px rgba(224,187,120,.20),0 0 18px rgba(198,163,106,.22)!important;
+}
+.filter-select select,
+.filter-select select:hover,
+.filter-select select:focus,
+.filter-select select:focus-visible,
+.filter-select select:active{
+  border:0!important;
+  outline:none!important;
+  box-shadow:none!important;
+  background-color:transparent!important;
+}
