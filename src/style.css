@@ -2990,3 +2990,45 @@ select:focus-visible{
   #new .grid,#books .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
   #new .book-inner,#books .book-inner{height:clamp(245px,72vw,310px)}
 }
+
+/* Возвращаем исходный размер книжных карточек и центрируем заголовок Новинок. */
+#new .grid,
+#books .grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:38px 30px;
+}
+#new .book-inner,
+#books .book-inner{
+  height:440px;
+}
+#new .section-head{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:14px;
+}
+#new .section-head>div{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+#new .section-head .section-description{
+  max-width:680px;
+  margin-left:auto;
+  margin-right:auto;
+  text-align:center;
+}
+#new .section-head .count{
+  align-self:center;
+  text-align:center;
+}
+@media(max-width:800px){
+  #new .grid,#books .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}
+  #new .book-inner,#books .book-inner{height:440px}
+}
+@media(max-width:540px){
+  #new .grid,#books .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 13px}
+  #new .book-inner,#books .book-inner{height:440px}
+}
