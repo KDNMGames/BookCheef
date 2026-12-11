@@ -40,10 +40,10 @@ declare
  ];
  field_name text; field_value text; w text; censored boolean := false;
 begin
+ if tg_op='INSERT' then new.status:='pending'; new.moderator_note:=''; end if;
  foreach field_name in array array['full_name','pen_name','about','experience','sample_text','sample_links'] loop
    field_value := case field_name when 'full_name' then new.full_name when 'pen_name' then new.pen_name when 'about' then new.about when 'experience' then new.experience when 'sample_text' then new.sample_text else new.sample_links end;
    if field_value is null then continue; end if;
-   if tg_op='INSERT' then new.status:='pending'; new.moderator_note:=''; end if;
    foreach w in array bad loop
      if field_value ~* ('(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)') then
        field_value := regexp_replace(field_value,'(^|[^[:alnum:]_а-яё])('||w||')([^[:alnum:]_а-яё]|$)','\1****\3','gi');
