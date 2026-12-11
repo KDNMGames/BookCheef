@@ -22,6 +22,16 @@ async function sendApplication(type:"author"|"moderator",id:string,userId:string
   const {data,error}=await admin.from(table).select("*").eq("id",id).eq("user_id",userId).maybeSingle();
   if(error||!data) throw new Error("Application not found or not owned by caller");
   const bot=type;
+  let reviewExportText='';
+  if(type==='moderator'){
+    const {data:reviews,error:reviewsError}=await admin.from('book_reviews').select('book_id,body,created_at').eq('user_id',userId).eq('is_automated',false).order('created_at');
+    if(reviewsError) throw reviewsError;
+    const ids=[...new Set((reviews||[]).map((r:any)=>r.book_id))];
+    const {data:books,error:booksError}=ids.length?await admin.from('books').select('id,title').in('id',ids):{data:[],error:null};
+    if(booksError) throw booksError;
+    const titles=new Map((books||[]).map((b:any)=>[b.id,b.title]));
+    reviewExportText=(reviews||[]).map((r:any)=>(titles.get(r.book_id)||'Книга')+' — '+r.body).join('\\n');
+  }
   const text=type==="author"
     ? ["📝 НОВАЯ ЗАЯВКА АВТОРА","Имя: "+data.full_name,"Псевдоним: "+data.pen_name,"Email: "+data.email,"Жанры: "+(data.genres||[]).join(", "),"Опыт: "+trim(data.experience),"О себе: "+trim(data.about),"Пример текста: "+trim(data.sample_text),"Ссылки: "+trim(data.sample_links),"Контакты: "+trim(data.contacts),"User ID: "+data.user_id,"Application ID: "+data.id].join("\n\n")
     : ["🛡 НОВАЯ ЗАЯВКА МОДЕРАТОРА","Имя: "+data.full_name,"Telegram: @"+data.telegram_username,"Рабочая почта: "+data.work_email,"О себе: "+trim(data.about),"Отзывы и комментарии: "+data.reviews_count,"Прочитано книг: "+data.read_books_count,"Оценок: "+data.ratings_count,"User ID: "+data.user_id,"Application ID: "+data.id].join("\n\n");
@@ -29,8 +39,8 @@ async function sendApplication(type:"author"|"moderator",id:string,userId:string
   for(const chatId of reviewerIds){
     await tg(bot,"sendMessage",{chat_id:chatId,text,reply_markup:keyboard});
     if(data.photo_url||data.profile_photo_url) await tg(bot,"sendPhoto",{chat_id:chatId,photo:data.photo_url||data.profile_photo_url,caption:"Фотография из анкеты"});
-    if(type==="moderator"&&data.review_export_text){
-      const blob=new Blob([data.review_export_text],{type:"text/plain;charset=utf-8"});
+    if(type==="moderator"&&reviewExportText){
+      const blob=new Blob([reviewExportText],{type:"text/plain;charset=utf-8"});
       const form=new FormData();form.append("chat_id",chatId);form.append("document",blob,"reviews-"+id+".txt");form.append("caption","Отзывы и комментарии заявителя");
       const res=await fetch("https://api.telegram.org/bot"+tokens.moderator+"/sendDocument",{method:"POST",body:form});
       const result=await res.json();if(!res.ok||!result.ok)throw new Error(result.description||"Не удалось отправить выгрузку отзывов");
