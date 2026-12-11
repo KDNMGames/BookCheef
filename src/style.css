@@ -3435,3 +3435,29 @@ footer{width:100%}
 @media(max-width:560px){.account-identities-entry{flex-wrap:wrap;gap:6px 10px}.account-identities-entry small{flex-basis:100%;margin-left:0}.account-identities-entry svg{position:absolute;right:28px}}
 
 @media(max-width:560px){.account-identities-entry svg{position:static;margin-left:auto}}
+
+
+.account-merge-panel{display:grid;gap:14px;padding:18px;margin:0 0 24px;border:1px solid rgba(198,163,106,.28);border-radius:16px;background:linear-gradient(145deg,rgba(198,163,106,.07),rgba(255,255,255,.018))}
+.account-merge-panel>p,.account-merge-preview>p{margin:0;color:var(--muted,#c8c0b4);font-size:13px;line-height:1.6}
+.account-merge-login{max-width:560px}
+.account-merge-login button{width:100%}
+.account-merge-connected{display:grid;gap:12px;padding:14px;border:1px solid rgba(141,201,160,.28);border-radius:12px;background:rgba(141,201,160,.06)}
+.account-merge-connected>div:first-child{display:grid;gap:5px}
+.account-merge-connected small{color:var(--muted,#aaa);overflow-wrap:anywhere}
+.account-merge-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.account-merge-score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-merge-score{display:grid;gap:8px;min-width:0;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.14)}
+.account-merge-score.is-winner{border-color:rgba(141,201,160,.55);background:rgba(141,201,160,.07)}
+.account-merge-score b{overflow-wrap:anywhere}
+.account-merge-score strong{font-size:23px;color:var(--text,#f4f0e8);font-variant-numeric:tabular-nums}
+.account-merge-score small{font-size:11px;line-height:1.45;color:var(--muted,#aaa)}
+.account-merge-winner{font-size:11px;color:#8dc9a0;font-weight:700}
+.account-merge-preview{display:grid;gap:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.account-merge-preview h3{margin:0}
+.account-merge-preview>small{font-size:11px;line-height:1.5;color:var(--muted,#aaa)}
+.account-merge-warning,.account-merge-success{display:grid;gap:6px;padding:13px 15px;border-radius:12px;font-size:12px;line-height:1.55}
+.account-merge-warning{background:rgba(224,160,80,.1);border:1px solid rgba(224,160,80,.25);color:#e8c99e}
+.account-merge-success{background:rgba(141,201,160,.08);border:1px solid rgba(141,201,160,.28);color:var(--muted,#c8c0b4)}
+.account-merge-success b{color:#8dc9a0}
+.account-merge-success button{justify-self:start}
+@media(max-width:560px){.account-merge-panel{padding:13px}.account-merge-score-grid{grid-template-columns:1fr}.account-merge-actions>*{flex:1 1 100%;width:100%}}
