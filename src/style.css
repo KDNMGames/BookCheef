@@ -3429,3 +3429,7 @@ footer{width:100%}
 .account-identity-note{display:grid;gap:6px;padding:14px 16px;border-radius:12px;background:rgba(198,163,106,.08);color:var(--muted,#c8c0b4);font-size:12px;line-height:1.55;margin:18px 0}
 .account-identity-note b{color:var(--text,#f4f0e8);font-size:13px}
 @media(max-width:560px){.account-identity-row{gap:9px;padding:11px}.account-identity-mark{width:34px;height:34px;flex-basis:34px}.account-identity-copy b{font-size:13px}.account-identity-copy small{font-size:11px}.account-identity-status{display:none}.account-identity-row button{padding:8px 10px;font-size:12px}}
+
+.account-identities-entry{width:100%;display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;padding:15px 18px;margin:4px 0 18px;border-radius:14px}
+.account-identities-entry span{font-weight:700}.account-identities-entry small{font-weight:400;opacity:.78;margin-left:4px;flex:1}.account-identities-entry svg{margin-left:auto;flex:0 0 auto}
+@media(max-width:560px){.account-identities-entry{flex-wrap:wrap;gap:6px 10px}.account-identities-entry small{flex-basis:100%;margin-left:0}.account-identities-entry svg{position:absolute;right:28px}}
