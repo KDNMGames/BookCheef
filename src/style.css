@@ -3097,3 +3097,49 @@ select:focus-visible{
   background:rgba(224,187,120,.10)!important;
   box-shadow:0 0 0 3px rgba(224,187,120,.20),0 0 18px rgba(198,163,106,.22)!important;
 }
+
+
+/* Декоративные разделители между крупными разделами библиотеки. */
+.catalog{
+  position:relative;
+  isolation:isolate;
+}
+.catalog::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:0;
+  left:7%;
+  right:7%;
+  height:1px;
+  pointer-events:none;
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(198,163,106,.10) 12%,
+    rgba(198,163,106,.42) 36%,
+    rgba(240,211,155,.78) 50%,
+    rgba(198,163,106,.42) 64%,
+    rgba(198,163,106,.10) 88%,
+    transparent 100%);
+  box-shadow:0 0 12px rgba(198,163,106,.12);
+}
+.catalog::after{
+  content:"◆";
+  position:absolute;
+  z-index:0;
+  top:-5px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:0 10px;
+  color:rgba(224,187,120,.72);
+  background:#09090d;
+  font-size:9px;
+  line-height:10px;
+  pointer-events:none;
+  text-shadow:0 0 10px rgba(224,187,120,.35);
+}
+.catalog>*{position:relative;z-index:1}
+@media(max-width:600px){
+  .catalog::before{left:3%;right:3%;}
+  .catalog::after{font-size:8px;padding:0 8px;}
+}
