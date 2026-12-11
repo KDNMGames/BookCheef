@@ -2543,3 +2543,17 @@ select:focus-visible{
 @media(prefers-reduced-motion:reduce){
   .book-card,.collection-card,.profile-book,.manage-item,.stat-card,.book-review,.panel,.account-panel,.cookie-consent,.nav-menu-panel,.book-audio-panel{animation:none!important}
 }
+
+
+/* Навигация: отдельный акцент на каталоге и понятные группы разделов */
+.nav-menu-panel .nav-menu-group{padding:3px 0 9px;margin:0 0 7px;border-bottom:1px solid rgba(255,255,255,.09)}
+.nav-menu-panel .nav-menu-group-label{padding:8px 10px 6px;color:#b9a17b;font-size:9px;font-weight:800;letter-spacing:.15em}
+.nav-menu-panel .nav-menu-group>button,.nav-menu-panel .nav-menu-extra>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:39px;padding:9px 11px;border:0;border-radius:7px;background:transparent;color:#e8e0d4;text-align:left;font:500 12px 'DM Sans';cursor:pointer;transition:background .16s,color .16s,transform .16s}
+.nav-menu-panel .nav-menu-group>button:hover,.nav-menu-panel .nav-menu-extra>button:hover{background:rgba(198,163,106,.13);color:#fff}
+.nav-menu-panel .nav-menu-group>button>span:last-child,.nav-menu-panel .nav-menu-extra>button>span:last-child{color:#9c896b;font-size:13px}
+.nav-menu-panel .nav-menu-group>.nav-menu-catalog{justify-content:flex-start;min-height:49px;margin:2px 0 5px;padding:11px 12px;border:1px solid rgba(225,190,126,.52);background:linear-gradient(110deg,rgba(198,163,106,.25),rgba(198,163,106,.09));color:#ffe2ae;font-size:13px;font-weight:800;box-shadow:inset 3px 0 0 #d9b777,0 5px 16px rgba(0,0,0,.16)}
+.nav-menu-panel .nav-menu-group>.nav-menu-catalog:hover{background:linear-gradient(110deg,rgba(198,163,106,.36),rgba(198,163,106,.14));transform:translateX(2px)}
+.nav-menu-panel .nav-menu-group>.nav-menu-catalog b{margin-left:auto;color:#c9b18b;font-size:9px;font-weight:600;letter-spacing:.04em}
+.nav-menu-panel .nav-menu-extra{padding-top:2px}
+#top-paid .section-head h2{color:#e8c98f}
+@media(max-width:540px){.nav-menu-panel{width:min(310px,calc(100vw - 24px));padding:11px}.nav-menu-panel .nav-menu-group>button,.nav-menu-panel .nav-menu-extra>button{min-height:42px}}
