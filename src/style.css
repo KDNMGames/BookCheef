@@ -3357,3 +3357,18 @@ footer{width:100%}
   .socials{justify-content:center;flex-wrap:wrap}
   .copyright{justify-content:center;text-align:center}
 }
+
+
+/* Расширенный редактор оформления страниц авторов. */
+.author-design-editor{padding:16px;border:1px solid rgba(198,163,106,.24);border-radius:16px;background:rgba(198,163,106,.045)}
+.author-design-editor>summary{cursor:pointer;font-weight:700;color:var(--gold,#c6a36a);margin-bottom:14px}
+.author-design-editor .settings-grid{margin-top:14px}
+.author-design-editor label.check{display:flex;align-items:center;gap:9px;min-height:40px}
+.author-design-editor input[type="color"]{width:100%;height:42px;padding:4px}
+.author-profile-hero{background-color:var(--author-hero-background,#17151d);background-position:center;background-size:cover;border-color:color-mix(in srgb,var(--author-accent,#c6a36a) 35%,transparent)}
+.author-profile-hero .eyebrow,.author-profile-hero .author-profile-meta span,.author-profile-hero .author-wikipedia-link{color:var(--author-accent,#c6a36a)}
+.author-profile-subtitle{font-weight:650;letter-spacing:.02em;color:var(--author-accent,#c6a36a)!important}
+.author-profile-details .panel h2{color:var(--author-accent,#c6a36a)}
+.author-profile-details .author-genre-link{border-color:color-mix(in srgb,var(--author-accent,#c6a36a) 42%,transparent)}
+.author-profile-details .author-genre-link:hover{background:color-mix(in srgb,var(--author-accent,#c6a36a) 13%,transparent)}
+@media(max-width:700px){.author-design-editor{padding:12px}.author-design-editor .settings-grid{grid-template-columns:1fr}}
