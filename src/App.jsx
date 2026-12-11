@@ -195,7 +195,7 @@ function AuthorProfilePage({profile,authorCount,books,selected,card,navigate,app
  const design=profile.page_design||{};
  return <main className="author-profile-page">
   <button className="back-link" onClick={()=>navigate('authors')}><ArrowLeft size={16}/> Все авторы</button>
-  <section className="author-profile-hero" style={{"--author-accent":design.accent||"#c6a36a","--author-hero-background":design.background||"#17151d"}}>
+  <section className="author-profile-hero" style={{"--author-accent":design.accent||"#c6a36a","--author-hero-background":design.background||"#17151d",...(design.hero_image_url?{backgroundImage:"linear-gradient(90deg,rgba(18,16,22,.94),rgba(18,16,22,.72)),url("+design.hero_image_url+")"}:{})}}>
    <div className="author-profile-image">{profile.photo_url?<SafeImage src={profile.photo_url} alt={profile.author_name}/>:<span>{initials}</span>}</div>
    <div className="author-profile-copy">
     <div className="eyebrow">{profile.profile_type==='historical'?'ИСТОРИЧЕСКИЙ АВТОР':profile.profile_type==='collective'?'ФОЛЬКЛОРНАЯ ТРАДИЦИЯ':profile.profile_type==='studio'?'АВТОРСКАЯ КОМАНДА BOOKCHEEF':profile.profile_type==='fictional'?'ЛИТЕРАТУРНЫЙ ПСЕВДОНИМ':'АВТОР BOOKCHEEF'}</div>
