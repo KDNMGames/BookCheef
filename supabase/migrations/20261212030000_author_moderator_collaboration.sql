@@ -158,7 +158,7 @@ drop policy if exists "Users submit moderator applications" on public.moderator_
 create policy "Users submit moderator applications" on public.moderator_applications
  for insert to authenticated with check(user_id=(select auth.uid()) and status='pending' and moderator_note='');
 create or replace function public.prepare_moderator_application()
-returns trigger language plpgsql security definer set search_path='' as $
+returns trigger language plpgsql security definer set search_path='' as $function$
 declare uid uuid:=auth.uid();
 begin
  if uid is null or new.user_id<>uid then raise exception 'Недопустимый пользователь'; end if;
@@ -169,7 +169,7 @@ begin
  select coalesce(string_agg(b.title||' — '||r.body,E'\\n' order by r.created_at),'') into new.review_export_text
  from public.book_reviews r join public.books b on b.id=r.book_id where r.user_id=uid and coalesce(r.is_automated,false)=false;
  new.updated_at:=now(); return new;
-end $;
+end $function$;
 revoke all on function public.prepare_moderator_application() from public,anon,authenticated;
 drop trigger if exists prepare_moderator_application_before_insert on public.moderator_applications;
 create trigger prepare_moderator_application_before_insert before insert on public.moderator_applications
