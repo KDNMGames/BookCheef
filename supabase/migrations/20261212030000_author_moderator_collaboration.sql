@@ -49,7 +49,7 @@ create index if not exists moderator_applications_status_created_idx on public.m
 create unique index if not exists moderator_applications_one_active_per_user on public.moderator_applications(user_id) where status in('pending','reviewing');
 alter table public.moderator_applications enable row level security;
 revoke all on public.moderator_applications from public,anon,authenticated;
-grant select,insert on public.moderator_applications to authenticated;
+grant select,insert,update on public.moderator_applications to authenticated;
 create policy "Users read own moderator applications" on public.moderator_applications
  for select to authenticated using(user_id=(select auth.uid()) or public.is_bookcheef_admin());
 create policy "Users submit moderator applications" on public.moderator_applications
@@ -87,7 +87,7 @@ create unique index if not exists user_book_submissions_no_duplicate_version on 
 create unique index if not exists user_book_submissions_one_pending_per_user on public.user_book_submissions(user_id) where status='pending';
 alter table public.user_book_submissions enable row level security;
 revoke all on public.user_book_submissions from public,anon,authenticated;
-grant select,insert on public.user_book_submissions to authenticated;
+grant select,insert,update on public.user_book_submissions to authenticated;
 create policy "Authors read own book submissions" on public.user_book_submissions
  for select to authenticated using(user_id=(select auth.uid()) or public.is_bookcheef_admin());
 create policy "Authors submit book versions" on public.user_book_submissions
