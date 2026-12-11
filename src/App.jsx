@@ -468,7 +468,7 @@ async function updateModeratorApplication(id,status,note=''){
  if(status==='rejected'&&!String(note).trim()){setError('Для отклонения заявки укажи причину.');return;}
  const {error}=await supabase.from('moderator_applications').update({status,moderator_note:String(note).trim()}).eq('id',id);
  if(error){setError(error.message||'Не удалось обновить заявку.');return;}
- const {data}=await supabase.from('moderator_applications').select('*').order('created_at',{ascending:false});setModeratorApplications(data||[]);
+ const {data}=await supabase.from('moderator_applications').select('*').order('created_at',{ascending:false});setModeratorApplications(data||[]);setNotice(status==='approved'?'Модератор назначен. Доступ ограничен удалением отзывов и комментариев.':status==='rejected'?'Заявка отклонена, причина сохранена.':'Статус заявки обновлён.');
 }
 async function updateAuthorApplication(id,status){
  let moderator_note='';
