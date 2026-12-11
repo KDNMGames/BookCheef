@@ -20,9 +20,13 @@ function buildBookSearchTags(book,custom=''){
  [book.title,book.author,book.category,book.genre,book.series].forEach(add);
  for(const value of [book.title,book.author,book.category,book.genre,book.series])normalizeCatalogText(value).split(' ').filter(x=>x.length>2).forEach(add);
  String(custom||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(add);
- const source=[book.description,book.book_content,JSON.stringify(book.interactive_content||{})].join(' ');
- const patterns=[/(?:по имени|звали|его зовут|ее зовут|её зовут|имя(?: его| ее| её)?|назвал(?:а|и)?|представил(?:ся|ась)|мальчик|девочка|девушка|юная сыщица|сыщик|главн(?:ый|ая) герой|героиня|инженер|капитан|командир|ученица|ученик|картограф|акустик|доктор|медведь-журналист|сов[её]нок|динозавр)\s+([А-ЯЁ][а-яё-]+(?:\s+[А-ЯЁ][а-яё-]+)?)/giu,/(?:встретил|встретила|познакомился с|познакомилась с|друг|подруга|брат|сестра)\s+([А-ЯЁ][а-яё-]{2,})/giu];
- for(const re of patterns){let m;while((m=re.exec(source))!==null){add(m[1]);m[1].split(/\s+/).forEach(add);}}
+ const description=String(book.description||'');
+ const source=[description,String(book.book_content||'').slice(0,50000),JSON.stringify(book.interactive_content||{})].join(' ');
+ const ignoredNames=new Set(['юная','юный','новый','новая','новое','полный','полная','историческая','исторический','русский','русская','общественное','достояние','иллюстрация','текст','автор','источник','перевод','публикация','классический','классическая','самостоятельная','самостоятельный','древний','древняя','древние','детский','детская','познавательная','приключенческая','добрая','маленький','маленькая','однажды','когда','после','потом','сначала','сейчас','затем','вместе','один','одна','все','всё','вот','это','он','она','они','как','что','кто','где','почему','поэтому','если','тогда','тут','там','уже','еще','ещё']);
+ const namePattern=/(?:^|[^\p{L}])([\p{Lu}][\p{Ll}]{2,})(?=$|[^\p{L}])/gu;
+ for(const match of description.matchAll(namePattern)){const name=normalizeCatalogText(match[1]);if(!ignoredNames.has(name))add(name);}
+ const nameCounts=new Map();for(const match of source.matchAll(namePattern)){const name=normalizeCatalogText(match[1]);nameCounts.set(name,(nameCounts.get(name)||0)+1);}
+ for(const [name,count] of nameCounts){if(count>=3&&!ignoredNames.has(name))add(name);}
  if(/сов[её]нок\s+угу/i.test([book.title,book.description].join(' ')))['совенок','совёнок','угу','уку','уцу','ууу','сова','совы','совенок угу','совёнок угу','совенок-угу','совёнок-угу','темная ночь','тёмная ночь','страх темноты','фыр','ежик фыр','ёжик фыр'].forEach(add);
  return [...tags].slice(0,120);
 }
