@@ -2561,3 +2561,34 @@ select:focus-visible{
 /* Five-card ranking rows: all five entries fit on a single desktop/tablet row. */
 @media(min-width:801px){.top-five-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 18px}.top-five-grid .book-inner{height:390px}.top-five-grid .book-back{padding:22px 18px}.top-five-grid .book-back h3{font-size:21px;margin:25px 0 10px}.top-five-grid .book-back p{font-size:11px;line-height:1.6}}
 @media(min-width:601px) and (max-width:800px){.top-five-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.top-five-grid .book-inner{height:280px}.top-five-grid .book-back{padding:10px}.top-five-grid .book-back h3{font-size:15px;margin:15px 0 7px}.top-five-grid .book-back p{font-size:9px;line-height:1.4}.top-five-grid .buy{padding:8px;font-size:9px}}
+
+
+/* Compact centered ranking shelves: three larger cards per ranking. */
+.top-three-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,260px))!important;
+  justify-content:center!important;
+  align-items:stretch;
+  gap:30px!important;
+  width:100%;
+  max-width:900px;
+  margin:0 auto!important;
+}
+.top-three-grid .book-inner{height:410px}
+.top-three-grid .book-back{padding:24px 20px}
+.top-three-grid .book-back h3{font-size:22px;margin:26px 0 11px}
+.top-three-grid .book-back p{font-size:12px;line-height:1.65}
+#bestsellers .section-head h2{color:#f0d39b}
+@media(min-width:601px) and (max-width:900px){
+  .top-three-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;max-width:100%}
+  .top-three-grid .book-inner{height:330px}
+  .top-three-grid .book-back{padding:13px}
+  .top-three-grid .book-back h3{font-size:16px;margin:15px 0 8px}
+  .top-three-grid .book-back p{font-size:10px;line-height:1.45}
+}
+@media(max-width:600px){
+  .top-three-grid{grid-template-columns:repeat(2,minmax(0, min(44vw,220px)))!important;justify-content:center!important;gap:16px!important}
+  .top-three-grid .book-inner{height:300px}
+  .top-three-grid .book-back{padding:12px}
+  .top-three-grid .book-back h3{font-size:16px;margin:14px 0 7px}
+}
