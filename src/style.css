@@ -2892,3 +2892,52 @@ select:focus-visible{
 .author-top-copy small{color:rgba(238,229,214,.62);font-size:11px}
 .author-top-card>svg{flex:0 0 auto;color:#c6a36a}
 @media(max-width:600px){.author-top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.author-top-card{gap:8px;padding:12px 9px;border-radius:13px}.author-top-rank{font-size:9px}.author-top-avatar{flex-basis:34px;width:34px;height:34px;font-size:11px}.author-top-copy b{font-size:11px}.author-top-copy small{font-size:10px}.author-top-card>svg{width:14px;height:14px}}
+
+
+/* Author profiles and directory */
+.author-head-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.author-head-actions .text-action{display:inline-flex;align-items:center;gap:5px}
+.author-top-photo{object-fit:cover;overflow:hidden}
+.authors-directory-page,.author-profile-page{width:min(1200px,calc(100% - 40px));margin:0 auto;padding:30px 0 90px}
+.author-directory-heading{margin:28px 0 26px}
+.author-directory-heading h1,.author-profile-copy h1{margin:8px 0 12px;color:var(--ink,#f4f0e8);font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,5vw,48px);line-height:1.12}
+.author-directory-heading p{max-width:680px;color:#c4bcb0;line-height:1.7}
+.author-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.author-directory-card{min-width:0;display:flex;align-items:center;gap:13px;padding:15px;text-align:left;color:var(--ink,#f4f0e8);background:linear-gradient(145deg,rgba(42,35,47,.94),rgba(25,22,31,.94));border:1px solid rgba(198,163,106,.22);border-radius:16px;cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+.author-directory-card:hover{transform:translateY(-2px);border-color:rgba(198,163,106,.65)}
+.author-directory-photo{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:50%;border:1px solid rgba(220,190,143,.4)}
+.author-directory-initials{display:grid;place-items:center;color:#f2dfbd;background:linear-gradient(145deg,#66513d,#342b38);font-size:15px;font-weight:700}
+.author-directory-copy{min-width:0;flex:1;display:grid;gap:5px}
+.author-directory-copy b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.author-directory-copy small{color:#d2b88e;font-size:11px}
+.author-directory-copy>span{color:#a9a19a;font-size:10px;line-height:1.4}
+.author-directory-card>svg{flex:0 0 auto;color:#c6a36a}
+.author-profile-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:30px;align-items:center;margin:26px 0 24px;padding:28px;background:linear-gradient(145deg,rgba(42,35,47,.96),rgba(25,22,31,.96));border:1px solid rgba(198,163,106,.24);border-radius:22px}
+.author-profile-image{width:190px;height:190px;overflow:hidden;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(220,190,143,.5);background:linear-gradient(145deg,#66513d,#342b38);color:#f2dfbd;font-size:42px;font-weight:700}
+.author-profile-image img{width:100%;height:100%;object-fit:cover}
+.author-profile-copy p{max-width:850px;color:#d0c8bd;font-size:15px;line-height:1.8}
+.author-profile-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.author-profile-meta span{padding:7px 11px;border:1px solid rgba(198,163,106,.25);border-radius:999px;color:#e3cda9;background:#ffffff08;font-size:11px}
+.author-profile-details{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin:18px 0 30px}
+.author-profile-details .panel{min-width:0;padding:20px}
+.author-profile-details h2{margin:0 0 12px;color:#e8d5b5;font-family:'Playfair Display',Georgia,serif;font-size:19px}
+.author-profile-details p{margin:0;color:#c8c0b5;font-size:13px;line-height:1.7}
+.author-tag-list{display:flex;gap:7px;flex-wrap:wrap}
+.author-tag-list span{padding:7px 10px;border:1px solid rgba(198,163,106,.2);border-radius:999px;background:#ffffff08;color:#d8c8ad;font-size:11px}
+.author-books{padding-top:12px}
+.author-admin-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.author-admin-editor{display:flex;flex-direction:column;gap:9px}
+.author-admin-editor label{display:flex;flex-direction:column;gap:6px;color:#d8c8ad;font-size:12px}
+.author-admin-editor input,.author-admin-editor textarea,.author-admin-editor select{width:100%;box-sizing:border-box}
+.author-admin-preview{width:110px;height:110px;object-fit:cover;border-radius:50%;border:1px solid rgba(198,163,106,.45)}
+.author-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.author-admin-list{min-width:0}
+.author-admin-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff12}
+.author-admin-row:last-child{border-bottom:0}
+.author-admin-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#66513d,#342b38);color:#f2dfbd;font-size:12px;font-weight:700}
+.author-admin-avatar img{width:100%;height:100%;object-fit:cover}
+.author-admin-row-copy{min-width:0;flex:1;display:grid;gap:4px}
+.author-admin-row-copy b{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.author-admin-row-copy small{color:#aaa39a;font-size:10px;line-height:1.4}
+@media(max-width:900px){.author-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.author-admin-layout{grid-template-columns:1fr}.author-profile-details{grid-template-columns:1fr 1fr}.author-profile-details .panel:first-child{grid-column:1/-1}}
+@media(max-width:600px){.authors-directory-page,.author-profile-page{width:calc(100% - 28px);padding:20px 0 60px}.author-directory-grid{grid-template-columns:1fr;gap:10px}.author-directory-card{padding:12px}.author-directory-photo{width:50px;height:50px;flex-basis:50px}.author-profile-hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:22px 17px;gap:18px}.author-profile-image{width:138px;height:138px;font-size:32px}.author-profile-copy p{text-align:left;font-size:13px}.author-profile-meta{justify-content:center}.author-profile-details{grid-template-columns:1fr}.author-profile-details .panel:first-child{grid-column:auto}.author-head-actions{justify-content:flex-start}.author-admin-row{gap:8px}.author-admin-row .ghost{padding:7px 8px;font-size:10px}}
