@@ -266,7 +266,7 @@ const shortBookIds=new Set(['6d240d95-1a23-4c5d-b885-0fd44e1ad6e3','4dd0484e-363
 const options=useMemo(()=>{const s=settings.catalog_sections||sectionDefaults,h=settings.hidden_catalog_sections||{};const values=(key,field)=>[...new Set([...(s[key]||[]),...books.map(b=>b[field]).filter(Boolean)])].filter(x=>!(h[key]||[]).includes(x));return {authors:values('authors','author'),ages:values('ages','age'),categories:[...new Set(books.map(b=>b.category).filter(Boolean))],genres:values('genres','genre'),series:values('series','series')}},[settings.catalog_sections,settings.hidden_catalog_sections,books]);
 const searchTerms=[normalizeCatalogText(search),normalizeCatalogText(switchCatalogKeyboardLayout(search))].filter(Boolean);
 const filtered=displayBooks.filter(b=>Object.entries(filters).every(([k,v])=>v==='Все'||(b[k]||'')===v)&&(!searchTerms.length||searchTerms.some(term=>{const haystack=normalizeCatalogText([b.title,b.description,b.author,b.category,b.genre,b.series,...(Array.isArray(b.search_tags)?b.search_tags:[])].join(' '));return haystack.includes(term)||term.split(' ').filter(Boolean).every(word=>haystack.includes(word));})));
-useEffect(()=>{const query=search.trim().replace(/\\s+/g,' ');if(page!=='home'){lastTrackedSearchRef.current='';return;}if(query.length<2){lastTrackedSearchRef.current='';return;}if(lastTrackedSearchRef.current===query)return;const timer=setTimeout(()=>{lastTrackedSearchRef.current=query;supabase.rpc('track_book_search',{p_query:query,p_results_count:filtered.length,p_visitor_key:getAnalyticsVisitorKey()}).then(({error})=>{if(error)console.warn('Не удалось записать поисковую аналитику:',error.message);});},1000);return()=>clearTimeout(timer);},[search,filtered.length,page]);
+useEffect(()=>{const query=search.trim().replace(/\s+/g,' ');if(page!=='home'){lastTrackedSearchRef.current='';return;}if(query.length<2){lastTrackedSearchRef.current='';return;}if(lastTrackedSearchRef.current===query)return;const timer=setTimeout(()=>{lastTrackedSearchRef.current=query;supabase.rpc('track_book_search',{p_query:query,p_results_count:filtered.length,p_visitor_key:getAnalyticsVisitorKey()}).then(({error})=>{if(error)console.warn('Не удалось записать поисковую аналитику:',error.message);});},1000);return()=>clearTimeout(timer);},[search,filtered.length,page]);
 useEffect(()=>{if(!user||!configured||!supabase)return;supabase.rpc('track_user_activity').then(({error})=>{if(error)console.warn('Не удалось записать активность пользователя:',error.message);});},[user?.id,page]);
 
 const hasPro=!!subscription.is_active;
@@ -423,7 +423,7 @@ async function submitAuthorApplication(e){
  if(!user){navigate('account');setAuthMode('signup');return;}
  setApplicationSaving(true);setError('');setNotice('');
  try{
-  const payload={user_id:user.id,full_name:applicationForm.full_name.trim(),pen_name:applicationForm.pen_name.trim(),email:applicationForm.email.trim()||user.email||'',genres:applicationForm.genres.split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean),experience:applicationForm.experience.trim(),about:applicationForm.about.trim(),sample_text:applicationForm.sample_text.trim(),sample_links:applicationForm.sample_links.trim(),contacts:applicationForm.contacts.trim(),photo_url:authorPhotoFile?await upload(authorPhotoFile,'authors','application-'+user.id+'-'+Date.now()+'.'+fileExtension(authorPhotoFile.name)):''};
+  const payload={user_id:user.id,full_name:applicationForm.full_name.trim(),pen_name:applicationForm.pen_name.trim(),email:applicationForm.email.trim()||user.email||'',genres:applicationForm.genres.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),experience:applicationForm.experience.trim(),about:applicationForm.about.trim(),sample_text:applicationForm.sample_text.trim(),sample_links:applicationForm.sample_links.trim(),contacts:applicationForm.contacts.trim(),photo_url:authorPhotoFile?await upload(authorPhotoFile,'authors','application-'+user.id+'-'+Date.now()+'.'+fileExtension(authorPhotoFile.name)):''};
   if(payload.about.length<20)throw Error('Расскажи о себе и своих книгах подробнее — минимум 20 символов.');
   const {data,error}=await supabase.from('author_applications').insert(payload).select('*').single();
   if(error)throw error;
@@ -533,6 +533,7 @@ async function saveAuthorProfile(e){
  }catch(err){setError(err.message||'Не удалось сохранить профиль автора.')}finally{setSaving(false)}
 }
 function editAuthorProfile(profile){
+ if(profile.owner_user_id){setError('Профиль зарегистрированного автора меняется только через заявку на модерацию.');return;}
  setAuthorForm({...profile,genres:(profile.genres||[]).join(', '),themes:(profile.themes||[]).join(', ')});
  setAuthorPhotoFile(null);setError('');
  document.querySelector('.author-admin-editor')?.scrollIntoView({behavior:'smooth',block:'start'});
