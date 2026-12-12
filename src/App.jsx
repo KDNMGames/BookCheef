@@ -462,7 +462,7 @@ async function submitAuthorProfileChange(e){
  e.preventDefault();if(!user||!myAuthorProfile)return;setAuthorProfileSaving(true);setError('');setNotice('');
  try{
   let photoUrl=String(authorProfileEdit.photo_url||'').trim();
-  if(authorProfilePhoto)photoUrl=await upload(authorProfilePhoto,'authors','author-profile-'+user.id+'-'+Date.now()+'.'+fileExtension(authorProfilePhoto.name));
+  if(authorProfilePhoto)photoUrl=await upload(authorProfilePhoto,'authors-'+user.id,'author-profile-'+user.id+'-'+Date.now()+'.'+fileExtension(authorProfilePhoto.name));
   const splitTags=value=>String(value||'').split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
   const proposed={author_name:String(authorProfileEdit.author_name||'').trim().replace(/\\s+/g,' '),photo_url:photoUrl,bio:String(authorProfileEdit.bio||'').trim(),style:String(authorProfileEdit.style||'').trim(),genres:splitTags(authorProfileEdit.genres),themes:splitTags(authorProfileEdit.themes),audience:String(authorProfileEdit.audience||'').trim()};
   if(!proposed.author_name)throw Error('Укажи имя автора или псевдоним.');
