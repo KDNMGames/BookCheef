@@ -178,6 +178,10 @@ async function handleCommand(chatId: number, userId: number, username: string, t
   }
   if (cmd === "/resolve") {
     const id = argText.trim();
+    if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      await send(chatId, "Формат: /resolve ID\\nID можно посмотреть командой /alerts.");
+      return;
+    }
     const { error } = await db.from("litosphera_control_alerts").update({ status: "resolved", updated_at: new Date().toISOString() }).eq("id", id);
     if (error) { await send(chatId, "Не удалось закрыть уведомление: " + esc(error.message)); return; }
     await log(userId, "alert_resolved", id);
