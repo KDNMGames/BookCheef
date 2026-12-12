@@ -458,24 +458,36 @@ async function submitAuthorBook(e){
  finally{setSubmissionSaving(false);}
 }
 async function reviewAuthorBook(id,status,note=''){
+ if(!['approved','rejected'].includes(status)){setError('Недопустимое решение по книге.');return;}
  if(status==='rejected'&&!String(note).trim()){setError('Для отклонения книги укажи причину.');return;}
- const {error}=await supabase.from('user_book_submissions').update({status,moderator_note:String(note).trim()}).eq('id',id);
+ const {data:updated,error}=await supabase.from('user_book_submissions').update({status,moderator_note:String(note).trim()}).eq('id',id).eq('status','pending').select('id').maybeSingle();
  if(error){setError(error.message||'Не удалось обновить книгу.');return;}
- const {data}=await supabase.from('user_book_submissions').select('*').order('created_at',{ascending:false});setAdminBookSubmissions(data||[]);
+ if(!updated){setError('Эта книга уже обработана другим редактором. Обнови список заявок.');return;}
+ const {data,error:readError}=await supabase.from('user_book_submissions').select('*').order('created_at',{ascending:false});
+ if(readError){setError(readError.message||'Решение сохранено, но список не удалось обновить.');return;}
+ setAdminBookSubmissions(data||[]);
  if(status==='approved'){await load();}
 }
 async function updateModeratorApplication(id,status,note=''){
+ if(!['approved','rejected'].includes(status)){setError('Недопустимое решение по заявке.');return;}
  if(status==='rejected'&&!String(note).trim()){setError('Для отклонения заявки укажи причину.');return;}
- const {error}=await supabase.from('moderator_applications').update({status,moderator_note:String(note).trim()}).eq('id',id);
+ const {data:updated,error}=await supabase.from('moderator_applications').update({status,moderator_note:String(note).trim()}).eq('id',id).eq('status','pending').select('id').maybeSingle();
  if(error){setError(error.message||'Не удалось обновить заявку.');return;}
- const {data}=await supabase.from('moderator_applications').select('*').order('created_at',{ascending:false});setModeratorApplications(data||[]);setNotice(status==='approved'?'Модератор назначен. Доступ ограничен удалением отзывов и комментариев.':status==='rejected'?'Заявка отклонена, причина сохранена.':'Статус заявки обновлён.');
+ if(!updated){setError('Эта заявка уже обработана другим редактором. Обнови список заявок.');return;}
+ const {data,error:readError}=await supabase.from('moderator_applications').select('*').order('created_at',{ascending:false});
+ if(readError){setError(readError.message||'Решение сохранено, но список не удалось обновить.');return;}
+ setModeratorApplications(data||[]);setNotice(status==='approved'?'Модератор назначен. Доступ ограничен удалением отзывов и комментариев.': 'Заявка отклонена, причина сохранена.');
 }
 async function updateAuthorApplication(id,status){
+ if(!['approved','rejected'].includes(status)){setError('Недопустимое решение по заявке.');return;}
  let moderator_note='';
  if(status==='rejected'){moderator_note=window.prompt('Укажи причину отказа. Автор увидит её в личном кабинете:')||'';if(!moderator_note.trim()){setError('Для отклонения заявки укажи причину.');return;}}
- const {error}=await supabase.from('author_applications').update({status,moderator_note}).eq('id',id);
+ const {data:updated,error}=await supabase.from('author_applications').update({status,moderator_note}).eq('id',id).eq('status','pending').select('id').maybeSingle();
  if(error){setError(error.message||'Не удалось обновить заявку.');return;}
- const {data}=await supabase.from('author_applications').select('*').order('created_at',{ascending:false});setAuthorApplications(data||[]);
+ if(!updated){setError('Эта заявка уже обработана другим редактором. Обнови список заявок.');return;}
+ const {data,error:readError}=await supabase.from('author_applications').select('*').order('created_at',{ascending:false});
+ if(readError){setError(readError.message||'Решение сохранено, но список не удалось обновить.');return;}
+ setAuthorApplications(data||[]);
 }
 async function saveAuthorProfile(e){
  e.preventDefault();setSaving(true);setError('');
