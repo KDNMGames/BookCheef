@@ -1,0 +1,66 @@
+{
+  "review_date": "2026-12-13",
+  "status": "prepared_not_published",
+  "work": "Снежная королева (Snedronningen)",
+  "author": "Hans Christian Andersen (1805–1875)",
+  "country_and_language": "Дания; оригинал на датском языке",
+  "first_publication": "1844, Copenhagen, Nye Eventyr",
+  "elements": [
+    {
+      "element": "Оригинальный литературный текст",
+      "basis": "Общественное достояние в ЕС: автор умер в 1875 году; общий срок по статье 1(1) Директивы 2006/116/EC — жизнь автора плюс 70 лет, срок истёк 31 декабря 1945 года. Королевская библиотека Дании отдельно прямо указывает для оцифрованного тома 1844–1848 годов, что материал свободен от авторского права и его можно копировать, изменять, распространять и использовать коммерчески при указании автора.",
+      "license_or_status": "Public domain; коммерческое копирование, изменение и распространение разрешены согласно прямому заявлению учреждения для данного цифрового тома.",
+      "author_credit": "Hans Christian Andersen",
+      "source_page": "https://www.kb.dk/e-mat/dod/130020103354.pdf",
+      "source_file": "https://www.kb.dk/e-mat/dod/130020103354.pdf",
+      "restrictions": "Сохранять указание автора. Правовой вывод относится к оригинальному тексту и указанному историческому тому, не к современным переводам, редакциям, обложкам и иллюстрациям.",
+      "commercial_use_reason": "Прямое заявление Royal Danish Library разрешает коммерческое использование; дополнительно срок охраны оригинального текста истёк по правилу ЕС life+70."
+    },
+    {
+      "element": "Русский перевод",
+      "status": "not_created",
+      "basis": "Новый самостоятельный перевод непосредственно с датского оригинала; никаких сторонних переводов не использовать.",
+      "commercial_use": "Не оценён, пока перевод не создан и не проверен."
+    },
+    {
+      "element": "Обложка и иллюстрации",
+      "status": "not_created",
+      "provider": "Cloudflare Workers AI, @cf/black-forest-labs/flux-1-schnell — не вызывался",
+      "reason": "Не удалось достоверно получить остаток бесплатной квоты Workers AI на текущий день. Без подтверждения отсутствия платного превышения запрос запрещён пользовательскими условиями."
+    }
+  ],
+  "legal_sources": [
+    {
+      "title": "Royal Danish Library — Nye Eventyr, 1844–1848",
+      "url": "https://www.kb.dk/e-mat/dod/130020103354.pdf",
+      "relevance": "Конкретный оцифрованный том и прямое разрешение копировать, изменять, распространять и использовать коммерчески с указанием автора."
+    },
+    {
+      "title": "Directive 2006/116/EC, Article 1",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006L0116",
+      "relevance": "Срок охраны авторского произведения — жизнь автора плюс 70 лет; отдельно регулируются соавторство и анонимные произведения."
+    },
+    {
+      "title": "Wikisource — English translation page (used only to cross-check identity/structure, not as translation source)",
+      "url": "https://en.wikisource.org/wiki/Hans_Andersen%27s_Fairy_Tales/The_Snow_Queen",
+      "relevance": "Вспомогательная проверка семичастной структуры; текст этой английской версии не используется."
+    }
+  ],
+  "final_decision": "rights_unverified_for_complete_BookCheef_package",
+  "publication": {
+    "supabase_insert": false,
+    "supabase_id": null,
+    "publication_key": null,
+    "book_catalog_verified": false,
+    "public_url": null
+  },
+  "ai_image_run": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "images_created": 0,
+    "quota_before": "not available from a verifiable usage endpoint",
+    "quota_after": "not applicable",
+    "errors": "No inference request attempted because free quota remaining could not be verified.",
+    "cost": 0
+  }
+}
