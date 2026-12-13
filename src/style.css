@@ -3498,3 +3498,11 @@ footer{width:100%}
 .author-applications-admin details{margin:12px 0}
 .author-applications-admin .cooperation-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 @media(max-width:680px){.author-account-workspace{padding:16px}.author-applications-admin .cooperation-fields{grid-template-columns:1fr}.cooperation-role-tabs{display:grid;grid-template-columns:1fr 1fr}}
+
+
+/* Mobile: restore compact, standard book-card proportions. */
+@media(max-width:600px){
+  .catalog .book-inner{height:clamp(270px,78vw,320px)!important}
+  .catalog .book-card{min-width:0;max-width:100%}
+  .catalog .grid{align-items:start;row-gap:18px}
+}
