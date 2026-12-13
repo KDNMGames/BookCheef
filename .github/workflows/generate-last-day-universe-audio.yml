@@ -1,11 +1,6 @@
 name: Generate Last Day of the Universe audiobooks
 
 on:
-  workflow_run:
-    workflows: ["Deploy BookCheef"]
-    types: [completed]
-  schedule:
-    - cron: "15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +12,6 @@ concurrency:
 
 jobs:
   generate:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -72,7 +66,7 @@ jobs:
               echo "No pending chapters remain for the series."
               break
             fi
-          title="$(echo "${body}" | jq -r '.chapter_title // "Глава"')"
+            title="$(echo "${body}" | jq -r '.chapter_title // "Глава"')"
             chapter="$(echo "${body}" | jq -r '.chapter_index // 0')"
             model="$(echo "${body}" | jq -r '.model // "Gemini TTS"')"
             voices="$(echo "${body}" | jq -r '.voice_name // "не указаны"')"
