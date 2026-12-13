@@ -1,0 +1,39 @@
+{
+  "status": "prepared_not_published",
+  "status_reason": "Полный русский перевод ещё не подготовлен и не проверен; обложка не создана. Импорт в BookCheef и публикация запрещены до закрытия этих пунктов.",
+  "candidate": {
+    "title_ru": "Снежная королева",
+    "original_title": "Snedronningen",
+    "author": "Ханс Кристиан Андерсен",
+    "author_lifespan": "1805–1875",
+    "original_language": "датский",
+    "original_publication": "1844, Копенгаген, сборник Nye Eventyr",
+    "format": "обычная художественная книга, сказка",
+    "target_age": "6+",
+    "genre": "литературная сказка",
+    "planned_chapters": 7,
+    "existing_book_duplicate_check": "В выборке последних 30 книг public.books совпадений по названию/автору нет; перед публикацией нужен полный поиск по каталогу."
+  },
+  "rights_assessment": {
+    "original_text": "public_domain_verified_for_EU",
+    "russian_translation": "not_created",
+    "edition_and_scan": "specific_1844_royal_danish_library_scan_identified",
+    "cover": "not_created",
+    "chapter_illustrations": "not_created",
+    "publication_decision": "do_not_publish"
+  },
+  "preparation_requirements": [
+    "Получить полный датский оригинал из источника Королевской библиотеки Дании.",
+    "Подготовить полный самостоятельный русский перевод всех семи историй; проверить полноту, имена и структуру.",
+    "Проверить перевод как отдельный элемент до использования; не брать современные русские переводы.",
+    "Создать обложечную иллюстрацию только через разрешённый внешний API после достоверной проверки бесплатного режима и доступного остатка квоты; без текста и логотипов.",
+    "Сохранить фактические байты иллюстрации в book-publications/assets и проверить raw URL.",
+    "После полной проверки подготовить импортный JSON, повторно проверить дубли, затем отдельным разрешённым INSERT опубликовать и проверить book_catalog."
+  ],
+  "sources": [
+    "https://www.kb.dk/e-mat/dod/130020103354.pdf",
+    "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006L0116",
+    "https://en.wikisource.org/wiki/Hans_Andersen%27s_Fairy_Tales/The_Snow_Queen"
+  ],
+  "note": "Это редакционный screening manifest, а не JSON для импортёра BookCheef. Поля chapters намеренно не добавлены, чтобы не создавать пустые главы или фиктивный готовый пакет."
+}
