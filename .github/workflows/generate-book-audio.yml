@@ -1,16 +1,9 @@
 name: Generate BookCheef audiobooks
 
 on:
-  workflow_run:
-    workflows: ["Publish BookCheef book"]
-    types: [completed]
   schedule:
     - cron: "30 */6 * * *"
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/generate-book-audio.yml"
-      - "supabase/functions/book-audio/index.ts"
 
 permissions:
   contents: read
