@@ -453,48 +453,33 @@ async function submitModeratorApplication(e){
  }catch(err){setError(err.code==='23505'?'Заявка уже находится на рассмотрении.':err.message||'Не удалось отправить заявку.');}
  finally{setModeratorSaving(false);}
 }
-async function importAuthorStoryFile(file){
- if(!file)return;setError('');
- try{
-  if(!file.name.toLowerCase().endsWith('.json')){setSubmissionBookFile(file);return;}
-  const raw=JSON.parse(await file.text());
-  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Файл должен содержать JSON-объект.');
-  if(raw.format&&raw.format!=='bookcheef-story')throw Error('Ожидается формат bookcheef-story.');
-  const chapters=Array.isArray(raw.chapters)?raw.chapters:[];
-  let nodes=Array.isArray(raw.nodes)?raw.nodes:null;
-  if(!nodes&&chapters.length)nodes=chapters.map((ch,i)=>({id:String(ch.id||('chapter-'+(i+1))),title:String(ch.title||('Глава '+(i+1))),text:String(ch.text??ch.content??''),image_start:String(ch.image_start??ch.imageStart??''),image_start_alt:String(ch.image_start_alt??ch.imageStartAlt??''),image_end:String(ch.image_end??ch.imageEnd??''),image_end_alt:String(ch.image_end_alt??ch.imageEndAlt??''),choices:(ch.choices||[]).map(choice=>({label:String(choice.label??choice.text??'Выбор'),target:String(choice.target??choice.to??''),buttonColor:choice.buttonColor||'#563b78',textColor:choice.textColor||'#ffffff'}))}));
-  if(nodes)nodes=nodes.map((node,i)=>({id:String(node.id||('chapter-'+(i+1))),title:String(node.title||('Глава '+(i+1))),text:String(node.text??node.content??''),image_start:String(node.image_start??node.imageStart??''),image_start_alt:String(node.image_start_alt??node.imageStartAlt??''),image_end:String(node.image_end??node.imageEnd??''),image_end_alt:String(node.image_end_alt??node.imageEndAlt??''),choices:(node.choices||[]).map(choice=>({label:String(choice.label??choice.text??'Выбор'),target:String(choice.target??choice.to??''),buttonColor:choice.buttonColor||'#563b78',textColor:choice.textColor||'#ffffff'}))}));
-  const interactive=!!raw.is_interactive||!!nodes?.some(node=>(node.choices||[]).length);
-  let content=String(raw.book_content||raw.content||'');
-  if(chapters.length&&!interactive&&!raw.nodes)content=chapters.map((ch,i)=>'## '+(ch.title||('Глава '+(i+1)))+'\n\n'+String(ch.text??ch.content??'')).join('\n\n');
-  const questions=(raw.questions||raw.reader_questions||[]).map(q=>typeof q==='string'?{question:q.split('|')[0].trim(),answer:q.includes('|')?q.slice(q.indexOf('|')+1).trim():''}:{question:String(q.question||''),answer:String(q.answer||'')}).filter(q=>q.question&&q.answer);
-  const footnotes=(raw.footnotes||raw.notes||[]).map(item=>typeof item==='string'?{word:item.split('|')[0].trim(),text:item.includes('|')?item.slice(item.indexOf('|')+1).trim():''}:{word:String(item.word??item.term??''),text:String(item.text??item.note??item.definition??'')}).filter(item=>item.word&&item.text);
-  const story=nodes||footnotes.length?{...(nodes?{start:String(raw.start||nodes[0]?.id||''),nodes}:{}),footnotes,footnote_style:raw.footnote_style||raw.footnoteStyle||{}}:null;
-  if(nodes&&story&&(!story.start||!nodes.some(node=>node.id===story.start)))throw Error('Начальная глава не найдена.');
-  if(nodes&&new Set(nodes.map(node=>node.id)).size!==nodes.length)throw Error('ID глав должны быть уникальными.');
-  if(nodes)for(const node of nodes)for(const choice of node.choices||[])if(!nodes.some(target=>target.id===choice.target))throw Error('Переход ведёт на неизвестную главу.');
-  setSubmissionForm(v=>({...v,title:String(raw.title||v.title),description:String(raw.description||v.description),cover_url:String(raw.cover_url||v.cover_url),category:String(raw.category||v.category||'Книги'),age:String(raw.age||v.age),genre:String(raw.genre||v.genre),series:String(raw.series||v.series),is_free:true,book_content:interactive?'':content,is_interactive:interactive,interactive_content:story,reader_questions:questions,search_tags:Array.isArray(raw.search_tags)?raw.search_tags:[]}));
-  setSubmissionBookFile(file);if(story)setInteractiveJson(JSON.stringify(story,null,2));setNotice('JSON разобран. Сервер повторно проверит его структуру перед сохранением.');
- }catch(err){setSubmissionBookFile(null);setError('Не удалось импортировать JSON: '+(err.message||'ошибка формата'));}
-}
 async function submitAuthorBook(e){
  e.preventDefault();if(!user)return;setSubmissionSaving(true);setError('');setNotice('');
  try{
-  let coverUrl=String(submissionForm.cover_url||'').trim();
-  if(submissionCover)coverUrl=await upload(submissionCover,'covers','author-'+user.id+'-'+Date.now()+'.'+fileExtension(submissionCover.name));
+  let coverUrl=String(form.cover_url||'').trim();
+  if(cover)coverUrl=await upload(cover,'covers','author-'+user.id+'-'+Date.now()+'.'+fileExtension(cover.name));
   let uploaded=null;
-  if(submissionBookFile)uploaded=await uploadBookFile(submissionBookFile,'author-'+user.id);
-  const questions=submissionForm.reader_questions?.length?submissionForm.reader_questions:(questionsText||'').split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const i=line.indexOf('|');return i<0?{question:line,answer:''}:{question:line.slice(0,i).trim(),answer:line.slice(i+1).trim()}}).filter(x=>x.question&&x.answer);
-  const canonical={title:String(submissionForm.title||'').trim(),description:String(submissionForm.description||'').trim(),cover_url:coverUrl,category:String(submissionForm.category||'Книги'),age:String(submissionForm.age||''),genre:String(submissionForm.genre||''),series:String(submissionForm.series||''),is_free:true,is_interactive:!!submissionForm.is_interactive,book_content:String(submissionForm.book_content||'').trim(),interactive_content:(()=>{if(submissionForm.is_interactive){let story;try{story=JSON.parse(interactiveJson);}catch{throw Error('Проверь JSON-сценарий: в нём есть синтаксическая ошибка.');}if(!Array.isArray(story.nodes)||!story.nodes.length||!story.start)throw Error('В интерактивном JSON нужны сцены и начальная глава.');const ids=story.nodes.map(node=>String(node.id||''));if(ids.some(id=>!id)||new Set(ids).size!==ids.length||!ids.includes(String(story.start)))throw Error('Проверь уникальность ID сцен и начальную главу.');for(const node of story.nodes)for(const choice of node.choices||[])if(!ids.includes(String(choice.target)))throw Error('Переход ведёт на неизвестную сцену.');return story;}return submissionForm.interactive_content||null;})(),reader_questions:questions,search_tags:Array.isArray(submissionForm.search_tags)?submissionForm.search_tags:[],book_file_path:uploaded?.path||null,book_file_name:uploaded?.name||null,book_file_type:uploaded?.type||null,book_file_storage:uploaded?.storage||null,book_file_size:uploaded?.size||null};
-  if(!canonical.title||!canonical.cover_url)throw Error('Укажи название и обложку книги.');
-  if(!canonical.book_content&&!canonical.book_file_path&&!canonical.is_interactive)throw Error('Добавь текст книги или загрузи DOCX, PDF либо JSON.');
-  if(canonical.is_interactive&&(!canonical.interactive_content?.nodes?.length||!canonical.interactive_content?.start))throw Error('Для интерактивной книги нужен JSON со сценами и начальной главой.');
-  const bytes=new TextEncoder().encode(JSON.stringify(canonical));
+  if(bookFile)uploaded=await uploadBookFile(bookFile,draftBookId);
+  const questions=(questionsText||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(line=>{const i=line.indexOf('|');return i<0?{question:line,answer:''}:{question:line.slice(0,i).trim(),answer:line.slice(i+1).trim()}}).filter(x=>x.question&&x.answer);
+  let story=null;
+  if(form.is_interactive){
+   try{story=JSON.parse(interactiveJson);}catch{throw Error('Проверь JSON-сценарий: в нём есть синтаксическая ошибка.');}
+   const nodes=Array.isArray(story.nodes)?story.nodes:[];
+   const ids=nodes.map(node=>String(node.id||''));
+   if(!nodes.length||!story.start||!ids.includes(String(story.start)))throw Error('В интерактивной книге должна быть начальная сцена.');
+   if(ids.some(id=>!id)||new Set(ids).size!==ids.length)throw Error('У каждой сцены должен быть уникальный непустой ID.');
+   for(const node of nodes)for(const choice of node.choices||[])if(!ids.includes(String(choice.target)))throw Error('Вариант выбора ведёт на несуществующую сцену.');
+  }
+  const interactiveContent=story||footnotes.length?{...(story||{}),footnotes,footnote_style:footnoteStyle}:null;
+  const data={title:String(form.title||'').trim(),description:String(form.description||'').trim(),cover_url:coverUrl,category:'Книги',age:String(form.age||''),genre:String(form.genre||''),series:String(form.series||''),is_free:true,is_interactive:!!form.is_interactive,book_content:String(form.book_content||'').trim(),interactive_content:interactiveContent,reader_questions:questions,search_tags:buildBookSearchTags({title:form.title,author:myAuthorProfile?.author_name||'',description:form.description,genre:form.genre,series:form.series,book_content:form.book_content,interactive_content:interactiveContent},form.search_tags),book_file_path:uploaded?.path||null,book_file_name:uploaded?.name||null,book_file_type:uploaded?.type||null,book_file_storage:uploaded?.storage||null,book_file_size:uploaded?.size||null};
+  if(!data.title||!data.cover_url)throw Error('Заполни название и обложку.');
+  if(!data.book_content&&!data.book_file_path&&!data.is_interactive)throw Error('Добавь текст книги или загрузи документ.');
+  const bytes=new TextEncoder().encode(JSON.stringify(data));
   const digest=await crypto.subtle.digest('SHA-256',bytes);
   const versionHash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
-  const payload={...canonical,user_id:user.id,version_hash:versionHash};
-  const {data,error}=await supabase.from('user_book_submissions').insert(payload).select('*').single();if(error)throw error;
-  setMyBookSubmissions(rows=>[data,...rows]);setSubmissionCover(null);setSubmissionBookFile(null);setSubmissionForm({title:'',description:'',cover_url:'',category:'Книги',age:'',genre:'',series:'',is_free:true,book_content:'',is_interactive:false,interactive_content:null,reader_questions:[],search_tags:[]});setQuestionsText('');
+  const payload={...data,user_id:user.id,version_hash:versionHash};
+  const {data:row,error}=await supabase.from('user_book_submissions').insert(payload).select('*').single();if(error)throw error;
+  setMyBookSubmissions(rows=>[row,...rows]);setForm(blank);setCover(null);setBookFile(null);setStoryImportName('');setQuestionsText('');setFootnotes([]);setInteractiveJson(JSON.stringify(sampleInteractive,null,2));
   setNotice('Книга отправлена на проверку. До одобрения читатели её не увидят.');
  }catch(err){setError(err.code==='23505'?'Эта версия уже отправлялась или у тебя уже есть книга на проверке. Измени текст и отправь новую версию.':err.message||'Не удалось отправить книгу.');}
  finally{setSubmissionSaving(false);}
