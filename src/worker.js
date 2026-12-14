@@ -245,6 +245,7 @@ async function serveSubmissionFile(request, env, submissionId) {
   const path = String(row.book_file_path || "");
   const assetMatch = path.match(/^release-assets\/([0-9a-f-]{36})\/(\d+)\/([a-zA-Z0-9._-]+)$/i);
   if (row.book_file_storage !== "github" || !assetMatch) return json({ error: "Файл заявки не найден в GitHub-хранилище." }, 404);
+  if (assetMatch[1] !== row.user_id) return json({ error: "Файл не принадлежит этой заявке." }, 403);
   const github = await fetch("https://api.github.com/repos/" + CONTENT_REPO + "/releases/assets/" + assetMatch[2], {
     headers: {
       authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN,
