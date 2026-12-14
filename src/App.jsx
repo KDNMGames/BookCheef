@@ -518,7 +518,7 @@ async function openSubmissionFile(item){
   const {data:{session}}=await supabase.auth.getSession();
   const response=await fetch('/api/content/submission-file?submissionId='+encodeURIComponent(item.id),{headers:session?.access_token?{Authorization:'Bearer '+session.access_token}:{}});
   if(!response.ok){const result=await response.json().catch(()=>({}));throw Error(result.error||'Не удалось открыть файл заявки.');}
-  const blob=await response.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.download=item.book_file_type==='pdf'?'':(item.book_file_name||'book-file');document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const blob=await response.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';if(item.book_file_type!=='pdf')link.download=item.book_file_name||'book-file';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(error){setError(error.message||'Не удалось открыть файл заявки.');}
 }
 async function reviewAuthorBook(id,status,note=''){
