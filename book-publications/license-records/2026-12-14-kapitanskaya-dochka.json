@@ -1,0 +1,82 @@
+{
+  "record_status": "rights_unverified",
+  "checked_at": "2026-12-14",
+  "work": {
+    "title": "Капитанская дочка",
+    "author": "Александр Сергеевич Пушкин",
+    "lifespan": "1799–1837",
+    "first_publication": 1836,
+    "language": "русский",
+    "country": "Российская империя",
+    "format": "историческая повесть"
+  },
+  "elements": [
+    {
+      "element": "original literary work",
+      "creator": "Александр Сергеевич Пушкин",
+      "publication_date": 1836,
+      "rights_basis": "Общественное достояние по истечении срока охраны; в России общий срок жизни автора плюс 70 лет установлен статьёй 1281 ГК РФ. Дата смерти подтверждается библиографической записью РГБ.",
+      "commercial_reuse": "По самому оригинальному произведению срок охраны истёк; перед международной публикацией требуется проверить применимые переходные правила и исключения.",
+      "source_url": "https://search.rsl.ru/ru/record/01003563364",
+      "legal_url": "https://www.consultant.ru/document/cons_doc_LAW_299006/b50ff76aa59fcbcf8d155a85a9d6871bed888d15/",
+      "status": "public_domain_likely"
+    },
+    {
+      "element": "specific digital scan / edition",
+      "creator": "Издательская типография Главного штаба военно-учебных заведений; цифровой файл предоставлен РГБ",
+      "edition_date": 1855,
+      "country": "Российская империя",
+      "source_page": "https://search.rsl.ru/ru/record/01003563364",
+      "source_file": "http://dlib.rsl.ru/rsl01003000000/rsl01003563000/rsl01003563364/rsl01003563364.pdf",
+      "license": "Явная коммерческая лицензия не обнаружена",
+      "commercial_reuse_reason": "Публичный доступ и возможность чтения не доказывают право на коммерческую перепубликацию конкретного скана.",
+      "status": "rights_unverified"
+    },
+    {
+      "element": "Wikisource transcription candidate",
+      "edition_source": "Пушкин, Полное собрание сочинений, 10 томов, Л.: Наука, 1977–1979, т. 6, 1978, с. 258–370",
+      "source_url": "https://ru.wikisource.org/wiki/Капитанская_дочка_(Пушкин)/1978_(СО)",
+      "license": "Отдельные права на редакцию/комментарии не установлены",
+      "commercial_reuse_reason": "Нельзя считать современную редакцию и цифровую транскрипцию автоматически свободными только из-за статуса оригинала.",
+      "status": "not_approved"
+    },
+    {
+      "element": "cover illustration",
+      "creator": null,
+      "source_url": null,
+      "license": null,
+      "commercial_reuse_reason": "Не создана и не выбрана. Генерация отложена до проверки плана и остатка бесплатной квоты внешнего API.",
+      "status": "rights_unverified_not_created"
+    },
+    {
+      "element": "chapter illustrations",
+      "creator": null,
+      "source_url": null,
+      "license": null,
+      "commercial_reuse_reason": "Не выбраны; не используются.",
+      "status": "not_selected"
+    }
+  ],
+  "api_image_generation": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "model_catalog_status": "Модель найдена в каталоге аккаунта",
+    "model_license": "Apache 2.0 по официальной карточке FLUX.1 schnell",
+    "model_license_url": "https://github.com/black-forest-labs/flux/blob/main/model_cards/FLUX.1-schnell.md",
+    "service_terms_url": "https://bfl.ai/legal/terms-of-service",
+    "endpoint": "/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+    "requests_made": 0,
+    "images_created": 0,
+    "free_quota_before": "Не подтверждена",
+    "free_quota_after": "Не подтверждена",
+    "account_plan": "Не подтверждён как Workers Free",
+    "cost_usd": 0,
+    "decision": "Не вызывать API: нельзя достоверно подтвердить бесплатный режим и остаток квоты."
+  },
+  "attribution": "Для оригинального произведения: Александр Сергеевич Пушкин. Для любого выбранного изображения атрибуция будет добавлена отдельно после проверки конкретной лицензии.",
+  "publication_status": "rights_unverified",
+  "supabase_insert": false,
+  "publication_key": null,
+  "supabase_id": null,
+  "public_url": null
+}
