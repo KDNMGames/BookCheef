@@ -112,7 +112,7 @@ export default function BookDocument({url,fileName='',fileType=''}) {
     event.preventDefault();
     heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({behavior:'instant'});
   }
-  if(type==='pdf')return <p className="document-status" data-reader-incomplete>Для этой книги пока нет текстовой версии.</p>;
+  if(type==='pdf')return <div className="pdf-document-frame"><iframe title={fileName||'PDF книги'} src={url}/></div>;
   if(['png','jpg','jpeg','webp','gif','bmp','avif','svg'].includes(type))return <figure className="document-image-viewer"><img src={url} alt={fileName||'Иллюстрация книги'} onError={handleImageError}/></figure>;
   if(loading)return <p className="document-status" data-reader-incomplete data-reader-pending>Загружаем документ…</p>;
   if(error)return <div className="document-error" data-reader-incomplete>{error}{!native&&<p><a href={url} target="_blank" rel="noreferrer">Скачать исходный файл</a></p>}</div>;
