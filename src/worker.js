@@ -1,6 +1,6 @@
 const CONTENT_REPO = "KDNMGames/BookCheef_DataBase";
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_EXTENSIONS = new Set(["docx", "pdf", "json"]);
+const ALLOWED_EXTENSIONS = new Set(["docx","pdf","json","txt","html","htm","md","markdown","rtf","epub","png","jpg","jpeg","webp","gif","bmp","avif"]);
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -24,7 +24,7 @@ function toBase64(bytes) {
 }
 
 function validateStoryJson(raw) {
-  const rootKeys = new Set(["format","version","title","description","author","age","genre","series","is_free","is_interactive","start","chapters","nodes","questions","reader_questions","footnotes","footnote_style","book_content","content","cover_url","search_tags"]);
+  const rootKeys = new Set(["format","version","title","description","author","category","age","genre","series","is_free","is_interactive","start","chapters","nodes","questions","reader_questions","footnotes","notes","footnote_style","footnoteStyle","book_content","content","cover_url","search_tags"]);
   const sceneKeys = new Set(["id","title","text","content","image_start","image_start_alt","image_end","image_end_alt","imageStart","imageStartAlt","imageEnd","imageEndAlt","choices"]);
   const choiceKeys = new Set(["label","text","target","to","buttonColor","textColor"]);
   const questionKeys = new Set(["question","answer"]);
@@ -141,7 +141,7 @@ async function uploadFile(request, env) {
   if (!ALLOWED_EXTENSIONS.has(ext)) return json({ error: "Поддерживаются только DOCX, PDF и JSON." }, 415);
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (ext === "pdf" && !(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d)) return json({ error: "Файл не похож на PDF." }, 415);
-  if (ext === "docx" && !(bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04)) return json({ error: "Файл не похож на DOCX." }, 415);
+  if (["docx","epub"].includes(ext) && !(bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04)) return json({ error: "Файл не похож на DOCX/EPUB." }, 415);
   if (ext === "json") {
     try { validateStoryJson(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes))); }
     catch (error) { return json({ error: "JSON не прошёл проверку: " + error.message }, 400); }
@@ -182,8 +182,9 @@ async function serveBookFile(request, env, bookId) {
   });
   if (!github.ok) return json({ error: "Не удалось получить файл из GitHub (" + github.status + ")." }, 502);
   const ext = String(book.book_file_type || "").toLowerCase();
-  const mime = ext === "pdf" ? "application/pdf" : ext === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/json; charset=utf-8";
-  const disposition = ext === "pdf" ? "inline" : "attachment";
+  const mimeMap = { pdf:"application/pdf", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", json:"application/json; charset=utf-8", txt:"text/plain; charset=utf-8", html:"text/html; charset=utf-8", htm:"text/html; charset=utf-8", md:"text/markdown; charset=utf-8", markdown:"text/markdown; charset=utf-8", rtf:"application/rtf", epub:"application/epub+zip", png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", gif:"image/gif", bmp:"image/bmp", avif:"image/avif" };
+  const mime = mimeMap[ext] || "application/octet-stream";
+  const disposition = ["pdf","png","jpg","jpeg","webp","gif","bmp","avif"].includes(ext) ? "inline" : "attachment";
   return new Response(github.body, {
     headers: {
       "content-type": mime,
