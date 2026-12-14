@@ -89,7 +89,7 @@ function validateStoryJson(raw) {
   }
 }
 
-async function authenticate(request, env) {
+async function authenticate(request, env, requireAuthor = true) {
   const auth = request.headers.get("authorization") || "";
   const token = auth.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) throw new Error("Требуется авторизация.");
@@ -104,7 +104,7 @@ async function authenticate(request, env) {
   const roles = rolesResponse.ok ? await rolesResponse.json() : [];
   const isAdmin = adminResponse.ok ? await adminResponse.json() === true : false;
   if (!rolesResponse.ok && !isAdmin) throw new Error("Не удалось проверить права аккаунта.");
-  if (!isAdmin && !roles.some(row => row.role === "author")) throw new Error("Загрузка файлов доступна только авторам.");
+  if (requireAuthor && !isAdmin && !roles.some(row => row.role === "author")) throw new Error("Загрузка файлов доступна только авторам.");
   return { user, headers };
 }
 
@@ -160,7 +160,7 @@ async function serveBookFile(request, env, bookId) {
   if (!/^[0-9a-f-]{36}$/i.test(bookId)) return json({ error: "Некорректный ID книги." }, 400);
   if (!env.GITHUB_CONTENT_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Серверное хранилище пока не настроено." }, 503);
   let auth;
-  try { auth = await authenticate(request, env); } catch (error) { return json({ error: error.message }, 401); }
+  try { auth = await authenticate(request, env, false); } catch (error) { return json({ error: error.message }, 401); }
   const contentResponse = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/get_book_content", {
     method: "POST",
     headers: { ...auth.headers, "content-type": "application/json" },
