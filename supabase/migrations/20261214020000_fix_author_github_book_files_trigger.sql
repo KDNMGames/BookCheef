@@ -7,7 +7,7 @@ begin
  new.is_free := true;
  if new.book_file_path is not null then
    if new.book_file_storage is distinct from 'github'
-      or new.book_file_path not like 'book-files/authors/' || new.user_id::text || '/%'
+      or new.book_file_path not like 'release-assets/' || new.user_id::text || '/%'
       or new.book_file_type not in ('docx','pdf','json')
       or new.book_file_size is null or new.book_file_size < 1 or new.book_file_size > 10485760 then
      raise exception 'Файл автора должен пройти проверку и храниться в GitHub.';
