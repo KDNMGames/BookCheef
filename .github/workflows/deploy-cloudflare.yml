@@ -20,34 +20,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify private content repository write access
-        env:
-          GH_TOKEN: ${{ secrets.CONTENT_MIGRATION_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::CONTENT_MIGRATION_TOKEN is missing in repository Actions secrets."
-            exit 1
-          fi
-          path=".bookcheef-token-check/check-${GITHUB_RUN_ID}.txt"
-          content="BookCheef token verification ${GITHUB_RUN_ID}"
-          encoded="$(printf '%s' "$content" | base64 -w 0)"
-          created="$(gh api --method PUT "repos/KDNMGames/BookCheef_DataBase/contents/$path" \
-            -f message="chore: verify BookCheef content token" \
-            -f content="$encoded" \
-            -f branch=main)"
-          sha="$(printf '%s' "$created" | jq -r '.content.sha')"
-          if [ -z "$sha" ] || [ "$sha" = "null" ]; then
-            echo "::error::Token could not create a test file in BookCheef_DataBase."
-            exit 1
-          fi
-          gh api --method DELETE "repos/KDNMGames/BookCheef_DataBase/contents/$path" \
-            -f message="chore: remove BookCheef token verification file" \
-            -f sha="$sha" \
-            -f branch=main >/dev/null
-          echo "GitHub content token verified: read/write access is working."
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
