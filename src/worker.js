@@ -1,4 +1,5 @@
 const CONTENT_REPO = "KDNMGames/BookCheef_DataBase";
+const CONTENT_RELEASE_TAG = "bookcheef-content-archive-2026-11-25";
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set(["docx","pdf","json","txt","html","htm","md","markdown","rtf","epub","png","jpg","jpeg","webp","gif","bmp","avif"]);
 
@@ -12,15 +13,6 @@ function json(data, status = 200) {
 function safeFilename(value) {
   const name = String(value || "book-file").normalize("NFKC").split(/[\\/]/).pop();
   return name.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/^\.+/, "").slice(0, 120) || "book-file";
-}
-
-function toBase64(bytes) {
-  let binary = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
 }
 
 function validateStoryJson(raw) {
@@ -124,23 +116,37 @@ async function authenticate(request, env, requireAuthor = true) {
   return { user, headers };
 }
 
-async function githubWrite(path, bytes, env, message) {
-  const response = await fetch("https://api.github.com/repos/" + CONTENT_REPO + "/contents/" + path.split("/").map(encodeURIComponent).join("/"), {
-    method: "PUT",
+async function githubUploadAsset(file, assetName, env) {
+  const releaseResponse = await fetch("https://api.github.com/repos/" + CONTENT_REPO + "/releases/tags/" + CONTENT_RELEASE_TAG, {
     headers: {
       authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN,
       accept: "application/vnd.github+json",
-      "content-type": "application/json",
       "x-github-api-version": "2022-11-28",
       "user-agent": "BookCheef-Cloudflare-Worker",
     },
-    body: JSON.stringify({ message, branch: "main", content: toBase64(bytes) }),
+  });
+  if (!releaseResponse.ok) throw new Error("Не удалось открыть GitHub-релиз для файлов (" + releaseResponse.status + ").");
+  const release = await releaseResponse.json();
+  const uploadBase = String(release.upload_url || "").replace(/\{\?name,label\}$/, "");
+  if (!uploadBase) throw new Error("У GitHub-релиза отсутствует адрес загрузки.");
+  const uploadUrl = new URL(uploadBase);
+  uploadUrl.searchParams.set("name", assetName);
+  const response = await fetch(uploadUrl.toString(), {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN,
+      accept: "application/vnd.github+json",
+      "content-type": "application/octet-stream",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": "BookCheef-Cloudflare-Worker",
+    },
+    body: file,
   });
   if (!response.ok) {
     const detail = await response.text();
     throw new Error("GitHub не принял файл (" + response.status + "): " + detail.slice(0, 240));
   }
-  return (await response.json()).content?.path || path;
+  return await response.json();
 }
 
 async function uploadFile(request, env) {
@@ -155,18 +161,18 @@ async function uploadFile(request, env) {
   const name = safeFilename(file.name);
   const ext = name.split(".").pop().toLowerCase();
   if (!ALLOWED_EXTENSIONS.has(ext)) return json({ error: "Поддерживаются только DOCX, PDF и JSON." }, 415);
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (ext === "pdf" && !(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d)) return json({ error: "Файл не похож на PDF." }, 415);
-  if (["docx","epub"].includes(ext) && !(bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04)) return json({ error: "Файл не похож на DOCX/EPUB." }, 415);
+  const signature = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+  if (ext === "pdf" && !(signature[0] === 0x25 && signature[1] === 0x50 && signature[2] === 0x44 && signature[3] === 0x46 && signature[4] === 0x2d)) return json({ error: "Файл не похож на PDF." }, 415);
+  if (["docx","epub"].includes(ext) && !(signature[0] === 0x50 && signature[1] === 0x4b && signature[2] === 0x03 && signature[3] === 0x04)) return json({ error: "Файл не похож на DOCX/EPUB." }, 415);
   if (ext === "json") {
-    try { validateStoryJson(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes))); }
+    try { validateStoryJson(JSON.parse(await file.text())); }
     catch (error) { return json({ error: "JSON не прошёл проверку: " + error.message }, 400); }
   }
-  const prefix = auth.user.id + "/" + crypto.randomUUID();
-  const path = "book-files/authors/" + prefix + "-" + name;
+  const assetName = auth.user.id + "-" + crypto.randomUUID() + "-" + name;
   try {
-    const storedPath = await githubWrite(path, bytes, env, "bookcheef: add author publication file");
-    return json({ path: storedPath, name, type: ext, size: file.size, storage: "github" });
+    const asset = await githubUploadAsset(file, assetName, env);
+    const path = "release-assets/" + auth.user.id + "/" + asset.id + "/" + assetName;
+    return json({ path, name, type: ext, size: file.size, storage: "github" });
   } catch (error) {
     return json({ error: error.message || "Не удалось сохранить файл в GitHub." }, 502);
   }
@@ -190,13 +196,14 @@ async function serveBookFile(request, env, bookId) {
   if (!contentResponse.ok) return json({ error: "Книга недоступна или подписка Pro не активна." }, 403);
   const book = await contentResponse.json();
   const path = String(book?.book_file_path || "");
-  if (book?.book_file_storage !== "github" || !/^book-files\/(authors|admin)\/[a-zA-Z0-9._/-]+$/.test(path) || path.split("/").includes("..")) {
+  const assetMatch = path.match(/^release-assets\/([0-9a-f-]{36})\/(\d+)\/([a-zA-Z0-9._-]+)$/i);
+  if (book?.book_file_storage !== "github" || !assetMatch) {
     return json({ error: "Файл книги не найден в GitHub-хранилище." }, 404);
   }
-  const github = await fetch("https://api.github.com/repos/" + CONTENT_REPO + "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=main", {
+  const github = await fetch("https://api.github.com/repos/" + CONTENT_REPO + "/releases/assets/" + assetMatch[2], {
     headers: {
       authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN,
-      accept: "application/vnd.github.raw+json",
+      accept: "application/octet-stream",
       "x-github-api-version": "2022-11-28",
       "user-agent": "BookCheef-Cloudflare-Worker",
     },
