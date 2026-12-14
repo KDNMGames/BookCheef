@@ -70,6 +70,19 @@ jobs:
       - name: Remove Pages-only redirect rules from build output
         run: rm -f dist/_redirects
 
+      - name: Configure private Worker secrets
+        shell: bash
+        run: |
+          printf '%s' "$GITHUB_CONTENT_TOKEN" | npx --yes wrangler@4 secret put GITHUB_CONTENT_TOKEN
+          printf '%s' "$SUPABASE_URL" | npx --yes wrangler@4 secret put SUPABASE_URL
+          printf '%s' "$SUPABASE_ANON_KEY" | npx --yes wrangler@4 secret put SUPABASE_ANON_KEY
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 40085636e24cc48d419cc1ae9ae0c94d
+          GITHUB_CONTENT_TOKEN: ${{ secrets.CONTENT_MIGRATION_TOKEN }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
       - name: Deploy static assets to Cloudflare Workers
         run: npx --yes wrangler@4 deploy
         env:
