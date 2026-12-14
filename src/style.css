@@ -3508,3 +3508,34 @@ footer{width:100%}
 }
 
 .pdf-document-frame{width:100%;height:min(82vh,1100px);min-height:520px;overflow:hidden;border:1px solid #ffffff20;border-radius:12px;background:#fff}.pdf-document-frame iframe{display:block;width:100%;height:100%;min-height:520px;border:0;background:#fff}.author-publish-page{max-width:980px}.author-publish-panel{padding:clamp(20px,4vw,36px)}.author-publish-panel>p{color:#c8c0b5;line-height:1.7;max-width:760px}.author-publish-form{margin-top:24px}.author-publish-form .cooperation-account-note{margin:4px 0 10px}.author-publish-form .interactive-admin pre{max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#ddd}.author-submission-history{margin-top:20px}.author-publish-page .back-link{margin-bottom:18px}@media(max-width:620px){.pdf-document-frame,.pdf-document-frame iframe{min-height:420px}.author-publish-panel{padding:16px}.author-publish-page{width:calc(100% - 24px)}}
+
+
+/* Author workspace: clearer page separation and consistent publication form rhythm. */
+.author-workspace-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:6px;border:1px solid rgba(198,163,106,.2);border-radius:14px;background:rgba(255,255,255,.025)}
+.author-workspace-nav button{border:1px solid transparent;border-radius:10px;padding:10px 15px;background:transparent;color:#c9c1b6;font:600 12px 'DM Sans';cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.author-workspace-nav button:hover{border-color:rgba(198,163,106,.35);color:#f4e5c6}
+.author-workspace-nav button.active{background:rgba(198,163,106,.14);border-color:rgba(198,163,106,.4);color:#f0d49b}
+.author-publish-panel{border-color:rgba(198,163,106,.28);background:linear-gradient(145deg,rgba(26,23,32,.98),rgba(15,14,21,.98));box-shadow:0 18px 60px rgba(0,0,0,.24)}
+.author-publish-panel h1{line-height:1.12;letter-spacing:-.025em}
+.author-publish-form .editor{gap:8px}
+.author-publish-form .editor>label,.author-publish-form .type-choice,.author-publish-form .story-import-box,.author-publish-form .interactive-admin{padding:14px 16px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025)}
+.author-publish-form .editor>label{margin:0}
+.author-publish-form .editor input:not([type=file]),.author-publish-form .editor textarea,.author-publish-form .editor select{border-radius:9px;min-height:42px}
+.author-publish-form .editor input[type=file]{max-width:100%;padding:10px;border:1px dashed rgba(198,163,106,.32);border-radius:9px;background:rgba(0,0,0,.14)}
+.author-publish-form .editor small{display:block;line-height:1.55;margin-top:5px}
+.author-publish-form .story-import-box{margin-bottom:4px}
+.author-publish-form .story-import-box details{margin-top:12px}
+.author-publish-form .story-import-box pre{max-width:100%;overflow:auto}
+.author-publish-form .editor .primary{align-self:flex-start;min-width:190px}
+.author-submission-history{padding:clamp(18px,3vw,28px)}
+.author-submission-history .author-application-card{padding:16px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025)}
+.author-profile-owner-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.author-profile-owner-actions .primary,.author-profile-owner-actions .ghost{margin:0}
+@media(max-width:620px){
+ .author-workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:18px}
+ .author-workspace-nav button{padding:11px 8px;font-size:11px}
+ .author-publish-panel{padding:16px}
+ .author-publish-form .editor>label,.author-publish-form .type-choice,.author-publish-form .story-import-box,.author-publish-form .interactive-admin{padding:12px}
+ .author-publish-form .editor .primary{width:100%}
+ .author-profile-owner-actions{display:grid;grid-template-columns:1fr}
+}
