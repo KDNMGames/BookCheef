@@ -3539,3 +3539,17 @@ footer{width:100%}
  .author-publish-form .editor .primary{width:100%}
  .author-profile-owner-actions{display:grid;grid-template-columns:1fr}
 }
+
+
+/* Отдельная страница управления профилем автора и компактная навигация. */
+.author-account-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.author-account-links button{margin:0}
+.author-back-account{display:inline-flex;align-items:center;gap:6px;min-height:30px;margin:0 0 16px;padding:5px 10px;border:1px solid rgba(198,163,106,.22);border-radius:8px;background:rgba(255,255,255,.025);color:#c9c1b6;font:500 11px/1.2 'DM Sans',sans-serif;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.author-back-account:hover{background:rgba(198,163,106,.09);border-color:rgba(198,163,106,.42);color:#f0d49b}
+.author-edit-page{display:flex;flex-direction:column;gap:0}
+.author-edit-page>.author-profile-edit-panel{width:100%;margin:0 0 26px}
+.author-publish-page{display:flex;flex-direction:column;gap:0}
+.author-publish-page>.author-publish-panel{width:100%;margin-bottom:22px}
+.author-publish-page>.author-submission-history{width:100%;margin:0 0 30px}
+.author-submission-history .panel-title{align-items:center;gap:12px}
+@media(max-width:620px){.author-account-links{display:grid;grid-template-columns:1fr}.author-account-links button{width:100%}.author-back-account{margin-bottom:12px}.author-publish-page>.author-publish-panel{margin-bottom:16px}}
