@@ -81,7 +81,7 @@ Deno.serve(async(req:Request)=>{
  }
  if(report.issues.length)return out({ok:false,blocked:true,message:"Автопроверка нашла замечания. Исправь их и отправь материал повторно.",report,corrected_payload:p});
  const saved=await admin.from("author_content_checks").insert({user_id:user.id,target_type:body.type,checked_payload:p,report}).select("id").single();if(saved.error)throw saved.error;
- let row:any;if(body.type==="book"){const r=await userClient.from("user_book_submissions").insert({...p,user_id:user.id,auto_check_id:saved.data.id}).select("*").single();if(r.error)throw r.error;row=r.data;}else{const r=await userClient.from("author_profile_change_requests").insert({user_id:user.id,profile_author_name:String(body.profile_author_name),proposed_changes:p,auto_check_id:saved.data.id}).select("*").single();if(r.error)throw r.error;row=r.data;}
+ let row:any;try{if(body.type==="book"){const r=await userClient.from("user_book_submissions").insert({...p,user_id:user.id,auto_check_id:saved.data.id}).select("*").single();if(r.error)throw r.error;row=r.data;}else{const r=await userClient.from("author_profile_change_requests").insert({user_id:user.id,profile_author_name:String(body.profile_author_name),proposed_changes:p,auto_check_id:saved.data.id}).select("*").single();if(r.error)throw r.error;row=r.data;}}catch(insertError){await admin.from("author_content_checks").delete().eq("id",saved.data.id).is("consumed_at",null);throw insertError;}
  return out({ok:true,submitted:true,row,report,message:"Автопроверка пройдена. Материал передан модераторам."});
  }catch(e){console.error("author-content-autocheck",String(e));return out({ok:false,message:e instanceof Error?e.message:"Не удалось выполнить автопроверку."});}
 });
