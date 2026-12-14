@@ -30,8 +30,23 @@ async function proof(kind:string,age:string,text:string){
  return{text:corrected,minimum,unsafe,issues,warnings,fixes};
 }
 function urls(s:string){const result:string[]=[];for(const word of s.split(/\s+/)){let v=word;if(v.startsWith("http://")||v.startsWith("https://")){while(".,!?;:)".includes(v.slice(-1)))v=v.slice(0,-1);if(v&&!result.includes(v))result.push(v);}}return result.slice(0,20);}
-function privateHost(h:string){return h==="localhost"||h.endsWith(".local")||h.startsWith("127.")||h.startsWith("10.")||h.startsWith("192.168.")||h.startsWith("169.254.");}
-async function linkCheck(raw:string){try{const u=new URL(raw);if((u.protocol!=="https:"&&u.protocol!=="http:")||privateHost(u.hostname))return{url:raw,status:"blocked"};const r=await fetch(u.toString(),{method:"HEAD",redirect:"follow",signal:AbortSignal.timeout(8000)});if(r.status===404||r.status===410)return{url:raw,status:"broken",http:r.status};if(r.ok||r.status<400)return{url:raw,status:"working",http:r.status};return{url:raw,status:"unknown",http:r.status};}catch{return{url:raw,status:"unknown"};}}
+function privateHost(h:string){const v=h.toLowerCase().replace(/^\[|\]$/g,"");if(v.includes(":")||v==="localhost"||v.endsWith(".local")||v.startsWith("127.")||v.startsWith("10.")||v.startsWith("192.168.")||v.startsWith("169.254.")||v.startsWith("0."))return true;const m=v.match(/^172\.(\d+)\./);return !!m&&Number(m[1])>=16&&Number(m[1])<=31;}
+async function linkCheck(raw:string){
+ let u:URL;try{u=new URL(raw);}catch{return{url:raw,status:"invalid"};}
+ if((u.protocol!=="https:"&&u.protocol!=="http:")||privateHost(u.hostname))return{url:raw,status:"blocked"};
+ for(let hop=0;hop<4;hop++){
+  if(privateHost(u.hostname)||(u.protocol!=="https:"&&u.protocol!=="http:"))return{url:raw,status:"blocked"};
+  try{
+   let r=await fetch(u.toString(),{method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(8000)});
+   if([301,302,303,307,308].includes(r.status)){const location=r.headers.get("location");if(!location)return{url:raw,status:"unknown"};u=new URL(location,u);continue;}
+   if(r.status===405||r.status===501)r=await fetch(u.toString(),{method:"GET",headers:{Range:"bytes=0-0"},redirect:"manual",signal:AbortSignal.timeout(8000)});
+   if(r.status===404||r.status===410)return{url:raw,status:"broken",http:r.status};
+   if(r.ok||r.status<400)return{url:raw,status:"working",http:r.status};
+   return{url:raw,status:"unknown",http:r.status};
+  }catch{return{url:raw,status:"unknown"};}
+ }
+ return{url:raw,status:"unknown",detail:"Too many redirects"};
+}
 async function imageCheck(raw:string){
  try{const u=new URL(raw);if(u.protocol!=="https:"||u.hostname!=="wendffewxxmnaglfksfg.supabase.co"||!u.pathname.startsWith("/storage/v1/object/"))return{url:raw,status:"unverified",reason:"Загрузите изображение непосредственно в BookCheef."};
  const r=await fetch(u.toString(),{redirect:"error",signal:AbortSignal.timeout(12000)});if(!r.ok)return{url:raw,status:"unverified"};const mime=(r.headers.get("content-type")||"").split(";")[0];if(!["image/jpeg","image/png","image/webp","image/gif"].includes(mime))return{url:raw,status:"unverified"};const bytes=new Uint8Array(await r.arrayBuffer());if(!bytes.length||bytes.length>6000000)return{url:raw,status:"unverified"};
@@ -57,10 +72,11 @@ Deno.serve(async(req:Request)=>{
  const rank=(v:string)=>ages[v]||0;const minimum=[bodyProof.minimum,meta.minimum,extra.minimum].sort((a,b)=>rank(b)-rank(a))[0];const unsafe=bodyProof.unsafe||meta.unsafe||extra.unsafe;
  report.age={declared:age,minimum_recommended:minimum,compatible:rank(minimum)<=rank(age),unsafe};report.issues=report.issues.concat(bodyProof.issues,meta.issues,extra.issues);report.warnings=report.warnings.concat(bodyProof.warnings,meta.warnings,extra.warnings);if(unsafe)report.issues.push("Обнаружен потенциально недопустимый контент.");if(rank(minimum)>rank(age))report.issues.push("Возрастная категория ниже рекомендованной "+minimum+".");if(bodyProof.fixes+meta.fixes+extra.fixes)report.corrections.push({field:"текст и метаданные",count:bodyProof.fixes+meta.fixes+extra.fixes});
  report.links=await Promise.all(urls(p.description+"\n"+p.book_content+"\n"+JSON.stringify(p.interactive_content||{})).map(linkCheck));if(report.links.some((x:any)=>x.status==="broken"||x.status==="blocked"))report.issues.push("Есть неработающие или недопустимые ссылки.");if(report.links.some((x:any)=>x.status==="unknown"))report.warnings.push("Часть ссылок не удалось проверить.");
- const imageList=[p.cover_url];const imagePattern=/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/gi;let imageMatch:any;while((imageMatch=imagePattern.exec(p.book_content))!==null)imageList.push(imageMatch[1]);report.images=await Promise.all(Array.from(new Set(imageList.filter(Boolean))).slice(0,12).map(imageCheck));if(report.images.some((x:any)=>x.status!=="safe"))report.issues.push("Одно или несколько изображений не прошли проверку безопасности.");
+ const imageList=[p.cover_url];const imagePattern=/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/gi;let imageMatch:any;while((imageMatch=imagePattern.exec(p.book_content))!==null)imageList.push(imageMatch[1]);const allImageUrls=urls(p.book_content+"\n"+JSON.stringify(p.interactive_content||{}));for(const candidate of allImageUrls){if(/\.(png|jpe?g|webp|gif)(\?|#|$)/i.test(candidate))imageList.push(candidate);}report.images=await Promise.all(Array.from(new Set(imageList.filter(Boolean))).slice(0,12).map(imageCheck));if(report.images.some((x:any)=>x.status!=="safe"))report.issues.push("Одно или несколько изображений не прошли проверку безопасности.");
  }else{
  const all=["author_name","bio","style","audience","genres","themes"].map(k=>k+": "+(Array.isArray(p[k])?p[k].join(", "):String(p[k]||""))).join("\n");const check=await proof("страница автора","",all);if(check.unsafe)report.issues.push("В тексте страницы автора найден недопустимый контент.");report.issues=report.issues.concat(check.issues);report.warnings=report.warnings.concat(check.warnings);
- for(const k of ["bio","style","audience"]){if(String(p[k]||"").trim()){const f=await proof("страница автора","",String(p[k]));p[k]=f.text;if(f.fixes)report.corrections.push({field:k,count:f.fixes});if(f.unsafe)report.issues.push("Неприемлемое содержимое в поле "+k);}}
+ for(const k of ["author_name","bio","style","audience"]){if(String(p[k]||"").trim()){const f=await proof("страница автора","",String(p[k]));p[k]=f.text;if(f.fixes)report.corrections.push({field:k,count:f.fixes});if(f.unsafe)report.issues.push("Неприемлемое содержимое в поле "+k);}}
+ for(const k of ["genres","themes"]){if(Array.isArray(p[k])&&p[k].length){const f=await proof("жанры и темы страницы автора","",p[k].join("\n"));p[k]=f.text.split("\n").map((x:string)=>x.trim()).filter(Boolean).slice(0,30);if(f.fixes)report.corrections.push({field:k,count:f.fixes});if(f.unsafe)report.issues.push("Неприемлемое содержимое в поле "+k);}}
  report.links=await Promise.all(urls([p.bio,p.style,p.audience].join("\n")).map(linkCheck));if(report.links.some((x:any)=>x.status==="broken"||x.status==="blocked"))report.issues.push("В профиле есть неработающие или недопустимые ссылки.");if(report.links.some((x:any)=>x.status==="unknown"))report.warnings.push("Часть ссылок в профиле не удалось проверить.");if(p.photo_url)report.images=[await imageCheck(p.photo_url)];if(report.images.some((x:any)=>x.status!=="safe"))report.issues.push("Фотография автора не прошла проверку.");
  }
  if(report.issues.length)return out({ok:false,blocked:true,message:"Автопроверка нашла замечания. Исправь их и отправь материал повторно.",report,corrected_payload:p});
