@@ -5,7 +5,7 @@ const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const anon = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const key = Deno.env.get("GEMINI_API_KEY") || "";
 const admin = createClient(base, service);
-const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const out = (x:unknown,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const ages:Record<string,number>={"0+":0,"3+":1,"6+":2,"12+":3,"16+":4,"18+":5};
 function cleanJson(s:string){return JSON.parse(s.trim());}
