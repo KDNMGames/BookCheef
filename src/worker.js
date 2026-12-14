@@ -49,6 +49,13 @@ function validateStoryJson(raw) {
   for (const key of Object.keys(raw)) if (!rootKeys.has(key)) throw new Error("Неизвестное поле JSON: " + key);
   if (raw.format && raw.format !== "bookcheef-story") throw new Error("Ожидается формат bookcheef-story.");
   if (raw.title !== undefined && (typeof raw.title !== "string" || raw.title.length > 300)) throw new Error("Некорректное название в JSON.");
+  for (const key of ["description","author","category","age","genre","series","book_content","content","cover_url"]) {
+    if (raw[key] !== undefined && (typeof raw[key] !== "string" || raw[key].length > (key === "book_content" || key === "content" ? 5000000 : 5000))) throw new Error("Некорректное поле JSON: " + key);
+  }
+  if (raw.is_free !== undefined && typeof raw.is_free !== "boolean") throw new Error("Поле is_free должно быть логическим.");
+  if (raw.is_interactive !== undefined && typeof raw.is_interactive !== "boolean") throw new Error("Поле is_interactive должно быть логическим.");
+
+  const isNodes = Array.isArray(raw.nodes);
   const scenes = Array.isArray(raw.nodes) ? raw.nodes : raw.chapters;
   if (scenes !== undefined) {
     if (!Array.isArray(scenes) || scenes.length < 1 || scenes.length > 500) throw new Error("Некорректный список глав.");
@@ -64,6 +71,14 @@ function validateStoryJson(raw) {
         }
       }
     }
+    const ids = scenes.map(scene => String(scene?.id || ""));
+    if (ids.some(id => !id) || new Set(ids).size !== ids.length) throw new Error("ID глав должны быть непустыми и уникальными.");
+    const start = String(raw.start || ids[0] || "");
+    if (!ids.includes(start)) throw new Error("Начальная глава не найдена.");
+    for (const scene of scenes) for (const choice of scene.choices || []) {
+      const target = String(choice.target ?? choice.to ?? "");
+      if (!ids.includes(target)) throw new Error("Переход ведёт на неизвестную главу.");
+    }
   }
   for (const key of ["questions","reader_questions"]) {
     if (raw[key] !== undefined) {
@@ -75,17 +90,17 @@ function validateStoryJson(raw) {
       }
     }
   }
-  if (raw.footnotes !== undefined) {
-    if (!Array.isArray(raw.footnotes) || raw.footnotes.length > 200) throw new Error("Некорректные сноски.");
-    for (const item of raw.footnotes) {
+  for (const footnoteKey of ["footnotes","notes"]) if (raw[footnoteKey] !== undefined) {
+    if (!Array.isArray(raw[footnoteKey]) || raw[footnoteKey].length > 200) throw new Error("Некорректные сноски.");
+    for (const item of raw[footnoteKey]) {
       if (typeof item === "string") continue;
       if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error("Некорректная сноска.");
       for (const field of Object.keys(item)) if (!footnoteKeys.has(field)) throw new Error("Неизвестное поле сноски: " + field);
     }
   }
-  if (raw.footnote_style !== undefined) {
-    if (!raw.footnote_style || typeof raw.footnote_style !== "object" || Array.isArray(raw.footnote_style)) throw new Error("Некорректное оформление сносок.");
-    for (const field of Object.keys(raw.footnote_style)) if (!styleKeys.has(field)) throw new Error("Неизвестное поле оформления: " + field);
+  for (const styleKey of ["footnote_style","footnoteStyle"]) if (raw[styleKey] !== undefined) {
+    if (!raw[styleKey] || typeof raw[styleKey] !== "object" || Array.isArray(raw[styleKey])) throw new Error("Некорректное оформление сносок.");
+    for (const field of Object.keys(raw[styleKey])) if (!styleKeys.has(field)) throw new Error("Неизвестное поле оформления: " + field);
   }
 }
 
