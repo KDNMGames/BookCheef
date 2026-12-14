@@ -112,6 +112,7 @@ async function authenticate(request, env, requireAuthor = true) {
   const userResponse = await fetch(env.SUPABASE_URL + "/auth/v1/user", { headers });
   if (!userResponse.ok) throw new Error("Сессия истекла. Войди снова.");
   const user = await userResponse.json();
+  if (!requireAuthor) return { user, headers };
   const [rolesResponse, adminResponse] = await Promise.all([
     fetch(env.SUPABASE_URL + "/rest/v1/user_collaboration_roles?select=role&user_id=eq." + encodeURIComponent(user.id), { headers }),
     fetch(env.SUPABASE_URL + "/rest/v1/rpc/is_bookcheef_admin", { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: "{}" }),
