@@ -20,6 +20,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify private GitHub release asset access (one-time)
+        env:
+          GH_TOKEN: ${{ secrets.CONTENT_MIGRATION_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_id="$(gh api repos/KDNMGames/BookCheef_DataBase/releases/tags/bookcheef-content-archive-2026-11-25 --jq .id)"
+          file="/tmp/bookcheef-release-check-${GITHUB_RUN_ID}.txt"
+          asset_id=""
+          cleanup() {
+            if [ -n "$asset_id" ]; then
+              gh api --method DELETE "repos/KDNMGames/BookCheef_DataBase/releases/assets/$asset_id" >/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+          printf 'BookCheef release asset permission check' > "$file"
+          response="$(curl --fail --silent --show-error --request POST "https://uploads.github.com/repos/KDNMGames/BookCheef_DataBase/releases/$release_id/assets?name=bookcheef-release-check-${GITHUB_RUN_ID}.txt" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --header "Content-Type: application/octet-stream" \
+            --data-binary "@$file")"
+          asset_id="$(printf '%s' "$response" | jq -r '.id')"
+          if [ -z "$asset_id" ] || [ "$asset_id" = "null" ]; then
+            echo "::error::GitHub release asset upload permission check failed."
+            exit 1
+          fi
+          echo "GitHub release asset upload verified."
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
