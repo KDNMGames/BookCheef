@@ -46,6 +46,10 @@ function validateStoryJson(raw) {
   }
   if (raw.is_free !== undefined && typeof raw.is_free !== "boolean") throw new Error("Поле is_free должно быть логическим.");
   if (raw.is_interactive !== undefined && typeof raw.is_interactive !== "boolean") throw new Error("Поле is_interactive должно быть логическим.");
+  if (raw.search_tags !== undefined && (!Array.isArray(raw.search_tags) || raw.search_tags.length > 100 || raw.search_tags.some(tag => typeof tag !== "string" || tag.length > 80))) throw new Error("Некорректные теги поиска.");
+  const safeColor = value => typeof value === "string" && (/^#[0-9a-f]{3,8}$/i.test(value) || ["white","black","transparent","red","blue","gold"].includes(value.toLowerCase()));
+  if (raw.cover_url && !(String(raw.cover_url).startsWith("/") || /^https?:\/\//i.test(raw.cover_url))) throw new Error("Обложка должна использовать HTTP(S) или локальный путь.");
+
 
   const isNodes = Array.isArray(raw.nodes);
   const scenes = Array.isArray(raw.nodes) ? raw.nodes : raw.chapters;
@@ -55,16 +59,20 @@ function validateStoryJson(raw) {
       if (!scene || typeof scene !== "object" || Array.isArray(scene)) throw new Error("Некорректная глава.");
       for (const key of Object.keys(scene)) if (!sceneKeys.has(key)) throw new Error("Неизвестное поле главы: " + key);
       if (typeof (scene.text ?? scene.content ?? "") !== "string" || String(scene.text ?? scene.content ?? "").length > 500000) throw new Error("Слишком большой текст главы.");
+      for (const imageKey of ["image_start","image_end","imageStart","imageEnd"]) if (scene[imageKey] && !(String(scene[imageKey]).startsWith("/") || /^https?:\/\//i.test(scene[imageKey]))) throw new Error("Иллюстрации должны использовать HTTP(S) или локальный путь.");
+
       if (scene.choices !== undefined) {
         if (!Array.isArray(scene.choices) || scene.choices.length > 30) throw new Error("Некорректные варианты выбора.");
         for (const choice of scene.choices) {
           if (!choice || typeof choice !== "object" || Array.isArray(choice)) throw new Error("Некорректный вариант выбора.");
           for (const key of Object.keys(choice)) if (!choiceKeys.has(key)) throw new Error("Неизвестное поле выбора: " + key);
+          for (const colorKey of ["buttonColor","textColor"]) if (choice[colorKey] !== undefined && !safeColor(choice[colorKey])) throw new Error("Некорректный цвет варианта выбора.");
+
         }
       }
     }
-    const ids = scenes.map(scene => String(scene?.id || ""));
-    if (ids.some(id => !id) || new Set(ids).size !== ids.length) throw new Error("ID глав должны быть непустыми и уникальными.");
+    const ids = scenes.map((scene, index) => String(scene?.id || ("chapter-" + (index + 1))));
+    if (new Set(ids).size !== ids.length) throw new Error("ID глав должны быть уникальными.");
     const start = String(raw.start || ids[0] || "");
     if (!ids.includes(start)) throw new Error("Начальная глава не найдена.");
     for (const scene of scenes) for (const choice of scene.choices || []) {
@@ -93,6 +101,9 @@ function validateStoryJson(raw) {
   for (const styleKey of ["footnote_style","footnoteStyle"]) if (raw[styleKey] !== undefined) {
     if (!raw[styleKey] || typeof raw[styleKey] !== "object" || Array.isArray(raw[styleKey])) throw new Error("Некорректное оформление сносок.");
     for (const field of Object.keys(raw[styleKey])) if (!styleKeys.has(field)) throw new Error("Неизвестное поле оформления: " + field);
+    for (const field of ["markerColor","markerBackground","background","textColor","borderColor","titleColor"]) if (raw[styleKey][field] !== undefined && !safeColor(raw[styleKey][field])) throw new Error("Некорректный цвет оформления сносок.");
+    if (raw[styleKey].markerShape !== undefined && !["round","square","pill"].includes(raw[styleKey].markerShape)) throw new Error("Некорректная форма маркера сноски.");
+
   }
 }
 
@@ -160,7 +171,7 @@ async function uploadFile(request, env) {
   if (file.size < 1 || file.size > MAX_FILE_BYTES) return json({ error: "Файл должен быть размером не более 10 МБ." }, 413);
   const name = safeFilename(file.name);
   const ext = name.split(".").pop().toLowerCase();
-  if (!ALLOWED_EXTENSIONS.has(ext)) return json({ error: "Поддерживаются только DOCX, PDF и JSON." }, 415);
+  if (!ALLOWED_EXTENSIONS.has(ext)) return json({ error: "Этот формат файла не поддерживается." }, 415);
   const signature = new Uint8Array(await file.slice(0, 5).arrayBuffer());
   if (ext === "pdf" && !(signature[0] === 0x25 && signature[1] === 0x50 && signature[2] === 0x44 && signature[3] === 0x46 && signature[4] === 0x2d)) return json({ error: "Файл не похож на PDF." }, 415);
   if (["docx","epub"].includes(ext) && !(signature[0] === 0x50 && signature[1] === 0x4b && signature[2] === 0x03 && signature[3] === 0x04)) return json({ error: "Файл не похож на DOCX/EPUB." }, 415);
