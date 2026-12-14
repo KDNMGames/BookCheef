@@ -3506,3 +3506,5 @@ footer{width:100%}
   .catalog .book-card{min-width:0;max-width:100%}
   .catalog .grid{align-items:start;row-gap:18px}
 }
+
+.pdf-document-frame{width:100%;height:min(82vh,1100px);min-height:520px;overflow:hidden;border:1px solid #ffffff20;border-radius:12px;background:#fff}.pdf-document-frame iframe{display:block;width:100%;height:100%;min-height:520px;border:0;background:#fff}.author-publish-page{max-width:980px}.author-publish-panel{padding:clamp(20px,4vw,36px)}.author-publish-panel>p{color:#c8c0b5;line-height:1.7;max-width:760px}.author-publish-form{margin-top:24px}.author-publish-form .cooperation-account-note{margin:4px 0 10px}.author-publish-form .interactive-admin pre{max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#ddd}.author-submission-history{margin-top:20px}.author-publish-page .back-link{margin-bottom:18px}@media(max-width:620px){.pdf-document-frame,.pdf-document-frame iframe{min-height:420px}.author-publish-panel{padding:16px}.author-publish-page{width:calc(100% - 24px)}}
