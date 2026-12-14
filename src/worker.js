@@ -175,11 +175,16 @@ async function uploadFile(request, env) {
 async function serveBookFile(request, env, bookId) {
   if (!/^[0-9a-f-]{36}$/i.test(bookId)) return json({ error: "Некорректный ID книги." }, 400);
   if (!env.GITHUB_CONTENT_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Серверное хранилище пока не настроено." }, 503);
-  let auth;
-  try { auth = await authenticate(request, env, false); } catch (error) { return json({ error: error.message }, 401); }
+  let readerHeaders;
+  if (request.headers.get("authorization")) {
+    try { const auth = await authenticate(request, env, false); readerHeaders = auth.headers; }
+    catch (error) { return json({ error: error.message }, 401); }
+  } else {
+    readerHeaders = { apikey: env.SUPABASE_ANON_KEY, authorization: "Bearer " + env.SUPABASE_ANON_KEY };
+  }
   const contentResponse = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/get_book_content", {
     method: "POST",
-    headers: { ...auth.headers, "content-type": "application/json" },
+    headers: { ...readerHeaders, "content-type": "application/json" },
     body: JSON.stringify({ target_book_id: bookId }),
   });
   if (!contentResponse.ok) return json({ error: "Книга недоступна или подписка Pro не активна." }, 403);
