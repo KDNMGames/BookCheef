@@ -22,91 +22,110 @@ function validateStoryJson(raw) {
   const questionKeys = new Set(["question","answer"]);
   const footnoteKeys = new Set(["word","term","text","note","definition"]);
   const styleKeys = new Set(["title","markerColor","markerBackground","markerShape","background","textColor","borderColor","titleColor"]);
-  const forbidden = new Set(["__proto__","prototype","constructor","script","javascript","onload","onerror","eval","function","import","require"]);
-  const walk = (value, depth = 0) => {
-    if (depth > 10) throw new Error("JSON слишком глубоко вложен.");
+  const forbidden = new Set(["__proto__","prototype","constructor"]);
+  const fail = message => { throw new Error(message); };
+  const string = (value, label, max, optional = false) => {
+    if (value === undefined && optional) return;
+    if (typeof value !== "string" || value.length > max) fail("Некорректное поле: " + label);
+  };
+  const safeUrl = (value, label) => {
+    if (value === undefined || value === "") return;
+    string(value, label, 2048);
+    if (/[\u0000-\u0020\\]/.test(value) || value.startsWith("//")) fail("Недопустимый адрес: " + label);
+    if (value.startsWith("/")) {
+      if (value.startsWith("/\\")) fail("Недопустимый локальный адрес: " + label);
+      return;
+    }
+    let parsed;
+    try { parsed = new URL(value); } catch { fail("Некорректный адрес: " + label); }
+    if (!["http:","https:"].includes(parsed.protocol) || parsed.username || parsed.password) fail("Разрешены только безопасные HTTP(S)-адреса: " + label);
+  };
+  const walk = (value, depth = 0, count = { value: 0 }) => {
+    if (depth > 12) fail("JSON слишком глубоко вложен.");
+    if (++count.value > 20000) fail("В JSON слишком много элементов.");
     if (Array.isArray(value)) {
-      if (value.length > 1000) throw new Error("В JSON слишком много элементов.");
-      for (const item of value) walk(item, depth + 1);
+      if (value.length > 1000) fail("В JSON слишком много элементов.");
+      for (const item of value) walk(item, depth + 1, count);
       return;
     }
     if (!value || typeof value !== "object") return;
     for (const [key, child] of Object.entries(value)) {
-      if (forbidden.has(key.toLowerCase())) throw new Error("JSON содержит запрещённое поле.");
-      walk(child, depth + 1);
+      if (forbidden.has(key.toLowerCase())) fail("JSON содержит запрещённое системное поле.");
+      walk(child, depth + 1, count);
     }
   };
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("JSON должен содержать объект.");
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) fail("JSON должен содержать объект.");
   walk(raw);
-  for (const key of Object.keys(raw)) if (!rootKeys.has(key)) throw new Error("Неизвестное поле JSON: " + key);
-  if (raw.format && raw.format !== "bookcheef-story") throw new Error("Ожидается формат bookcheef-story.");
-  if (raw.title !== undefined && (typeof raw.title !== "string" || raw.title.length > 300)) throw new Error("Некорректное название в JSON.");
-  for (const key of ["description","author","category","age","genre","series","book_content","content","cover_url"]) {
-    if (raw[key] !== undefined && (typeof raw[key] !== "string" || raw[key].length > (key === "book_content" || key === "content" ? 5000000 : 5000))) throw new Error("Некорректное поле JSON: " + key);
+  for (const key of Object.keys(raw)) if (!rootKeys.has(key)) fail("Неизвестное поле JSON: " + key);
+  if (raw.format !== undefined && raw.format !== "bookcheef-story") fail("Ожидается формат bookcheef-story.");
+  if (raw.version !== undefined && ![1,2].includes(raw.version)) fail("Неподдерживаемая версия JSON.");
+  for (const key of ["title","description","author","category","age","genre","series","book_content","content"]) {
+    if (raw[key] !== undefined) string(raw[key], key, key === "book_content" || key === "content" ? 2000000 : key === "title" ? 300 : 5000);
   }
-  if (raw.is_free !== undefined && typeof raw.is_free !== "boolean") throw new Error("Поле is_free должно быть логическим.");
-  if (raw.is_interactive !== undefined && typeof raw.is_interactive !== "boolean") throw new Error("Поле is_interactive должно быть логическим.");
-  if (raw.search_tags !== undefined && (!Array.isArray(raw.search_tags) || raw.search_tags.length > 100 || raw.search_tags.some(tag => typeof tag !== "string" || tag.length > 80))) throw new Error("Некорректные теги поиска.");
+  for (const key of ["is_free","is_interactive"]) if (raw[key] !== undefined && typeof raw[key] !== "boolean") fail("Поле " + key + " должно быть логическим.");
+  if (raw.search_tags !== undefined && (!Array.isArray(raw.search_tags) || raw.search_tags.length > 100 || raw.search_tags.some(tag => typeof tag !== "string" || tag.length > 80))) fail("Некорректные теги поиска.");
   const safeColor = value => typeof value === "string" && (/^#[0-9a-f]{3,8}$/i.test(value) || ["white","black","transparent","red","blue","gold"].includes(value.toLowerCase()));
-  if (raw.cover_url && !(String(raw.cover_url).startsWith("/") || /^https?:\/\//i.test(raw.cover_url))) throw new Error("Обложка должна использовать HTTP(S) или локальный путь.");
-
-
-  const isNodes = Array.isArray(raw.nodes);
-  const scenes = Array.isArray(raw.nodes) ? raw.nodes : raw.chapters;
+  safeUrl(raw.cover_url, "cover_url");
+  if (raw.nodes !== undefined && raw.chapters !== undefined) fail("Укажи либо nodes, либо chapters, но не оба поля.");
+  const scenes = raw.nodes ?? raw.chapters;
   if (scenes !== undefined) {
-    if (!Array.isArray(scenes) || scenes.length < 1 || scenes.length > 500) throw new Error("Некорректный список глав.");
-    for (const scene of scenes) {
-      if (!scene || typeof scene !== "object" || Array.isArray(scene)) throw new Error("Некорректная глава.");
-      for (const key of Object.keys(scene)) if (!sceneKeys.has(key)) throw new Error("Неизвестное поле главы: " + key);
-      if (typeof (scene.text ?? scene.content ?? "") !== "string" || String(scene.text ?? scene.content ?? "").length > 500000) throw new Error("Слишком большой текст главы.");
-      for (const imageKey of ["image_start","image_end","imageStart","imageEnd"]) if (scene[imageKey] && !(String(scene[imageKey]).startsWith("/") || /^https?:\/\//i.test(scene[imageKey]))) throw new Error("Иллюстрации должны использовать HTTP(S) или локальный путь.");
-
+    if (!Array.isArray(scenes) || scenes.length < 1 || scenes.length > 500) fail("Некорректный список глав.");
+    const ids = [];
+    for (const [index, scene] of scenes.entries()) {
+      if (!scene || typeof scene !== "object" || Array.isArray(scene)) fail("Некорректная глава.");
+      for (const key of Object.keys(scene)) if (!sceneKeys.has(key)) fail("Неизвестное поле главы: " + key);
+      if (scene.id !== undefined) string(scene.id, "id главы", 120);
+      if (scene.title !== undefined) string(scene.title, "название главы", 300);
+      const body = scene.text ?? scene.content ?? "";
+      string(body, "текст главы", 500000);
+      for (const key of ["image_start","image_end","imageStart","imageEnd"]) safeUrl(scene[key], key);
+      for (const key of ["image_start_alt","image_end_alt","imageStartAlt","imageEndAlt"]) string(scene[key], key, 500, true);
+      ids.push(String(scene.id || "chapter-" + (index + 1)));
       if (scene.choices !== undefined) {
-        if (!Array.isArray(scene.choices) || scene.choices.length > 30) throw new Error("Некорректные варианты выбора.");
+        if (!Array.isArray(scene.choices) || scene.choices.length > 30) fail("Некорректные варианты выбора.");
         for (const choice of scene.choices) {
-          if (!choice || typeof choice !== "object" || Array.isArray(choice)) throw new Error("Некорректный вариант выбора.");
-          for (const key of Object.keys(choice)) if (!choiceKeys.has(key)) throw new Error("Неизвестное поле выбора: " + key);
-          for (const colorKey of ["buttonColor","textColor"]) if (choice[colorKey] !== undefined && !safeColor(choice[colorKey])) throw new Error("Некорректный цвет варианта выбора.");
-
+          if (!choice || typeof choice !== "object" || Array.isArray(choice)) fail("Некорректный вариант выбора.");
+          for (const key of Object.keys(choice)) if (!choiceKeys.has(key)) fail("Неизвестное поле выбора: " + key);
+          for (const key of ["label","text","target","to"]) if (choice[key] !== undefined) string(choice[key], key, 1000);
+          for (const key of ["buttonColor","textColor"]) if (choice[key] !== undefined && !safeColor(choice[key])) fail("Некорректный цвет варианта выбора.");
         }
       }
     }
-    const ids = scenes.map((scene, index) => String(scene?.id || ("chapter-" + (index + 1))));
-    if (new Set(ids).size !== ids.length) throw new Error("ID глав должны быть уникальными.");
-    const start = String(raw.start || ids[0] || "");
-    if (!ids.includes(start)) throw new Error("Начальная глава не найдена.");
+    if (new Set(ids).size !== ids.length) fail("ID глав должны быть уникальными.");
+    const startId = String(raw.start || ids[0] || "");
+    if (!ids.includes(startId)) fail("Начальная глава не найдена.");
     for (const scene of scenes) for (const choice of scene.choices || []) {
       const target = String(choice.target ?? choice.to ?? "");
-      if (!ids.includes(target)) throw new Error("Переход ведёт на неизвестную главу.");
+      if (!ids.includes(target)) fail("Переход ведёт на неизвестную главу.");
     }
   }
-  for (const key of ["questions","reader_questions"]) {
-    if (raw[key] !== undefined) {
-      if (!Array.isArray(raw[key]) || raw[key].length > 100) throw new Error("Некорректные вопросы читателю.");
-      for (const item of raw[key]) {
-        if (typeof item === "string") continue;
-        if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error("Некорректный вопрос.");
-        for (const field of Object.keys(item)) if (!questionKeys.has(field)) throw new Error("Неизвестное поле вопроса: " + field);
-      }
+  for (const key of ["questions","reader_questions"]) if (raw[key] !== undefined) {
+    if (!Array.isArray(raw[key]) || raw[key].length > 100) fail("Некорректные вопросы читателю.");
+    for (const item of raw[key]) {
+      if (typeof item === "string") { if (item.length > 2000) fail("Слишком длинный вопрос."); continue; }
+      if (!item || typeof item !== "object" || Array.isArray(item)) fail("Некорректный вопрос.");
+      for (const field of Object.keys(item)) if (!questionKeys.has(field)) fail("Неизвестное поле вопроса: " + field);
+      for (const field of ["question","answer"]) string(item[field], field, 2000, true);
     }
   }
-  for (const footnoteKey of ["footnotes","notes"]) if (raw[footnoteKey] !== undefined) {
-    if (!Array.isArray(raw[footnoteKey]) || raw[footnoteKey].length > 200) throw new Error("Некорректные сноски.");
-    for (const item of raw[footnoteKey]) {
-      if (typeof item === "string") continue;
-      if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error("Некорректная сноска.");
-      for (const field of Object.keys(item)) if (!footnoteKeys.has(field)) throw new Error("Неизвестное поле сноски: " + field);
+  for (const key of ["footnotes","notes"]) if (raw[key] !== undefined) {
+    if (!Array.isArray(raw[key]) || raw[key].length > 200) fail("Некорректные сноски.");
+    for (const item of raw[key]) {
+      if (typeof item === "string") { if (item.length > 3000) fail("Слишком длинная сноска."); continue; }
+      if (!item || typeof item !== "object" || Array.isArray(item)) fail("Некорректная сноска.");
+      for (const field of Object.keys(item)) if (!footnoteKeys.has(field)) fail("Неизвестное поле сноски: " + field);
+      for (const field of footnoteKeys) string(item[field], field, 3000, true);
     }
   }
-  for (const styleKey of ["footnote_style","footnoteStyle"]) if (raw[styleKey] !== undefined) {
-    if (!raw[styleKey] || typeof raw[styleKey] !== "object" || Array.isArray(raw[styleKey])) throw new Error("Некорректное оформление сносок.");
-    for (const field of Object.keys(raw[styleKey])) if (!styleKeys.has(field)) throw new Error("Неизвестное поле оформления: " + field);
-    for (const field of ["markerColor","markerBackground","background","textColor","borderColor","titleColor"]) if (raw[styleKey][field] !== undefined && !safeColor(raw[styleKey][field])) throw new Error("Некорректный цвет оформления сносок.");
-    if (raw[styleKey].markerShape !== undefined && !["round","square","pill"].includes(raw[styleKey].markerShape)) throw new Error("Некорректная форма маркера сноски.");
-
+  for (const key of ["footnote_style","footnoteStyle"]) if (raw[key] !== undefined) {
+    const style = raw[key];
+    if (!style || typeof style !== "object" || Array.isArray(style)) fail("Некорректное оформление сносок.");
+    for (const field of Object.keys(style)) if (!styleKeys.has(field)) fail("Неизвестное поле оформления: " + field);
+    for (const field of ["title"]) string(style[field], field, 200, true);
+    for (const field of ["markerColor","markerBackground","background","textColor","borderColor","titleColor"]) if (style[field] !== undefined && !safeColor(style[field])) fail("Некорректный цвет оформления сносок.");
+    if (style.markerShape !== undefined && !["round","square","pill"].includes(style.markerShape)) fail("Некорректная форма маркера сноски.");
   }
 }
-
 async function authenticate(request, env, requireAuthor = true) {
   const auth = request.headers.get("authorization") || "";
   const token = auth.match(/^Bearer\s+(.+)$/i)?.[1];
