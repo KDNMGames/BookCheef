@@ -249,6 +249,7 @@ async function serveBookFile(request, env, bookId) {
       "content-disposition": disposition + '; filename="' + safeFilename(book.book_file_name || ("book." + ext)) + '"',
       "cache-control": "private, no-store",
       "x-content-type-options": "nosniff",
+      ...(ext === "json" ? { "content-security-policy": "default-src 'none'; sandbox" } : {}),
     },
   });
 }
