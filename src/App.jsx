@@ -476,13 +476,16 @@ async function submitAuthorBook(e){
   const data={title:String(form.title||'').trim(),description:String(form.description||'').trim(),cover_url:coverUrl,category:'Книги',age:String(form.age||''),genre:String(form.genre||''),series:String(form.series||''),is_free:true,is_interactive:!!form.is_interactive,book_content:String(form.book_content||'').trim(),interactive_content:interactiveContent,reader_questions:questions,search_tags:buildBookSearchTags({title:form.title,author:myAuthorProfile?.author_name||'',description:form.description,genre:form.genre,series:form.series,book_content:form.book_content,interactive_content:interactiveContent},form.search_tags),book_file_path:uploaded?.path||null,book_file_name:uploaded?.name||null,book_file_type:uploaded?.type||null,book_file_storage:uploaded?.storage||null,book_file_size:uploaded?.size||null};
   if(!data.title||!data.cover_url)throw Error('Заполни название и обложку.');
   if(!data.book_content&&!data.book_file_path&&!data.is_interactive)throw Error('Добавь текст книги или загрузи документ.');
-  const bytes=new TextEncoder().encode(JSON.stringify(data));
-  const digest=await crypto.subtle.digest('SHA-256',bytes);
-  const versionHash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
-  const payload={...data,user_id:user.id,version_hash:versionHash};
-  const {data:row,error}=await supabase.from('user_book_submissions').insert(payload).select('*').single();if(error)throw error;
+  const {data:checked,error:checkError}=await supabase.functions.invoke('author-content-autocheck',{body:{type:'book',payload:data}});
+  if(checkError)throw checkError;
+  if(!checked||!checked.ok){
+   const details=(checked?.report?.issues||[]).join(' ');
+   if(checked?.corrected_payload)setForm(v=>({...v,...checked.corrected_payload}));
+   throw Error((checked?.message||'Автопроверка не пройдена.')+(details?' '+details:''));
+  }
+  const row=checked.row;
   setMyBookSubmissions(rows=>[row,...rows]);setForm(blank);setCover(null);setBookFile(null);setStoryImportName('');setQuestionsText('');setFootnotes([]);setInteractiveJson(JSON.stringify(sampleInteractive,null,2));
-  setNotice('Книга отправлена на проверку. До одобрения читатели её не увидят.');
+  const fixes=(checked.report?.corrections||[]).reduce((n,x)=>n+(Number(x.count)||0),0);setNotice('Автопроверка пройдена. Книга передана модераторам.'+(fixes?' ИИ исправил ошибок: '+fixes+'.':''));
  }catch(err){setError(err.code==='23505'?'Эта версия уже отправлялась или у тебя уже есть книга на проверке. Измени текст и отправь новую версию.':err.message||'Не удалось отправить книгу.');}
  finally{setSubmissionSaving(false);}
 }
@@ -495,10 +498,11 @@ async function submitAuthorProfileChange(e){
   const proposed={author_name:String(authorProfileEdit.author_name||'').trim().replace(/\\s+/g,' '),photo_url:photoUrl,bio:String(authorProfileEdit.bio||'').trim(),style:String(authorProfileEdit.style||'').trim(),genres:splitTags(authorProfileEdit.genres),themes:splitTags(authorProfileEdit.themes),audience:String(authorProfileEdit.audience||'').trim()};
   if(!proposed.author_name)throw Error('Укажи имя автора или псевдоним.');
   if(proposed.author_name.length>100||proposed.bio.length>5000||proposed.style.length>2000||proposed.audience.length>300)throw Error('Проверь длину полей профиля.');
-  const {data,error}=await supabase.from('author_profile_change_requests').insert({user_id:user.id,profile_author_name:myAuthorProfile.author_name,proposed_changes:proposed}).select('*').single();
-  if(error)throw error;
-  setMyAuthorProfileRequests(rows=>[data,...rows]);setAuthorProfilePhoto(null);
-  setNotice('Изменения отправлены на модерацию. Публичный профиль останется прежним до одобрения.');
+  const {data:checked,error:checkError}=await supabase.functions.invoke('author-content-autocheck',{body:{type:'profile',profile_author_name:myAuthorProfile.author_name,payload:proposed}});
+  if(checkError)throw checkError;
+  if(!checked||!checked.ok){const details=(checked?.report?.issues||[]).join(' ');if(checked?.corrected_payload)setAuthorProfileEdit(v=>({...v,...checked.corrected_payload,genres:Array.isArray(checked.corrected_payload.genres)?checked.corrected_payload.genres.join(', '):v.genres,themes:Array.isArray(checked.corrected_payload.themes)?checked.corrected_payload.themes.join(', '):v.themes}));throw Error((checked?.message||'Автопроверка не пройдена.')+(details?' '+details:''));}
+  const data=checked.row;setMyAuthorProfileRequests(rows=>[data,...rows]);setAuthorProfilePhoto(null);
+  const fixes=(checked.report?.corrections||[]).reduce((n,x)=>n+(Number(x.count)||0),0);setNotice('Автопроверка пройдена. Изменения страницы автора переданы модераторам.'+(fixes?' ИИ исправил ошибок: '+fixes+'.':''));
  }catch(err){setError(err.code==='23505'?'У тебя уже есть изменение профиля на проверке. Дождись решения модерации.':err.message||'Не удалось отправить изменения профиля.');}
  finally{setAuthorProfileSaving(false);}
 }
