@@ -223,11 +223,49 @@ async function serveBookFile(request, env, bookId) {
   });
 }
 
+async function serveSubmissionFile(request, env, submissionId) {
+  if (!/^[0-9a-f-]{36}$/i.test(submissionId)) return json({ error: "Некорректный ID заявки." }, 400);
+  if (!env.GITHUB_CONTENT_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Серверное хранилище пока не настроено." }, 503);
+  let auth;
+  try { auth = await authenticate(request, env, false); } catch (error) { return json({ error: error.message }, 401); }
+  const rowResponse = await fetch(env.SUPABASE_URL + "/rest/v1/user_book_submissions?id=eq." + encodeURIComponent(submissionId) + "&select=id,user_id,book_file_path,book_file_storage,book_file_type,book_file_name", { headers: auth.headers });
+  if (!rowResponse.ok) return json({ error: "Нет доступа к заявке автора." }, 403);
+  const rows = await rowResponse.json();
+  const row = rows?.[0];
+  if (!row) return json({ error: "Заявка или файл не найдены." }, 404);
+  if (row.user_id !== auth.user.id) {
+    const [rolesResponse, adminResponse] = await Promise.all([
+      fetch(env.SUPABASE_URL + "/rest/v1/user_collaboration_roles?select=role&user_id=eq." + encodeURIComponent(auth.user.id), { headers: auth.headers }),
+      fetch(env.SUPABASE_URL + "/rest/v1/rpc/is_bookcheef_admin", { method: "POST", headers: { ...auth.headers, "content-type": "application/json" }, body: "{}" }),
+    ]);
+    const roles = rolesResponse.ok ? await rolesResponse.json() : [];
+    const isAdmin = adminResponse.ok ? await adminResponse.json() === true : false;
+    if (!isAdmin && !roles.some(item => item.role === "moderator")) return json({ error: "Файл доступен автору, модераторам и администраторам." }, 403);
+  }
+  const path = String(row.book_file_path || "");
+  const assetMatch = path.match(/^release-assets\/([0-9a-f-]{36})\/(\d+)\/([a-zA-Z0-9._-]+)$/i);
+  if (row.book_file_storage !== "github" || !assetMatch) return json({ error: "Файл заявки не найден в GitHub-хранилище." }, 404);
+  const github = await fetch("https://api.github.com/repos/" + CONTENT_REPO + "/releases/assets/" + assetMatch[2], {
+    headers: {
+      authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN,
+      accept: "application/octet-stream",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": "BookCheef-Cloudflare-Worker",
+    },
+  });
+  if (!github.ok) return json({ error: "Не удалось получить файл из GitHub (" + github.status + ")." }, 502);
+  const ext = String(row.book_file_type || "").toLowerCase();
+  const mimeMap = { pdf:"application/pdf", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", json:"application/json; charset=utf-8", txt:"text/plain; charset=utf-8", html:"text/html; charset=utf-8", htm:"text/html; charset=utf-8", md:"text/markdown; charset=utf-8", markdown:"text/markdown; charset=utf-8", rtf:"application/rtf", epub:"application/epub+zip" };
+  const disposition = ext === "pdf" ? "inline" : "attachment";
+  return new Response(github.body, { headers: { "content-type": mimeMap[ext] || "application/octet-stream", "content-disposition": disposition + '; filename="' + safeFilename(row.book_file_name || ("book." + ext)) + '"', "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/content/upload" && request.method === "POST") return uploadFile(request, env);
     if (url.pathname === "/api/content/file" && request.method === "GET") return serveBookFile(request, env, url.searchParams.get("bookId") || "");
+    if (url.pathname === "/api/content/submission-file" && request.method === "GET") return serveSubmissionFile(request, env, url.searchParams.get("submissionId") || "");
     if (url.pathname.startsWith("/api/")) return json({ error: "API route not found." }, 404);
     return env.ASSETS.fetch(request);
   },
