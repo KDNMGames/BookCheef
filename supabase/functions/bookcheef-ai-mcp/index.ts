@@ -31,7 +31,7 @@ async function adminUser(req:Request){
 async function adminAction(req:Request,body:any){
   const user=await adminUser(req);
   if(body.action==="admin.list"){
-    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,updated_at,last_used_at&order=created_at.desc");
+    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,updated_at,last_used_at,last_connected_at&order=created_at.desc");
     return {agents:rows};
   }
   if(body.action==="admin.create"){
@@ -145,7 +145,7 @@ async function mcp(req:Request){
  await rest("bookcheef_ai_agents?id=eq."+agent.id,{method:"PATCH",body:JSON.stringify({last_used_at:new Date().toISOString()})});
  if(req.method!=="POST")return reply({error:"Use POST for MCP JSON-RPC"},405);
  const body=await req.json();const id=body.id??null;
- if(body.method==="initialize")return reply({jsonrpc:"2.0",id,result:{protocolVersion:"2025-03-26",capabilities:{tools:{listChanged:false}},serverInfo:{name:"BookCheef AI Publisher",version:"1.1.0"},instructions:"You are connected to the BookCheef publishing platform. Before acting, read get_bookcheef_guide. Tools grant capabilities only; do not make changes unless the user explicitly asks in this conversation. Book publishing and edits are immediate, without moderator review. Read existing books and reviews before recommending changes. Respect enabled permissions and never claim an action succeeded unless the tool confirms it."}});
+ if(body.method==="initialize"){await rest("bookcheef_ai_agents?id=eq."+agent.id,{method:"PATCH",body:JSON.stringify({last_connected_at:new Date().toISOString()})});await log(agent,"agent.connected","connection",agent.id,{client:body.params?.clientInfo?.name||"MCP client",version:body.params?.clientInfo?.version||null});return reply({jsonrpc:"2.0",id,result:{protocolVersion:"2025-03-26",capabilities:{tools:{listChanged:false}},serverInfo:{name:"BookCheef AI Publisher",version:"1.2.0"},instructions:"You are connected to the BookCheef publishing platform. Before acting, read get_bookcheef_guide. Tools grant capabilities only; do not make changes unless the user explicitly asks in this conversation. Book publishing and edits are immediate, without moderator review. Read existing books and reviews before recommending changes. Respect enabled permissions and never claim an action succeeded unless the tool confirms it."}});}
  if(body.method==="notifications/initialized")return new Response(null,{status:202,headers:cors});
  if(body.method==="ping")return reply({jsonrpc:"2.0",id,result:{}});
  if(body.method==="tools/list")return reply({jsonrpc:"2.0",id,result:{tools:toolList(agent)}});
