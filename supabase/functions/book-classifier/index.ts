@@ -90,12 +90,22 @@ function flattenInteractive(value: any): string {
 }
 
 function normalizeBook(input: any) {
+  const fullText = String(input?.book_content || "").trim() || flattenInteractive(input?.interactive_content);
+  // For very long books, take evenly spaced passages so the model sees the opening,
+  // middle, and ending instead of classifying only from the first pages.
+  const content = fullText.length <= 120000
+    ? fullText
+    : Array.from({ length: 12 }, (_, index) => {
+        const start = Math.floor(index * (fullText.length - 10000) / 11);
+        return fullText.slice(start, start + 10000);
+      }).join("\n\n[ФРАГМЕНТ ИЗ ДРУГОЙ ЧАСТИ ПРОИЗВЕДЕНИЯ]\n\n");
   return {
     id: input?.id ? String(input.id) : null,
     title: String(input?.title || "").trim().slice(0, 300),
     author: String(input?.author || "").trim().slice(0, 160),
     description: String(input?.description || "").trim().slice(0, 4000),
-    content: (String(input?.book_content || "").trim() || flattenInteractive(input?.interactive_content)).slice(0, 120000),
+    content,
+    sampled_entire_work: fullText.length > 120000,
     current_category: String(input?.category || ""),
     current_genre: String(input?.genre || ""),
   };
@@ -127,7 +137,7 @@ Deno.serve(async (request: Request) => {
     const book = normalizeBook(body?.book || {});
     if (!book.title) return out({ ok: false, message: "Не указано название произведения." }, 400);
     if (book.content.length < 300) return out({ ok: false, message: "Для точной классификации нужен текст произведения (не только название и аннотация)." }, 400);
-    if (String(body?.book?.book_content || "").length > 120000) return out({ ok: false, message: "Текст слишком большой для одного прохода. Максимум — 120 000 символов." }, 413);
+    if (String(body?.book?.book_content || "").length > 1000000) return out({ ok: false, message: "Текст слишком большой для классификации. Максимум — 1 000 000 символов." }, 413);
 
     const catalogQuery = await admin.from("books")
       .select("id,title,author,description,category,genre,subgenre,classification_summary")
@@ -191,7 +201,7 @@ Deno.serve(async (request: Request) => {
       classification_version: "litosphera-taxonomy-1",
       classification_updated_at: new Date().toISOString(),
     };
-    return out({ ok: true, classification, compared_count: catalog.length, analyzed_chunks: chunks.length });
+    return out({ ok: true, classification, compared_count: catalog.length, analyzed_chunks: chunks.length, sampled_entire_work: book.sampled_entire_work });
   } catch (error) {
     console.error("book-classifier", String(error));
     return out({ ok: false, message: error instanceof Error ? error.message : "Не удалось классифицировать произведение." }, 400);
