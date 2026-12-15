@@ -308,7 +308,7 @@ async function aiCodeProxy(request, env) {
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
   const path = String(body.path || "");
   const method = String(body.method || "GET").toUpperCase();
-  if (!path || path.startsWith("/") || path.split("/").some(part => !part || part === "." || part === "..") || /(^|\\/)\\.env/i.test(path) || /secret|credential|private.key/i.test(path)) return json({ error: "Invalid source path." }, 400);
+  if (!path || !/^[A-Za-z0-9._/-]+$/.test(path) || path.startsWith("/") || path.split("/").some(part => !part || part === "." || part === "..") || /(^|\\/)\\.env/i.test(path) || /secret|credential|private.key/i.test(path)) return json({ error: "Invalid source path." }, 400);
   if (!["GET", "PUT"].includes(method)) return json({ error: "Only GET and PUT are supported." }, 405);
   if (method === "PUT" && (typeof body.content !== "string" || body.content.length > 1000000 || !String(body.message || "").trim())) return json({ error: "Invalid code update payload." }, 400);
 
