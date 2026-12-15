@@ -76,19 +76,14 @@ const toolDefs:any[]=[
  {name:"update_site_code",description:"Use only when the user explicitly asks to modify BookCheef source code. Commit the requested change to main. Never edit secrets or environment files.",permission:"site_code_write",inputSchema:{type:"object",properties:{path:{type:"string"},content:{type:"string"},message:{type:"string"}},required:["path","content","message"],additionalProperties:false}}
 ];
 function allowed(agent:any,p:string|string[]){return (Array.isArray(p)?p:[p]).every(k=>agent.permissions?.[k]===true);}
-function toolList(agent:any){return toolDefs.filter(t=>allowed(agent,t.permission)&&(!(t.name==="read_site_code"||t.name==="update_site_code")||!!Deno.env.get("GITHUB_CONTENT_TOKEN"))).map(({name,description,inputSchema})=>({name,description,inputSchema}));}
+function toolList(agent:any){return toolDefs.filter(t=>allowed(agent,t.permission)).map(({name,description,inputSchema})=>({name,description,inputSchema}));}
 async function log(agent:any,action:string,type?:string,id?:string,details:any={}){await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:agent.id,action,resource_type:type||null,resource_id:id||null,details})});}
-async function githubFile(path:string,method="GET",content?:string,message?:string){
-  const token=Deno.env.get("GITHUB_CONTENT_TOKEN");if(!token)throw new Error("Интеграция GitHub для управления кодом ещё не подключена.");
-  if(!path||path.startsWith("/")||path.split("/").some(x=>x===".."||x==="")||/(^|\/)\.env/i.test(path)||/secret|credential|private.key/i.test(path))throw new Error("Недопустимый путь к файлу.");
-  const url="https://api.github.com/repos/"+PROJECT_REPO+"/contents/"+path;
-  const h={authorization:"Bearer "+token,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"BookCheef-AI-Agent"};
-  const r=await fetch(url,{method,headers:{...h,...(method==="PUT"?{"content-type":"application/json"}:{})},...(method==="PUT"?{body:JSON.stringify({message,content:btoa(unescape(encodeURIComponent(content||""))),sha:(await (await fetch(url,{headers:h})).json()).sha,branch:"main"})}:{})});
-  const data=await r.json();if(!r.ok)throw new Error(data.message||"GitHub API error");
-  if(method==="GET")return {path,content:decodeURIComponent(escape(atob(String(data.content||"").replace(/\n/g,"")))),sha:data.sha};
-  return {path,commit:data.commit?.html_url||null};
+async function githubFile(agentToken:string,path:string,method="GET",content?:string,message?:string){
+  const workerUrl=Deno.env.get("BOOKCHEEF_WORKER_URL")||"https://bookcheef.kdnmgamesdevelop.workers.dev";
+  const response=await fetch(workerUrl+"/api/ai/code",{method:"POST",headers:{authorization:"Bearer "+agentToken,"content-type":"application/json"},body:JSON.stringify({path,method,content,message})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Worker code gateway failed.");return data;
 }
-async function callTool(agent:any,name:string,args:any){
+async function callTool(agent:any,name:string,args:any,agentToken:string){
  const def=toolDefs.find(t=>t.name===name);if(!def||!allowed(agent,def.permission))throw new Error("Эта возможность отключена администратором.");
  let result:any;
  if(name==="list_books"){
@@ -122,8 +117,8 @@ async function callTool(agent:any,name:string,args:any){
    result=await rest("author_profiles?author_name=eq."+encodeURIComponent(args.author_name)+"&select=author_name,bio,style,genres,themes,audience,photo_url,is_public",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({...changes,updated_at:new Date().toISOString()})});await log(agent,"author.updated","author",args.author_name,{fields:Object.keys(changes)});
  } else if(name==="read_site_settings"){result=await rest("site_settings?select=id,data&order=id.asc&limit=1");}
  else if(name==="update_site_settings"){if(!args.data||typeof args.data!=="object"||Array.isArray(args.data))throw new Error("Некорректные настройки.");const current=await rest("site_settings?select=id&order=id.asc&limit=1");if(!current.length)throw new Error("Настройки сайта не найдены.");result=await rest("site_settings?id=eq."+current[0].id+"&select=id,data",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({data:args.data})});await log(agent,"site.settings.updated","site","settings");}
- else if(name==="read_site_code"){result=await githubFile(args.path);}
- else if(name==="update_site_code"){result=await githubFile(args.path,"PUT",args.content,args.message);await log(agent,"site.code.updated","file",args.path,{message:args.message});}
+ else if(name==="read_site_code"){result=await githubFile(agentToken,args.path);}
+ else if(name==="update_site_code"){result=await githubFile(agentToken,args.path,"PUT",args.content,args.message);await log(agent,"site.code.updated","file",args.path,{message:args.message});}
  await log(agent,"tool."+name,name==="read_book"||name==="update_book"?"book":"tool",args.book_id||args.path||null);
  return result;
 }
@@ -140,7 +135,7 @@ async function mcp(req:Request){
  if(body.method==="tools/list")return reply({jsonrpc:"2.0",id,result:{tools:toolList(agent)}});
  if(body.method==="tools/call"){
    const name=body.params?.name,args=body.params?.arguments||{};
-   try{const data=await callTool(agent,name,args);return reply({jsonrpc:"2.0",id,result:{content:[{type:"text",text:JSON.stringify(data)}]}});}
+   try{const data=await callTool(agent,name,args,token);return reply({jsonrpc:"2.0",id,result:{content:[{type:"text",text:JSON.stringify(data)}]}});}
    catch(e){return reply({jsonrpc:"2.0",id,result:{isError:true,content:[{type:"text",text:e instanceof Error?e.message:"Tool failed"}]}});}
  }
  return reply({jsonrpc:"2.0",id,error:{code:-32601,message:"Method not found"}},404);
