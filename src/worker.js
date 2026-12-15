@@ -314,7 +314,10 @@ async function aiCodeProxy(request, env) {
   if (!path || path.startsWith("/") || segments.some(part => !part || part === "." || part === ".." || part.toLowerCase().startsWith(".env") || /secret|credential|private[.]key/i.test(part)) || segments.some(part => !/^[A-Za-z0-9._-]+$/.test(part))) return json({ error: "Invalid source path." }, 400);
   if (!["GET", "PUT"].includes(method)) return json({ error: "Only GET and PUT are supported." }, 405);
   if (method === "PUT" && (typeof body.content !== "string" || body.content.length > 1000000 || !String(body.message || "").trim())) return json({ error: "Invalid code update payload." }, 400);
-  const mcpResponse = await fetch(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp/mcp", {
+  const connectId = String(body.connectId || "");
+  if (connectId && !/^[0-9a-f-]{36}$/i.test(connectId)) return json({ error: "Invalid agent connection ID." }, 400);
+  const mcpPath = connectId ? "/mcp/" + connectId : "/mcp";
+  const mcpResponse = await fetch(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp" + mcpPath, {
     method: "POST",
     headers: { authorization: "Bearer " + token, "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
@@ -356,7 +359,10 @@ async function aiBookFile(request, env) {
   const validUuid = /^[0-9a-f-]{36}$/i.test(segments[1] || "");
   const validAsset = /^[0-9]+$/.test(segments[2] || "");
   if (segments.length !== 4 || segments[0] !== "release-assets" || !validUuid || !validAsset || !/^[A-Za-z0-9._-]+$/.test(segments[3] || "") || !["html","htm","txt","md","markdown","json"].includes(ext)) return json({ error: "Unsupported or invalid book file." }, 400);
-  const check = await fetch(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp/mcp", {
+  const connectId = String(body.connectId || "");
+  if (connectId && !/^[0-9a-f-]{36}$/i.test(connectId)) return json({ error: "Invalid agent connection ID." }, 400);
+  const mcpPath = connectId ? "/mcp/" + connectId : "/mcp";
+  const check = await fetch(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp" + mcpPath, {
     method: "POST",
     headers: { authorization: "Bearer " + token, "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
