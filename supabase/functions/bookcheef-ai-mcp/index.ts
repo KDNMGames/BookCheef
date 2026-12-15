@@ -56,6 +56,14 @@ async function adminAction(req:Request,body:any){
     await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:id,action:"agent.revoked"})});
     return {agent:rows[0]};
   }
+  if(body.action==="admin.delete"){
+    const found=await rest("bookcheef_ai_agents?select=id,name&id=eq."+id+"&limit=1");
+    if(!found?.length)throw new Error("Агент не найден.");
+    await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:id,action:"agent.deleted",details:{agent_name:found[0].name}})});
+    const deleted=await rest("bookcheef_ai_agents?id=eq."+id+"&select=id,name",{method:"DELETE",headers:{"prefer":"return=representation"}});
+    if(!deleted?.length)throw new Error("Не удалось удалить агента.");
+    return {agent:{...deleted[0],status:"deleted"}};
+  }
   if(body.action==="admin.logs"){
     const logs=await rest("bookcheef_ai_agent_logs?select=id,agent_id,action,resource_type,resource_id,details,created_at&agent_id=eq."+id+"&order=created_at.desc&limit=100");
     return {logs};
