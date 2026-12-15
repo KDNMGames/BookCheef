@@ -83,6 +83,11 @@ async function githubFile(agentToken:string,path:string,method="GET",content?:st
   const response=await fetch(workerUrl+"/api/ai/code",{method:"POST",headers:{authorization:"Bearer "+agentToken,"content-type":"application/json"},body:JSON.stringify({path,method,content,message})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Worker code gateway failed.");return data;
 }
+async function githubBookFile(agentToken:string,path:string,type:string){
+ const workerUrl=Deno.env.get("BOOKCHEEF_WORKER_URL")||"https://bookcheef.kdnmgamesdevelop.workers.dev";
+ const response=await fetch(workerUrl+"/api/ai/book-file",{method:"POST",headers:{authorization:"Bearer "+agentToken,"content-type":"application/json"},body:JSON.stringify({path,type})});
+ const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to read stored book file.");return data.content||"";
+}
 async function callTool(agent:any,name:string,args:any,agentToken:string){
  const def=toolDefs.find(t=>t.name===name);if(!def||!allowed(agent,def.permission))throw new Error("Эта возможность отключена администратором.");
  let result:any;
@@ -92,7 +97,7 @@ async function callTool(agent:any,name:string,args:any,agentToken:string){
    const rows=await rest(path);const q=String(args.query||"").toLocaleLowerCase();result=q?rows.filter((b:any)=>[b.title,b.author,b.category,b.genre,...(b.search_tags||[])].join(" ").toLocaleLowerCase().includes(q)):rows;
  } else if(name==="read_book"){
    if(!/^[0-9a-f-]{36}$/i.test(args.book_id||""))throw new Error("Некорректный ID книги.");
-   const rows=await rest("books?select=id,title,category,description,cover_url,author,age,genre,series,is_free,price,book_content,book_file_url,book_file_name,book_file_type,interactive_content,is_interactive,reader_questions,book_file_path,is_hidden,search_tags,book_file_storage,book_file_size,subgenre,classification_tags,classification_summary,classification_reason,classification_confidence,similar_book_ids,classification_status,classification_version,classification_updated_at,created_at,views&id=eq."+args.book_id+"&limit=1");if(!rows.length)throw new Error("Книга не найдена.");result=rows[0];
+   const rows=await rest("books?select=id,title,category,description,cover_url,author,age,genre,series,is_free,price,book_content,book_file_url,book_file_name,book_file_type,interactive_content,is_interactive,reader_questions,book_file_path,is_hidden,search_tags,book_file_storage,book_file_size,subgenre,classification_tags,classification_summary,classification_reason,classification_confidence,similar_book_ids,classification_status,classification_version,classification_updated_at,created_at,views&id=eq."+args.book_id+"&limit=1");if(!rows.length)throw new Error("Книга не найдена.");result=rows[0];if(!result.book_content&&result.book_file_storage==="github"&&result.book_file_path){result.book_content=await githubBookFile(agentToken,result.book_file_path,result.book_file_type||"");}
  } else if(name==="read_book_reviews"){
    if(!/^[0-9a-f-]{36}$/i.test(args.book_id||""))throw new Error("Некорректный ID книги.");const rows=await rest("book_reviews?select=book_id,author_name,body,rating,created_at,parent_id,moderation_status&book_id=eq."+args.book_id+"&order=created_at.desc&limit=500");result=rows;
  } else if(name==="list_authors"){
