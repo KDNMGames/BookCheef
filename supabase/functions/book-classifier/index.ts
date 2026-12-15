@@ -136,8 +136,8 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const book = normalizeBook(body?.book || {});
     if (!book.title) return out({ ok: false, message: "Не указано название произведения." }, 400);
-    if (book.content.length < 300) return out({ ok: false, message: "Для точной классификации нужен текст произведения (не только название и аннотация)." }, 400);
-    if (String(body?.book?.book_content || "").length > 1000000) return out({ ok: false, message: "Текст слишком большой для классификации. Максимум — 1 000 000 символов." }, 413);
+    if (book.content.length < 300) return out({ ok: false, message: "Для точной классификации нужен текст произведения (не только название и аннотация)." });
+    if (String(body?.book?.book_content || "").length > 1000000) return out({ ok: false, message: "Текст слишком большой для классификации. Максимум — 1 000 000 символов." });
 
     const catalogQuery = await admin.from("books")
       .select("id,title,author,description,category,genre,subgenre,classification_summary")
@@ -204,6 +204,6 @@ Deno.serve(async (request: Request) => {
     return out({ ok: true, classification, compared_count: catalog.length, analyzed_chunks: chunks.length, sampled_entire_work: book.sampled_entire_work });
   } catch (error) {
     console.error("book-classifier", String(error));
-    return out({ ok: false, message: error instanceof Error ? error.message : "Не удалось классифицировать произведение." }, 400);
+    return out({ ok: false, message: error instanceof Error ? error.message : "Не удалось классифицировать произведение." });
   }
 });
