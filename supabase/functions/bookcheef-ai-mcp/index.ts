@@ -17,6 +17,76 @@ async function rest(path:string, init:RequestInit={}) {
 }
 async function sha(value:string){const bytes=new TextEncoder().encode(value);const hash=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function randomToken(){const b=new Uint8Array(32);crypto.getRandomValues(b);return "bcai_"+btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
+function b64url(bytes:Uint8Array){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
+async function shaB64(value:string){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return b64url(new Uint8Array(digest));}
+const functionBase=(req:Request)=>new URL(req.url).origin+"/functions/v1/bookcheef-ai-mcp";
+const publicBase=()=>Deno.env.get("BOOKCHEEF_PUBLIC_URL")||"https://bookcheef.kdnmgamesdevelop.workers.dev";
+const mcpUrl=(req:Request,connectId:string)=>functionBase(req)+"/mcp/"+connectId;
+function unauthorized(metadataUrl:string){return new Response(JSON.stringify({error:"OAuth authorization required"}),{status:401,headers:{...cors,"www-authenticate":'Bearer resource_metadata="'+metadataUrl+'"'}});}
+async function oauthMetadata(req:Request,kind:string){
+ const base=functionBase(req);
+ if(kind==="resource"){
+  const path=new URL(req.url).pathname;const marker="/.well-known/oauth-protected-resource/mcp/";const id=path.split(marker)[1]?.split("/")[0]||"";
+  if(!/^[0-9a-f-]{36}$/i.test(id))return reply({error:"Invalid resource"},404);
+  const rows=await rest("bookcheef_ai_agents?select=id,connect_id,status&id=not.is.null&connect_id=eq."+id+"&limit=1");
+  if(!rows.length||rows[0].status!=="active")return reply({error:"Unknown resource"},404);
+  return reply({resource:base+"/mcp/"+id,authorization_servers:[base],scopes_supported:PERMISSIONS,bearer_methods_supported:["header"],resource_documentation:publicBase()+"/"});
+ }
+ return reply({issuer:base,authorization_endpoint:base+"/oauth/authorize",token_endpoint:base+"/oauth/token",registration_endpoint:base+"/oauth/register",response_types_supported:["code"],grant_types_supported:["authorization_code","refresh_token"],code_challenge_methods_supported:["S256"],token_endpoint_auth_methods_supported:["none"],scopes_supported:PERMISSIONS});
+}
+async function oauthRegister(req:Request){
+ if(req.method!=="POST")return reply({error:"POST required"},405);
+ const body=await req.json();const redirects=Array.isArray(body.redirect_uris)?body.redirect_uris:[];
+ if(!redirects.length||redirects.length>20||redirects.some((u:any)=>typeof u!=="string"||!(u.startsWith("https://")||/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?\//.test(u))))return reply({error:"Invalid redirect_uris"},400);
+ if(body.token_endpoint_auth_method&&body.token_endpoint_auth_method!=="none")return reply({error:"Only public PKCE clients are supported"},400);
+ const clientId="bcclient_"+randomToken().slice(5);
+ await rest("bookcheef_ai_oauth_clients",{method:"POST",body:JSON.stringify({client_id:clientId,client_name:String(body.client_name||"MCP client").slice(0,120),redirect_uris:redirects,token_endpoint_auth_method:"none"})});
+ return reply({client_id:clientId,client_name:String(body.client_name||"MCP client").slice(0,120),redirect_uris:redirects,grant_types:["authorization_code","refresh_token"],response_types:["code"],token_endpoint_auth_method:"none"});
+}
+async function oauthAuthorize(req:Request){
+ if(req.method!=="GET")return reply({error:"GET required"},405);
+ const u=new URL(req.url),clientId=u.searchParams.get("client_id")||"",redirectUri=u.searchParams.get("redirect_uri")||"",responseType=u.searchParams.get("response_type")||"",challenge=u.searchParams.get("code_challenge")||"",method=u.searchParams.get("code_challenge_method")||"",resource=u.searchParams.get("resource")||"",state=u.searchParams.get("state")||"";
+ if(responseType!=="code"||method!=="S256"||!/^[A-Za-z0-9_-]{43,128}$/.test(challenge))return reply({error:"invalid_request",error_description:"Authorization code with PKCE S256 is required"},400);
+ const clients=await rest("bookcheef_ai_oauth_clients?select=client_id,client_name,redirect_uris&client_id=eq."+encodeURIComponent(clientId)+"&limit=1");
+ const client=clients[0];if(!client||!Array.isArray(client.redirect_uris)||!client.redirect_uris.includes(redirectUri))return reply({error:"invalid_client"},400);
+ let resourceUrl:URL;try{resourceUrl=new URL(resource);}catch{return reply({error:"invalid_target"},400);}
+ const prefix="/functions/v1/bookcheef-ai-mcp/mcp/";
+ if(resourceUrl.origin!==u.origin||!resourceUrl.pathname.startsWith(prefix))return reply({error:"invalid_target"},400);
+ const connectId=resourceUrl.pathname.slice(prefix.length).split("/")[0];
+ if(!/^[0-9a-f-]{36}$/i.test(connectId))return reply({error:"invalid_target"},400);
+ const agents=await rest("bookcheef_ai_agents?select=id,name,permissions,status,connect_id&connect_id=eq."+connectId+"&limit=1");const agent=agents[0];
+ if(!agent||agent.status!=="active")return reply({error:"access_denied"},403);
+ if(resource!==mcpUrl(req,connectId))return reply({error:"invalid_target"},400);
+ const requests=await rest("bookcheef_ai_oauth_requests?select=id",{method:"POST",headers:{"prefer":"return=representation"},body:JSON.stringify({agent_id:agent.id,client_id:clientId,redirect_uri:redirectUri,response_type:responseType,code_challenge:challenge,code_challenge_method:method,state,resource,scope:"",expires_at:new Date(Date.now()+10*60*1000).toISOString()})});
+ const approval=new URL("/ai/oauth/authorize",publicBase());approval.searchParams.set("request_id",requests[0].id);
+ return new Response(null,{status:302,headers:{...cors,location:approval.toString()}});
+}
+async function oauthToken(req:Request){
+ if(req.method!=="POST")return reply({error:"POST required"},405);
+ const p=new URLSearchParams(await req.text()),grant=p.get("grant_type")||"",clientId=p.get("client_id")||"",resource=p.get("resource")||"";
+ const clients=await rest("bookcheef_ai_oauth_clients?select=client_id&client_id=eq."+encodeURIComponent(clientId)+"&limit=1");
+ if(!clients.length)return reply({error:"invalid_client"},401);
+ let agentId="",actualResource="";
+ if(grant==="authorization_code"){
+  const code=p.get("code")||"",redirectUri=p.get("redirect_uri")||"",verifier=p.get("code_verifier")||"";
+  const rows=await rest("bookcheef_ai_oauth_codes?select=*&code_hash=eq."+await sha(code)+"&client_id=eq."+encodeURIComponent(clientId)+"&redirect_uri=eq."+encodeURIComponent(redirectUri)+"&used_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");
+  const row=rows[0];if(!row||!verifier||await shaB64(verifier)!==row.code_challenge||resource!==row.resource)return reply({error:"invalid_grant"},400);
+  const agents=await rest("bookcheef_ai_agents?select=id,status&id=eq."+row.agent_id+"&limit=1");if(!agents.length||agents[0].status!=="active")return reply({error:"invalid_grant"},400);
+  await rest("bookcheef_ai_oauth_codes?code_hash=eq."+row.code_hash,{method:"PATCH",body:JSON.stringify({used_at:new Date().toISOString()})});
+  agentId=row.agent_id;actualResource=row.resource;
+ }else if(grant==="refresh_token"){
+  const refresh=p.get("refresh_token")||"";
+  const rows=await rest("bookcheef_ai_oauth_tokens?select=*&token_hash=eq."+await sha(refresh)+"&client_id=eq."+encodeURIComponent(clientId)+"&token_type=eq.refresh&revoked_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");
+  const row=rows[0];if(!row||resource!==row.resource)return reply({error:"invalid_grant"},400);
+  const agents=await rest("bookcheef_ai_agents?select=id,status&id=eq."+row.agent_id+"&limit=1");if(!agents.length||agents[0].status!=="active")return reply({error:"invalid_grant"},400);
+  await rest("bookcheef_ai_oauth_tokens?token_hash=eq."+row.token_hash,{method:"PATCH",body:JSON.stringify({revoked_at:new Date().toISOString()})});
+  agentId=row.agent_id;actualResource=row.resource;
+ }else return reply({error:"unsupported_grant_type"},400);
+ const access=randomToken(),refresh=randomToken(),now=Date.now();
+ await rest("bookcheef_ai_oauth_tokens",{method:"POST",body:JSON.stringify([{token_hash:await sha(access),agent_id:agentId,client_id:clientId,token_type:"access",resource:actualResource,expires_at:new Date(now+60*60*1000).toISOString()},{token_hash:await sha(refresh),agent_id:agentId,client_id:clientId,token_type:"refresh",resource:actualResource,expires_at:new Date(now+30*24*60*60*1000).toISOString()}])});
+ return reply({access_token:access,token_type:"Bearer",expires_in:3600,refresh_token:refresh,scope:""});
+}
+
 function cleanPermissions(input:any){const p:any={};for(const key of PERMISSIONS)p[key]=input?.[key]===true;return p;}
 async function adminUser(req:Request){
   const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
@@ -31,15 +101,42 @@ async function adminUser(req:Request){
 async function adminAction(req:Request,body:any){
   const user=await adminUser(req);
   if(body.action==="admin.list"){
-    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,updated_at,last_used_at,last_connected_at&order=created_at.desc");
+    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,updated_at,last_used_at,last_connected_at,connect_id&order=created_at.desc");
     return {agents:rows};
   }
   if(body.action==="admin.create"){
     const name=String(body.name||"").trim().slice(0,80);
     if(!name) throw new Error("Укажи название агента.");
     const token=randomToken(), tokenHash=await sha(token), permissions=cleanPermissions(body.permissions);
-    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,last_used_at",{method:"POST",headers:{"prefer":"return=representation"},body:JSON.stringify({name,token_hash:tokenHash,permissions,status:"active",created_by:user.id})});
-    return {agent:rows[0],token,endpoint:supaUrl()+"/functions/v1/bookcheef-ai-mcp/mcp"};
+    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,last_used_at,connect_id",{method:"POST",headers:{"prefer":"return=representation"},body:JSON.stringify({name,token_hash:tokenHash,permissions,status:"active",created_by:user.id})});
+    return {agent:rows[0],token,endpoint:supaUrl()+"/functions/v1/bookcheef-ai-mcp/mcp/"+rows[0].connect_id};
+  }
+  if(body.action==="oauth.pending"){
+    const requestId=String(body.request_id||"");if(!/^[0-9a-f-]{36}$/i.test(requestId))throw new Error("Некорректный запрос авторизации.");
+    const requests=await rest("bookcheef_ai_oauth_requests?select=id,agent_id,client_id,expires_at&id=eq."+requestId+"&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");
+    if(!requests.length)throw new Error("Запрос авторизации истёк или уже обработан.");
+    const reqRow=requests[0],agents=await rest("bookcheef_ai_agents?select=id,name,permissions,status&id=eq."+reqRow.agent_id+"&limit=1");
+    const clients=await rest("bookcheef_ai_oauth_clients?select=client_name&client_id=eq."+encodeURIComponent(reqRow.client_id)+"&limit=1");
+    if(!agents.length||agents[0].status!=="active")throw new Error("Доступ агента отозван.");
+    return {request_id:requestId,agent:agents[0],client_name:clients[0]?.client_name||"MCP client",expires_at:reqRow.expires_at};
+  }
+  if(body.action==="oauth.approve"||body.action==="oauth.deny"){
+    const requestId=String(body.request_id||"");if(!/^[0-9a-f-]{36}$/i.test(requestId))throw new Error("Некорректный запрос авторизации.");
+    const requests=await rest("bookcheef_ai_oauth_requests?select=*&id=eq."+requestId+"&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");
+    if(!requests.length)throw new Error("Запрос авторизации истёк или уже обработан.");
+    const q=requests[0],clients=await rest("bookcheef_ai_oauth_clients?select=redirect_uris&client_id=eq."+encodeURIComponent(q.client_id)+"&limit=1");
+    if(!clients.length||!clients[0].redirect_uris?.includes(q.redirect_uri))throw new Error("OAuth-клиент больше не зарегистрирован.");
+    let target=new URL(q.redirect_uri);
+    if(body.action==="oauth.deny"){target.searchParams.set("error","access_denied");if(q.state)target.searchParams.set("state",q.state);}
+    else{
+      const agents=await rest("bookcheef_ai_agents?select=id,status&id=eq."+q.agent_id+"&limit=1");if(!agents.length||agents[0].status!=="active")throw new Error("Агент отключён.");
+      const code=randomToken();
+      await rest("bookcheef_ai_oauth_codes",{method:"POST",body:JSON.stringify({code_hash:await sha(code),request_id:q.id,agent_id:q.agent_id,client_id:q.client_id,redirect_uri:q.redirect_uri,code_challenge:q.code_challenge,resource:q.resource,expires_at:new Date(Date.now()+5*60*1000).toISOString()})});
+      target.searchParams.set("code",code);if(q.state)target.searchParams.set("state",q.state);
+      await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:q.agent_id,action:"agent.oauth_authorized",resource_type:"connection",details:{client_id:q.client_id}})});
+    }
+    await rest("bookcheef_ai_oauth_requests?id=eq."+q.id,{method:"DELETE"});
+    return {redirect_url:target.toString()};
   }
   const id=String(body.id||"");
   if(!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Некорректный ID агента.");
@@ -54,6 +151,7 @@ async function adminAction(req:Request,body:any){
   if(body.action==="admin.revoke"){
     const rows=await rest("bookcheef_ai_agents?id=eq."+id+"&select=id,name,status",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({status:"revoked",token_hash:await sha("revoked:"+crypto.randomUUID()),updated_at:new Date().toISOString()})});
     if(!rows?.length)throw new Error("Агент не найден.");
+    await rest("bookcheef_ai_oauth_tokens?agent_id=eq."+id,{method:"PATCH",body:JSON.stringify({revoked_at:new Date().toISOString()})});
     await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:id,action:"agent.revoked"})});
     return {agent:rows[0]};
   }
@@ -139,28 +237,52 @@ async function callTool(agent:any,name:string,args:any,agentToken:string){
  return result;
 }
 async function mcp(req:Request){
- const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");if(!token)return reply({error:"Bearer token required"},401);
- const hash=await sha(token);const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status&id=not.is.null&token_hash=eq."+hash+"&limit=1");const agent=rows?.[0];
- if(!agent||agent.status!=="active")return reply({error:"Invalid or revoked agent token"},401);
+ const url=new URL(req.url),parts=url.pathname.split("/mcp/"),connectId=parts.length>1?parts[1].split("/")[0]:"";
+ const token=(req.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");
+ if(!token){
+  if(connectId&&/^[0-9a-f-]{36}$/i.test(connectId))return unauthorized(functionBase(req)+"/.well-known/oauth-protected-resource/mcp/"+connectId);
+  return reply({error:"Bearer token required"},401);
+ }
+ const hash=await sha(token);let agent:any=null,oauthToken:any=null;
+ if(connectId&&/^[0-9a-f-]{36}$/i.test(connectId)){
+  const matches=await rest("bookcheef_ai_oauth_tokens?select=agent_id,resource,expires_at,revoked_at&token_hash=eq."+hash+"&token_type=eq.access&revoked_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");
+  oauthToken=matches[0];
+  if(oauthToken&&oauthToken.resource===mcpUrl(req,connectId)){
+   const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,connect_id&id=eq."+oauthToken.agent_id+"&connect_id=eq."+connectId+"&limit=1");agent=rows[0];
+  }
+ }
+ if(!agent&&!connectId){
+  const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,connect_id&token_hash=eq."+hash+"&limit=1");agent=rows[0];
+ }
+ if(!agent||agent.status!=="active")return reply({error:"Invalid, expired or revoked MCP access token"},401);
  await rest("bookcheef_ai_agents?id=eq."+agent.id,{method:"PATCH",body:JSON.stringify({last_used_at:new Date().toISOString()})});
  if(req.method!=="POST")return reply({error:"Use POST for MCP JSON-RPC"},405);
- const body=await req.json();const id=body.id??null;
- if(body.method==="initialize"){await rest("bookcheef_ai_agents?id=eq."+agent.id,{method:"PATCH",body:JSON.stringify({last_connected_at:new Date().toISOString()})});await log(agent,"agent.connected","connection",agent.id,{client:body.params?.clientInfo?.name||"MCP client",version:body.params?.clientInfo?.version||null});return reply({jsonrpc:"2.0",id,result:{protocolVersion:"2025-03-26",capabilities:{tools:{listChanged:false}},serverInfo:{name:"BookCheef AI Publisher",version:"1.2.0"},instructions:"You are connected to the BookCheef publishing platform. Before acting, read get_bookcheef_guide. Tools grant capabilities only; do not make changes unless the user explicitly asks in this conversation. Book publishing and edits are immediate, without moderator review. Read existing books and reviews before recommending changes. Respect enabled permissions and never claim an action succeeded unless the tool confirms it."}});}
+ const body=await req.json(),id=body.id??null;
+ if(body.method==="initialize"){
+  await rest("bookcheef_ai_agents?id=eq."+agent.id,{method:"PATCH",body:JSON.stringify({last_connected_at:new Date().toISOString()})});
+  await log(agent,"agent.connected","connection",agent.id,{client:body.params?.clientInfo?.name||"MCP client",version:body.params?.clientInfo?.version||null,auth:oauthToken?"oauth":"legacy"});
+  return reply({jsonrpc:"2.0",id,result:{protocolVersion:"2025-03-26",capabilities:{tools:{listChanged:false}},serverInfo:{name:"BookCheef AI Publisher",version:"1.3.0"},instructions:"You are connected to the BookCheef publishing platform. Before acting, read get_bookcheef_guide. Tools grant capabilities only; do not make changes unless the user explicitly asks in this conversation. Book publishing and edits are immediate, without moderator review. Read existing books and reviews before recommending changes. Respect enabled permissions and never claim an action succeeded unless the tool confirms it."}});
+ }
  if(body.method==="notifications/initialized")return new Response(null,{status:202,headers:cors});
  if(body.method==="ping")return reply({jsonrpc:"2.0",id,result:{}});
  if(body.method==="tools/list")return reply({jsonrpc:"2.0",id,result:{tools:toolList(agent)}});
  if(body.method==="tools/call"){
-   const name=body.params?.name,args=body.params?.arguments||{};
-   try{const data=await callTool(agent,name,args,token);return reply({jsonrpc:"2.0",id,result:{content:[{type:"text",text:JSON.stringify(data)}]}});}
-   catch(e){return reply({jsonrpc:"2.0",id,result:{isError:true,content:[{type:"text",text:e instanceof Error?e.message:"Tool failed"}]}});}
+  const name=body.params?.name,args=body.params?.arguments||{};
+  try{const data=await callTool(agent,name,args,token);return reply({jsonrpc:"2.0",id,result:{content:[{type:"text",text:JSON.stringify(data)}]}});}
+  catch(e){return reply({jsonrpc:"2.0",id,result:{isError:true,content:[{type:"text",text:e instanceof Error?e.message:"Tool failed"}]}});}
  }
  return reply({jsonrpc:"2.0",id,error:{code:-32601,message:"Method not found"}},404);
 }
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
  try{
-  const url=new URL(req.url);
-  if(url.pathname.endsWith("/mcp"))return await mcp(req);
+  const url=new URL(req.url),path=url.pathname;
+  if(path.includes("/.well-known/oauth-protected-resource/"))return await oauthMetadata(req,"resource");
+  if(path.endsWith("/.well-known/oauth-authorization-server"))return await oauthMetadata(req,"server");
+  if(path.endsWith("/oauth/register"))return await oauthRegister(req);
+  if(path.endsWith("/oauth/authorize"))return await oauthAuthorize(req);
+  if(path.endsWith("/oauth/token"))return await oauthToken(req);
+  if(path.includes("/mcp"))return await mcp(req);
   if(req.method!=="POST")return reply({error:"POST required"},405);
   const body=await req.json();const result=await adminAction(req,body);return reply(result);
  }catch(e){return reply({error:e instanceof Error?e.message:"Unexpected error"},400);}
