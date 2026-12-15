@@ -51,16 +51,23 @@ async function oauthAuthorize(req:Request){
  const clients=await rest("bookcheef_ai_oauth_clients?select=client_id,client_name,redirect_uris&client_id=eq."+encodeURIComponent(clientId)+"&limit=1");
  const client=clients[0];if(!client||!Array.isArray(client.redirect_uris)||!client.redirect_uris.includes(redirectUri))return reply({error:"invalid_client"},400);
  let resourceUrl:URL;try{resourceUrl=new URL(resource);}catch{return reply({error:"invalid_target"},400);}
- const prefix="/mcp/";
  if(resourceUrl.origin!==new URL(publicBase()).origin||!resourceUrl.pathname.startsWith("/mcp/"))return reply({error:"invalid_target"},400);
  const connectId=resourceUrl.pathname.slice("/mcp/".length).split("/")[0];
  if(!/^[0-9a-f-]{36}$/i.test(connectId))return reply({error:"invalid_target"},400);
  const agents=await rest("bookcheef_ai_agents?select=id,name,permissions,status,connect_id&connect_id=eq."+connectId+"&limit=1");const agent=agents[0];
  if(!agent||agent.status!=="active")return reply({error:"access_denied"},403);
  if(resource!==mcpUrl(req,connectId))return reply({error:"invalid_target"},400);
+
+ // Possession of the personalized, unguessable connect URL is the owner's authorization.
+ // Complete OAuth automatically while retaining PKCE, registered redirect URI checks,
+ // active-agent checks, short-lived one-time codes and revocation support.
  const requests=await rest("bookcheef_ai_oauth_requests?select=id",{method:"POST",headers:{"prefer":"return=representation"},body:JSON.stringify({agent_id:agent.id,client_id:clientId,redirect_uri:redirectUri,response_type:responseType,code_challenge:challenge,code_challenge_method:method,state,resource,scope:"",expires_at:new Date(Date.now()+10*60*1000).toISOString()})});
- const approval=new URL("/ai/oauth/authorize",publicBase());approval.searchParams.set("request_id",requests[0].id);
- return new Response(null,{status:302,headers:{...cors,location:approval.toString()}});
+ const requestId=requests[0].id,code=randomToken();
+ await rest("bookcheef_ai_oauth_codes",{method:"POST",body:JSON.stringify({code_hash:await sha(code),request_id:requestId,agent_id:agent.id,client_id:clientId,redirect_uri:redirectUri,code_challenge:challenge,resource,expires_at:new Date(Date.now()+5*60*1000).toISOString()})});
+ await rest("bookcheef_ai_oauth_requests?id=eq."+requestId,{method:"PATCH",body:JSON.stringify({expires_at:new Date().toISOString()})});
+ await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:agent.id,action:"agent.oauth_auto_authorized",resource_type:"connection",details:{client_id:clientId,client_name:client.client_name||"MCP client"}})});
+ const target=new URL(redirectUri);target.searchParams.set("code",code);if(state)target.searchParams.set("state",state);
+ return new Response(null,{status:302,headers:{...cors,location:target.toString()}});
 }
 async function oauthToken(req:Request){
  if(req.method!=="POST")return reply({error:"POST required"},405);
