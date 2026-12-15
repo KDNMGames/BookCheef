@@ -351,10 +351,40 @@ async function aiCodeProxy(request, env) {
   return json({ path, commit: updated.commit?.html_url || null, sha: updated.content?.sha || null });
 }
 
+
+async function aiBookFile(request, env) {
+  if (request.method !== "POST") return json({ error: "POST required." }, 405);
+  if (!env.GITHUB_CONTENT_TOKEN || !env.SUPABASE_URL) return json({ error: "Book file storage is not configured." }, 503);
+  const token = (request.headers.get("authorization") || "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  if (!token) return json({ error: "Bearer token required." }, 401);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
+  const path = String(body.path || "");
+  const ext = String(body.type || "").toLowerCase();
+  const match = path.match(/^release-assets\\/[0-9a-f-]{36}\\/(\\d+)\\/[a-zA-Z0-9._-]+$/i);
+  if (!match || !["html","htm","txt","md","markdown","json"].includes(ext)) return json({ error: "Unsupported or invalid book file." }, 400);
+  const check = await fetch(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp/mcp", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+  });
+  if (!check.ok) return json({ error: "Agent authentication failed." }, 401);
+  const mcp = await check.json();
+  if (!(mcp?.result?.tools || []).some(tool => tool.name === "read_book")) return json({ error: "This agent cannot read books." }, 403);
+  const response = await fetch("https://api.github.com/repos/KDNMGames/BookCheef_DataBase/releases/assets/" + match[1], {
+    headers: { authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN, accept: "application/octet-stream", "x-github-api-version": "2022-11-28", "user-agent": "BookCheef-AI-Agent" },
+  });
+  if (!response.ok) return json({ error: "Unable to retrieve book file (" + response.status + ")." }, 502);
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > 4000000) return json({ error: "Book file is too large to return through this tool." }, 413);
+  return json({ path, type: ext, content: new TextDecoder().decode(bytes) });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/ai/code" && request.method === "POST") return aiCodeProxy(request, env);
+    if (url.pathname === "/api/ai/book-file" && request.method === "POST") return aiBookFile(request, env);
     if (url.pathname === "/api/content/upload" && request.method === "POST") return uploadFile(request, env);
     if (url.pathname === "/api/content/file" && request.method === "GET") return serveBookFile(request, env, url.searchParams.get("bookId") || "");
     if (url.pathname === "/api/content/submission-file" && request.method === "GET") return serveSubmissionFile(request, env, url.searchParams.get("submissionId") || "");
