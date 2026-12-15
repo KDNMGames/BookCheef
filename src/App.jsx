@@ -223,7 +223,7 @@ function AuthorProfilePage({profile,isOwner,authorCount,books,selected,card,navi
   </section>:null}
  </main>;
 }
-function App(){
+function MainApp(){
 const [authorProfiles,setAuthorProfiles]=useState([]);const [classificationBatch,setClassificationBatch]=useState(false);const [classificationProgress,setClassificationProgress]=useState('');
 const emptyAuthorForm={author_name:'',photo_url:'',bio:'',style:'',genres:'',themes:'',audience:'',profile_type:'fictional',notes:'',wikipedia_url:'',page_design:{subtitle:'',hero_image_url:'',accent:'#c6a36a',background:'#17151d',show_bio:true,show_style:true,show_genres:true,show_themes:true,show_notes:true,show_books:true}};
 const [authorForm,setAuthorForm]=useState(emptyAuthorForm);
@@ -691,4 +691,48 @@ return <div className="app" style={{'--accent':settings.accent,'--ink':settings.
 <section className="panel sections-panel"><div className="panel-title"><h2>Разделы каталога</h2><Tag size={18}/></div><p className="panel-hint">Создавай значения авторов, возрастов, жанров и серий. Например: Совёнок УГУ или Современные сказки.</p><form className="section-add" onSubmit={addSection}><select value={newSection.type} onChange={e=>setNewSection({...newSection,type:e.target.value})}><option value="authors">Авторы</option><option value="ages">Возраст</option><option value="genres">Жанры</option><option value="series">Серии</option></select><input value={newSection.value} onChange={e=>setNewSection({...newSection,value:e.target.value})} placeholder="Название нового значения" required/><button className="primary" disabled={saving}><Plus size={15}/>Добавить</button></form><div className="section-chips">{[['authors','Авторы'],['ages','Возраст'],['genres','Жанры'],['series','Серии']].map(([k,l])=><div className="section-chip-group" key={k}><b>{l}</b><div>{options[k].map(x=><span className="section-chip" key={x}>{x}<button type="button" className="section-chip-delete" title={'Удалить '+x} aria-label={'Удалить '+x} disabled={saving} onClick={()=>deleteSection(k,x)}><Trash2 size={12}/></button></span>)}</div></div>)}</div></section>
 <section className="panel settings-panel"><div className="panel-title"><h2>Оформление и контакты</h2><Settings size={18}/></div><form className="settings-form" onSubmit={saveSettings}><div className="settings-grid"><label>Название сайта<input value={settings.site_title} onChange={e=>setSettings({...settings,site_title:e.target.value})}/></label><label>Ссылка на логотип<input value={settings.logo_url} onChange={e=>setSettings({...settings,logo_url:e.target.value})}/></label><label className="wide">Главный заголовок<input value={settings.hero_title} onChange={e=>setSettings({...settings,hero_title:e.target.value})}/></label><label className="wide">Подзаголовок<textarea rows="2" value={settings.hero_subtitle} onChange={e=>setSettings({...settings,hero_subtitle:e.target.value})}/></label><label>Цвет акцента<input type="color" value={settings.accent} onChange={e=>setSettings({...settings,accent:e.target.value})}/></label><label>Цвет текста<input type="color" value={settings.text_color} onChange={e=>setSettings({...settings,text_color:e.target.value})}/></label><label className="wide">Фоновая картинка<input type="file" accept="image/*" onChange={e=>setBgFile(e.target.files[0])}/><input value={settings.background_url} onChange={e=>setSettings({...settings,background_url:e.target.value})} placeholder="URL фона"/></label><div className="social-links-editor wide"><div className="social-links-editor-head"><b>Социальные сети в подвале сайта</b><button type="button" className="ghost" onClick={addSocialLink}><Plus size={14}/> Добавить ссылку</button></div><p className="panel-hint">Добавляй сколько угодно ссылок, в том числе несколько каналов одной платформы. Загрузи собственный логотип для каждой ссылки. Если логотип не загружен, будут показаны первые две буквы названия.</p>{(settings.social_links||[]).map(link=><div className="social-link-row" key={link.id}><label>Название<input value={link.name} onChange={e=>updateSocialLink(link.id,'name',e.target.value)} placeholder="Например, Telegram — основной канал"/></label><label>Ссылка<input value={link.url} onChange={e=>updateSocialLink(link.id,'url',e.target.value)} placeholder="https://t.me/your_channel"/></label><label className="social-logo-upload">Логотип (необязательно)<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onChange={e=>{uploadSocialLogo(link.id,e.target.files?.[0]);e.target.value='';}}/><small>PNG, JPG, WebP, GIF или SVG · до 5 МБ</small>{link.image_url&&<span className="social-logo-preview"><SafeImage src={link.image_url} alt="Предпросмотр логотипа"/><button type="button" className="ghost" onClick={()=>updateSocialLink(link.id,'image_url','')}>Убрать логотип</button></span>}</label><button type="button" className="icon-btn danger" onClick={()=>removeSocialLink(link.id)} aria-label="Удалить ссылку"><Trash2 size={17}/></button></div>)}{!(settings.social_links||[]).length&&<small>Пока нет ссылок. Нажми «Добавить ссылку».</small>}</div><label className="wide">Текст в подвале<input value={settings.footer_text} onChange={e=>setSettings({...settings,footer_text:e.target.value})}/></label><label className="check"><input type="checkbox" checked={settings.show_hero} onChange={e=>setSettings({...settings,show_hero:e.target.checked})}/> Показывать главный экран</label></div><button className="primary" disabled={saving}><Save size={16}/>Сохранить оформление</button></form></section></>}</>}</main>}
 {successDialog&&<div className="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title" onClick={()=>setSuccessDialog(null)}><div className="success-confetti" aria-hidden="true">{Array.from({length:48},(_,i)=><span key={i} style={{'--confetti-x':((i*37)%100)+'%','--confetti-delay':((i%12)*-.17)+'s','--confetti-rotate':((i*53)%360)+'deg','--confetti-drift':(((i*17)%160)-80)+'px'}}/>)}</div><section className="success-dialog" onClick={e=>e.stopPropagation()}><div className="success-check">✓</div><div className="eyebrow">ЛИТОСФЕРА · УСПЕШНО</div><h2 id="success-title">{successDialog.title}</h2><p>{successDialog.message}</p><button className="primary" onClick={()=>setSuccessDialog(null)}>Отлично!</button></section></div>}{notice&&<div className="toast" onClick={()=>setNotice('')}>{notice}</div>}{footnoteReturnId&&page==='detail'&&<button type="button" className="footnote-return-button" onClick={returnToFootnoteWord} aria-label="Вернуться к слову в тексте" title="Вернуться к слову"><ArrowUp size={22}/></button>}{!cookieConsent&&<div className="cookie-consent" role="dialog" aria-label="Настройки файлов cookie"><div><b>Мы используем файлы cookie</b><p>Сайт сохраняет необходимые данные, например состояние входа в панель управления и ваш выбор настроек. Вы можете принять их или оставить только необходимые.</p></div><div className="cookie-consent-actions"><button type="button" className="cookie-accept" onClick={()=>acceptCookies('accepted')}>Принять</button><button type="button" className="cookie-reject" onClick={()=>acceptCookies('necessary')}>Только необходимые</button></div></div>}</div>}
+
+function McpOAuthApproval(){
+ const requestId=new URLSearchParams(window.location.search).get('request_id')||'';
+ const [pending,setPending]=useState(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[signedIn,setSignedIn]=useState(false);
+ const permissionLabels={catalog_read:'Чтение каталога книг',reviews_read:'Чтение отзывов',authors_read:'Просмотр авторов',books_create:'Создание книг',books_update:'Редактирование книг',books_publish:'Публикация без модерации',authors_manage:'Управление авторами',site_manage:'Настройки сайта',site_code_read:'Чтение исходного кода',site_code_write:'Изменение исходного кода'};
+ async function load(){
+  setLoading(true);setError('');
+  try{
+   if(!supabase)throw new Error('Сервис авторизации BookCheef временно недоступен.');
+   const auth=await supabase.auth.getSession();
+   if(!auth.data?.session){setSignedIn(false);setPending(null);return;}
+   setSignedIn(true);
+   const result=await supabase.functions.invoke('bookcheef-ai-mcp',{body:{action:'oauth.pending',request_id:requestId}});
+   if(result.error)throw result.error;
+   if(result.data?.error)throw new Error(result.data.error);
+   setPending(result.data);
+  }catch(e){setError(e.message||'Не удалось проверить запрос авторизации.');}
+  finally{setLoading(false);}
+ }
+ useEffect(()=>{if(!requestId){setError('В ссылке отсутствует идентификатор запроса.');setLoading(false);return;}load();},[]);
+ async function decide(action){
+  setBusy(true);setError('');
+  try{
+   const result=await supabase.functions.invoke('bookcheef-ai-mcp',{body:{action,request_id:requestId}});
+   if(result.error)throw result.error;
+   if(result.data?.error)throw new Error(result.data.error);
+   if(!result.data?.redirect_url)throw new Error('Сервер не вернул адрес завершения авторизации.');
+   window.location.assign(result.data.redirect_url);
+  }catch(e){setError(e.message||'Не удалось обработать запрос.');setBusy(false);}
+ }
+ return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:'24px',background:'var(--bg,#111015)',color:'var(--text,#f5f2ec)'}}>
+  <section style={{width:'min(560px,100%)',padding:'28px',border:'1px solid var(--border,rgba(255,255,255,.12))',borderRadius:'22px',background:'var(--panel,#1b1920)',boxShadow:'0 20px 70px rgba(0,0,0,.25)'}}>
+   <div className="eyebrow">BOOKCHEEF · БЕЗОПАСНОЕ ПОДКЛЮЧЕНИЕ</div>
+   <h1 style={{margin:'10px 0 8px'}}>Разрешить подключение ИИ?</h1>
+   <p style={{opacity:.75,lineHeight:1.6}}>Проверь название клиента и права агента. Разрешение можно отозвать в любой момент в панели администратора.</p>
+   {loading?<div className="empty">Проверяем запрос…</div>:!signedIn?<div className="ai-agent-warning"><ShieldCheck size={18}/><span>Для подтверждения войди в свой аккаунт BookCheef в другой вкладке, затем вернись сюда и обнови страницу. Авторизовать подключение может только администратор.</span></div>:pending?<><div style={{padding:'16px',borderRadius:'14px',background:'rgba(255,255,255,.05)',margin:'18px 0'}}><div style={{fontSize:12,opacity:.65}}>ИИ-КЛИЕНТ</div><b>{pending.client_name}</b><div style={{fontSize:12,opacity:.65,marginTop:14}}>АГЕНТ BOOKCHEEF</div><b>{pending.agent?.name}</b><div style={{fontSize:12,opacity:.65,marginTop:14}}>РАЗРЕШЕНИЯ</div><ul style={{margin:'8px 0 0',paddingLeft:20,lineHeight:1.8}}>{Object.entries(pending.agent?.permissions||{}).filter(([,v])=>v).map(([k])=><li key={k}>{permissionLabels[k]||k}</li>)}</ul></div><div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button className="primary" disabled={busy} onClick={()=>decide('oauth.approve')}>Разрешить подключение</button><button className="secondary" disabled={busy} onClick={()=>decide('oauth.deny')}>Отклонить</button></div></>:<div className="empty">Запрос недоступен или истёк. Запусти подключение заново из ИИ-клиента.</div>}
+   {error&&<div className="error" style={{marginTop:16}}>{error}</div>}
+  </section>
+ </main>;
+}
+function App(){
+ if(typeof window!=='undefined'&&window.location.pathname==='/ai/oauth/authorize')return <McpOAuthApproval/>;
+ return <MainApp/>;
+}
 export default App;
