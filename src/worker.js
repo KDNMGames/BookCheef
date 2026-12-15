@@ -380,12 +380,15 @@ async function aiBookFile(request, env) {
 }
 
 async function proxyMcpRoute(request, env) {
-  if (!env.SUPABASE_URL) return json({ error: "MCP service is not configured." }, 503);
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "MCP service is not configured." }, 503);
   const incoming = new URL(request.url);
   const target = new URL(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp" + incoming.pathname + incoming.search);
   const headers = new Headers(request.headers);
   headers.delete("host");
   headers.delete("cf-connecting-ip");
+  // Supabase's API gateway otherwise mistakes a custom MCP Bearer token for an API key.
+  // Send the public project key separately so the function receives the original OAuth token.
+  headers.set("apikey", env.SUPABASE_ANON_KEY);
   const upstream = await fetch(target.toString(), {
     method: request.method,
     headers,
