@@ -438,7 +438,7 @@ async function classificationInput(book,file=null,fileName=''){
 async function classifyBookData(book,file=null,fileName=''){
  const input=await classificationInput(book,file,fileName);
  const interactiveText=(input.interactive_content?.nodes||[]).map(node=>[node.title,node.text,...(node.choices||[]).map(choice=>choice.text)].filter(Boolean).join(' ')).join(' ');
- if(String(input.book_content||'').length+interactiveText.length<300)return null;
+ if(String(input.book_content||'').length+interactiveText.length<100)return null;
  const {data,error}=await supabase.functions.invoke('book-classifier',{body:{book:input}});
  if(error)throw error;
  if(!data?.ok||!data.classification)throw Error(data?.message||'ИИ не смог классифицировать произведение.');
