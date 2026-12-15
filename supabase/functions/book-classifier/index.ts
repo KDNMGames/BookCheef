@@ -136,7 +136,7 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const book = normalizeBook(body?.book || {});
     if (!book.title) return out({ ok: false, message: "Не указано название произведения." }, 400);
-    if (book.content.length < 300) return out({ ok: false, message: "Для точной классификации нужен текст произведения (не только название и аннотация)." });
+    if (book.content.length < 100) return out({ ok: false, message: "Для точной классификации нужен текст произведения (не только название и аннотация)." });
     if (String(body?.book?.book_content || "").length > 1000000) return out({ ok: false, message: "Текст слишком большой для классификации. Максимум — 1 000 000 символов." });
 
     const catalogQuery = await admin.from("books")
