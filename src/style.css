@@ -3553,3 +3553,5 @@ footer{width:100%}
 .author-publish-page>.author-submission-history{width:100%;margin:0 0 30px}
 .author-submission-history .panel-title{align-items:center;gap:12px}
 @media(max-width:620px){.author-account-links{display:grid;grid-template-columns:1fr}.author-account-links button{width:100%}.author-back-account{margin-bottom:12px}.author-publish-page>.author-publish-panel{margin-bottom:16px}}
+
+.admin-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.admin-head-actions .ghost{font-size:11px}.classification-progress{margin:0 0 18px;color:#c6a36a;font-size:12px}
