@@ -135,7 +135,8 @@ async function adminAction(req:Request,body:any){
       target.searchParams.set("code",code);if(q.state)target.searchParams.set("state",q.state);
       await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:q.agent_id,action:"agent.oauth_authorized",resource_type:"connection",details:{client_id:q.client_id}})});
     }
-    await rest("bookcheef_ai_oauth_requests?id=eq."+q.id,{method:"DELETE"});
+    if(body.action==="oauth.approve")await rest("bookcheef_ai_oauth_requests?id=eq."+q.id,{method:"PATCH",body:JSON.stringify({expires_at:new Date().toISOString()})});
+    else await rest("bookcheef_ai_oauth_requests?id=eq."+q.id,{method:"DELETE"});
     return {redirect_url:target.toString()};
   }
   const id=String(body.id||"");
