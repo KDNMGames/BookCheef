@@ -1,0 +1,156 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const PROJECT_REPO = "KDNMGames/BookCheef";
+const PERMISSIONS = ["catalog_read","reviews_read","authors_read","books_create","books_update","books_publish","authors_manage","site_manage","site_code_read","site_code_write"];
+const cors = { "access-control-allow-origin":"*", "access-control-allow-headers":"authorization, x-client-info, apikey, content-type", "access-control-allow-methods":"GET, POST, OPTIONS", "content-type":"application/json; charset=utf-8", "cache-control":"no-store" };
+const reply = (data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
+const supaUrl = ()=>Deno.env.get("SUPABASE_URL") || "";
+const serviceKey = ()=>Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const anonKey = ()=>Deno.env.get("SUPABASE_ANON_KEY") || "";
+function headers(){return {apikey:serviceKey(),authorization:"Bearer "+serviceKey(),"content-type":"application/json"};}
+async function rest(path:string, init:RequestInit={}) {
+  const r=await fetch(supaUrl()+"/rest/v1/"+path,{...init,headers:{...headers(),...(init.headers||{})}});
+  const t=await r.text(); let data:any=null; try{data=t?JSON.parse(t):null;}catch{data=t;}
+  if(!r.ok) throw new Error(typeof data==="string"?data:(data?.message||data?.details||"Database request failed ("+r.status+")"));
+  return data;
+}
+async function sha(value:string){const bytes=new TextEncoder().encode(value);const hash=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function randomToken(){const b=new Uint8Array(32);crypto.getRandomValues(b);return "bcai_"+btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
+function cleanPermissions(input:any){const p:any={};for(const key of PERMISSIONS)p[key]=input?.[key]===true;return p;}
+async function adminUser(req:Request){
+  const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
+  if(!token) throw new Error("Требуется вход администратора.");
+  const who=await fetch(supaUrl()+"/auth/v1/user",{headers:{apikey:anonKey(),authorization:"Bearer "+token}});
+  if(!who.ok) throw new Error("Сессия истекла.");
+  const user=await who.json();
+  const rows=await rest("admins?select=user_id&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
+  if(!rows?.length) throw new Error("Недостаточно прав: требуется администратор BookCheef.");
+  return user;
+}
+async function adminAction(req:Request,body:any){
+  const user=await adminUser(req);
+  if(body.action==="admin.list"){
+    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,updated_at,last_used_at&order=created_at.desc");
+    return {agents:rows};
+  }
+  if(body.action==="admin.create"){
+    const name=String(body.name||"").trim().slice(0,80);
+    if(!name) throw new Error("Укажи название агента.");
+    const token=randomToken(), tokenHash=await sha(token), permissions=cleanPermissions(body.permissions);
+    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,last_used_at",{method:"POST",headers:{"prefer":"return=representation"},body:JSON.stringify({name,token_hash:tokenHash,permissions,status:"active",created_by:user.id})});
+    return {agent:rows[0],token,endpoint:supaUrl()+"/functions/v1/bookcheef-ai-mcp/mcp"};
+  }
+  const id=String(body.id||"");
+  if(!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Некорректный ID агента.");
+  if(body.action==="admin.update"){
+    const permissions=cleanPermissions(body.permissions),name=body.name===undefined?undefined:String(body.name).trim().slice(0,80);
+    const patch:any={permissions,updated_at:new Date().toISOString()};if(name)patch.name=name;
+    const rows=await rest("bookcheef_ai_agents?id=eq."+id+"&select=id,name,permissions,status,created_at,updated_at,last_used_at",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify(patch)});
+    if(!rows?.length)throw new Error("Агент не найден.");
+    await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:id,action:"permissions.updated",details:{permissions}})});
+    return {agent:rows[0]};
+  }
+  if(body.action==="admin.revoke"){
+    const rows=await rest("bookcheef_ai_agents?id=eq."+id+"&select=id,name,status",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({status:"revoked",token_hash:await sha("revoked:"+crypto.randomUUID()),updated_at:new Date().toISOString()})});
+    if(!rows?.length)throw new Error("Агент не найден.");
+    await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:id,action:"agent.revoked"})});
+    return {agent:rows[0]};
+  }
+  if(body.action==="admin.logs"){
+    const logs=await rest("bookcheef_ai_agent_logs?select=id,agent_id,action,resource_type,resource_id,details,created_at&agent_id=eq."+id+"&order=created_at.desc&limit=100");
+    return {logs};
+  }
+  throw new Error("Неизвестная административная операция.");
+}
+const toolDefs:any[]=[
+ {name:"list_books",description:"Use when the user asks to browse or find books in the BookCheef catalogue. Read-only. Do not call unless the user asks for catalogue information.",permission:"catalog_read",inputSchema:{type:"object",properties:{query:{type:"string",description:"Optional title, author, genre or keyword search"},include_hidden:{type:"boolean",description:"Include hidden books"}},additionalProperties:false}},
+ {name:"read_book",description:"Use when the user asks you to read, inspect, analyse or edit a specific book. Returns the complete stored book text and metadata.",permission:"catalog_read",inputSchema:{type:"object",properties:{book_id:{type:"string"}},required:["book_id"],additionalProperties:false}},
+ {name:"read_book_reviews",description:"Use when the user asks to inspect reader feedback, reviews, ratings or customer satisfaction for a book. Returns review text and ratings.",permission:"reviews_read",inputSchema:{type:"object",properties:{book_id:{type:"string"}},required:["book_id"],additionalProperties:false}},
+ {name:"list_authors",description:"Use when the user asks to find an author or choose an author identity for publication.",permission:"authors_read",inputSchema:{type:"object",properties:{query:{type:"string"}},additionalProperties:false}},
+ {name:"create_and_publish_book",description:"Use only when the user explicitly asks you to create or publish a book. Publishes immediately without moderator approval, including under the selected author's name.",permission:["books_create","books_publish"],inputSchema:{type:"object",properties:{title:{type:"string"},author:{type:"string"},category:{type:"string"},age:{type:"string"},genre:{type:"string"},subgenre:{type:"string"},series:{type:"string"},description:{type:"string"},cover_url:{type:"string"},book_content:{type:"string"},search_tags:{type:"array",items:{type:"string"}},classification_tags:{type:"array",items:{type:"string"}},is_free:{type:"boolean"},is_interactive:{type:"boolean"},buy_url:{type:"string"}},required:["title","author","category","age","genre","cover_url","book_content"],additionalProperties:false}},
+ {name:"update_book",description:"Use only when the user explicitly asks to change a book. Changes to published books appear on the website immediately. A previous version is saved before every update.",permission:"books_update",inputSchema:{type:"object",properties:{book_id:{type:"string"},changes:{type:"object",description:"Fields to update: title, author, category, age, genre, subgenre, series, description, cover_url, book_content, search_tags, classification_tags, is_free, is_interactive, interactive_content, reader_questions, book_file_url, book_file_name, book_file_type, is_hidden."}},required:["book_id","changes"],additionalProperties:false}},
+ {name:"update_author_profile",description:"Use only when the user explicitly asks to edit an author's public profile.",permission:"authors_manage",inputSchema:{type:"object",properties:{author_name:{type:"string"},changes:{type:"object",properties:{bio:{type:"string"},style:{type:"string"},genres:{type:"array",items:{type:"string"}},themes:{type:"array",items:{type:"string"}},audience:{type:"string"},photo_url:{type:"string"},is_public:{type:"boolean"}},additionalProperties:false}},required:["author_name","changes"],additionalProperties:false}},
+ {name:"read_site_settings",description:"Use only when the user asks about current website settings.",permission:"site_manage",inputSchema:{type:"object",properties:{},additionalProperties:false}},
+ {name:"update_site_settings",description:"Use only when the user explicitly asks to change website settings. This can affect the live site immediately.",permission:"site_manage",inputSchema:{type:"object",properties:{data:{type:"object"}},required:["data"],additionalProperties:false}},
+ {name:"read_site_code",description:"Use only when the user explicitly asks to inspect BookCheef source code. Never reveal secrets or environment values.",permission:"site_code_read",inputSchema:{type:"object",properties:{path:{type:"string"}},required:["path"],additionalProperties:false}},
+ {name:"update_site_code",description:"Use only when the user explicitly asks to modify BookCheef source code. Commit the requested change to main. Never edit secrets or environment files.",permission:"site_code_write",inputSchema:{type:"object",properties:{path:{type:"string"},content:{type:"string"},message:{type:"string"}},required:["path","content","message"],additionalProperties:false}}
+];
+function allowed(agent:any,p:string|string[]){return (Array.isArray(p)?p:[p]).every(k=>agent.permissions?.[k]===true);}
+function toolList(agent:any){return toolDefs.filter(t=>allowed(agent,t.permission)&&(!(t.name==="read_site_code"||t.name==="update_site_code")||!!Deno.env.get("GITHUB_CONTENT_TOKEN"))).map(({name,description,inputSchema})=>({name,description,inputSchema}));}
+async function log(agent:any,action:string,type?:string,id?:string,details:any={}){await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:agent.id,action,resource_type:type||null,resource_id:id||null,details})});}
+async function githubFile(path:string,method="GET",content?:string,message?:string){
+  const token=Deno.env.get("GITHUB_CONTENT_TOKEN");if(!token)throw new Error("Интеграция GitHub для управления кодом ещё не подключена.");
+  if(!path||path.startsWith("/")||path.split("/").some(x=>x===".."||x==="")||/(^|\/)\.env/i.test(path)||/secret|credential|private.key/i.test(path))throw new Error("Недопустимый путь к файлу.");
+  const url="https://api.github.com/repos/"+PROJECT_REPO+"/contents/"+path;
+  const h={authorization:"Bearer "+token,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"BookCheef-AI-Agent"};
+  const r=await fetch(url,{method,headers:{...h,...(method==="PUT"?{"content-type":"application/json"}:{})},...(method==="PUT"?{body:JSON.stringify({message,content:btoa(unescape(encodeURIComponent(content||""))),sha:(await (await fetch(url,{headers:h})).json()).sha,branch:"main"})}:{})});
+  const data=await r.json();if(!r.ok)throw new Error(data.message||"GitHub API error");
+  if(method==="GET")return {path,content:decodeURIComponent(escape(atob(String(data.content||"").replace(/\n/g,"")))),sha:data.sha};
+  return {path,commit:data.commit?.html_url||null};
+}
+async function callTool(agent:any,name:string,args:any){
+ const def=toolDefs.find(t=>t.name===name);if(!def||!allowed(agent,def.permission))throw new Error("Эта возможность отключена администратором.");
+ let result:any;
+ if(name==="list_books"){
+   let path="books?select=id,title,description,author,category,age,genre,subgenre,series,cover_url,is_hidden,search_tags,classification_tags,created_at&order=created_at.desc&limit=300";
+   if(args.include_hidden!==true)path+="&is_hidden=eq.false";
+   const rows=await rest(path);const q=String(args.query||"").toLocaleLowerCase();result=q?rows.filter((b:any)=>[b.title,b.author,b.category,b.genre,...(b.search_tags||[])].join(" ").toLocaleLowerCase().includes(q)):rows;
+ } else if(name==="read_book"){
+   if(!/^[0-9a-f-]{36}$/i.test(args.book_id||""))throw new Error("Некорректный ID книги.");
+   const rows=await rest("books?select=id,title,category,description,cover_url,author,age,genre,series,is_free,price,book_content,book_file_url,book_file_name,book_file_type,interactive_content,is_interactive,reader_questions,book_file_path,is_hidden,search_tags,book_file_storage,book_file_size,subgenre,classification_tags,classification_summary,classification_reason,classification_confidence,similar_book_ids,classification_status,classification_version,classification_updated_at,created_at,views&id=eq."+args.book_id+"&limit=1");if(!rows.length)throw new Error("Книга не найдена.");result=rows[0];
+ } else if(name==="read_book_reviews"){
+   const rows=await rest("book_reviews?select=book_id,author_name,body,rating,created_at,parent_id,moderation_status&book_id=eq."+args.book_id+"&order=created_at.desc&limit=500");result=rows;
+ } else if(name==="list_authors"){
+   const rows=await rest("author_profiles?select=author_name,bio,style,genres,themes,audience,profile_type,is_public&order=author_name.asc&limit=500");const q=String(args.query||"").toLocaleLowerCase();result=q?rows.filter((a:any)=>[a.author_name,a.bio,a.genres?.join(" "),a.themes?.join(" ")].join(" ").toLocaleLowerCase().includes(q)):rows;
+ } else if(name==="create_and_publish_book"){
+   const required=["title","author","category","age","genre","cover_url","book_content"];for(const k of required)if(typeof args[k]!=="string"||!args[k].trim())throw new Error("Обязательное поле не заполнено: "+k);
+   if(args.book_content.length>2000000)throw new Error("Текст книги превышает допустимый размер.");
+   const row={title:args.title.trim(),author:args.author.trim(),category:args.category,age:args.age,genre:args.genre,subgenre:args.subgenre||"",series:args.series||"",description:args.description||"",cover_url:args.cover_url,buy_url:args.buy_url||"",book_content:args.book_content,search_tags:Array.isArray(args.search_tags)?args.search_tags.slice(0,100):[],classification_tags:Array.isArray(args.classification_tags)?args.classification_tags.slice(0,100):[],is_free:args.is_free!==false,is_interactive:args.is_interactive===true,created_at:new Date().toISOString()};
+   const rows=await rest("books?select=id,title,author,category,created_at",{method:"POST",headers:{"prefer":"return=representation"},body:JSON.stringify(row)});result=rows[0];await log(agent,"book.published","book",result.id,{title:result.title,author:result.author});
+ } else if(name==="update_book"){
+   if(!/^[0-9a-f-]{36}$/i.test(args.book_id||"")||!args.changes||typeof args.changes!=="object"||Array.isArray(args.changes))throw new Error("Некорректные данные книги.");
+   const allowedFields=["title","author","category","age","genre","subgenre","series","description","cover_url","book_content","search_tags","classification_tags","is_free","is_interactive","interactive_content","reader_questions","book_file_url","book_file_name","book_file_type","book_file_path","book_file_storage","book_file_size","buy_url","price","classification_summary","classification_reason","classification_confidence","similar_book_ids","classification_status","classification_version","classification_updated_at","is_hidden"];
+   const changes:any={};for(const [k,v] of Object.entries(args.changes)){if(!allowedFields.includes(k))throw new Error("Поле запрещено для изменения: "+k);changes[k]=v;}
+   if(!Object.keys(changes).length)throw new Error("Нет изменений.");
+   const beforeRows=await rest("books?select=*&id=eq."+args.book_id+"&limit=1");if(!beforeRows.length)throw new Error("Книга не найдена.");
+   await rest("bookcheef_ai_book_versions",{method:"POST",body:JSON.stringify({book_id:args.book_id,agent_id:agent.id,snapshot:beforeRows[0]})});
+   const rows=await rest("books?id=eq."+args.book_id+"&select=id,title,author,category,cover_url",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify(changes)});
+   result=rows[0];await log(agent,"book.updated","book",args.book_id,{fields:Object.keys(changes)});
+ } else if(name==="update_author_profile"){
+   const rows=await rest("author_profiles?select=author_name&author_name=eq."+encodeURIComponent(args.author_name)+"&limit=1");if(!rows.length)throw new Error("Профиль автора не найден.");
+   const allowedFields=["bio","style","genres","themes","audience","photo_url","is_public"];const changes:any={};for(const [k,v] of Object.entries(args.changes||{})){if(!allowedFields.includes(k))throw new Error("Поле запрещено: "+k);changes[k]=v;}
+   result=await rest("author_profiles?author_name=eq."+encodeURIComponent(args.author_name)+"&select=author_name,bio,style,genres,themes,audience,photo_url,is_public",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({...changes,updated_at:new Date().toISOString()})});await log(agent,"author.updated","author",args.author_name,{fields:Object.keys(changes)});
+ } else if(name==="read_site_settings"){result=await rest("site_settings?select=id,data&order=id.asc&limit=1");}
+ else if(name==="update_site_settings"){if(!args.data||typeof args.data!=="object"||Array.isArray(args.data))throw new Error("Некорректные настройки.");const current=await rest("site_settings?select=id&order=id.asc&limit=1");if(!current.length)throw new Error("Настройки сайта не найдены.");result=await rest("site_settings?id=eq."+current[0].id+"&select=id,data",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({data:args.data})});await log(agent,"site.settings.updated","site","settings");}
+ else if(name==="read_site_code"){result=await githubFile(args.path);}
+ else if(name==="update_site_code"){result=await githubFile(args.path,"PUT",args.content,args.message);await log(agent,"site.code.updated","file",args.path,{message:args.message});}
+ await log(agent,"tool."+name,name==="read_book"||name==="update_book"?"book":"tool",args.book_id||args.path||null);
+ return result;
+}
+async function mcp(req:Request){
+ const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");if(!token)return reply({error:"Bearer token required"},401);
+ const hash=await sha(token);const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status&id=not.is.null&token_hash=eq."+hash+"&limit=1");const agent=rows?.[0];
+ if(!agent||agent.status!=="active")return reply({error:"Invalid or revoked agent token"},401);
+ await rest("bookcheef_ai_agents?id=eq."+agent.id,{method:"PATCH",body:JSON.stringify({last_used_at:new Date().toISOString()})});
+ if(req.method!=="POST")return reply({error:"Use POST for MCP JSON-RPC"},405);
+ const body=await req.json();const id=body.id??null;
+ if(body.method==="initialize")return reply({jsonrpc:"2.0",id,result:{protocolVersion:"2025-03-26",capabilities:{tools:{listChanged:false}},serverInfo:{name:"BookCheef AI Publisher",version:"1.0.0"}}});
+ if(body.method==="notifications/initialized")return new Response(null,{status:202,headers:cors});
+ if(body.method==="ping")return reply({jsonrpc:"2.0",id,result:{}});
+ if(body.method==="tools/list")return reply({jsonrpc:"2.0",id,result:{tools:toolList(agent)}});
+ if(body.method==="tools/call"){
+   const name=body.params?.name,args=body.params?.arguments||{};
+   try{const data=await callTool(agent,name,args);return reply({jsonrpc:"2.0",id,result:{content:[{type:"text",text:JSON.stringify(data)}]}});}
+   catch(e){return reply({jsonrpc:"2.0",id,result:{isError:true,content:[{type:"text",text:e instanceof Error?e.message:"Tool failed"}]}});}
+ }
+ return reply({jsonrpc:"2.0",id,error:{code:-32601,message:"Method not found"}},404);
+}
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
+ try{
+  const url=new URL(req.url);
+  if(url.pathname.endsWith("/mcp"))return await mcp(req);
+  if(req.method!=="POST")return reply({error:"POST required"},405);
+  const body=await req.json();const result=await adminAction(req,body);return reply(result);
+ }catch(e){return reply({error:e instanceof Error?e.message:"Unexpected error"},400);}
+});
