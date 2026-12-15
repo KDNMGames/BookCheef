@@ -292,9 +292,69 @@ async function serveSubmissionFile(request, env, submissionId) {
   return new Response(github.body, { headers: { "content-type": mimeMap[ext] || "application/octet-stream", "content-disposition": disposition + '; filename="' + safeFilename(row.book_file_name || ("book." + ext)) + '"', "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });
 }
 
+
+function encodeBase64Utf8(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+async function aiCodeProxy(request, env) {
+  if (request.method !== "POST") return json({ error: "POST required." }, 405);
+  if (!env.GITHUB_CONTENT_TOKEN || !env.SUPABASE_URL) return json({ error: "GitHub code integration is not configured." }, 503);
+  const token = (request.headers.get("authorization") || "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  if (!token) return json({ error: "Bearer token required." }, 401);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
+  const path = String(body.path || "");
+  const method = String(body.method || "GET").toUpperCase();
+  if (!path || path.startsWith("/") || path.split("/").some(part => !part || part === "." || part === "..") || /(^|\\/)\\.env/i.test(path) || /secret|credential|private.key/i.test(path)) return json({ error: "Invalid source path." }, 400);
+  if (!["GET", "PUT"].includes(method)) return json({ error: "Only GET and PUT are supported." }, 405);
+  if (method === "PUT" && (typeof body.content !== "string" || body.content.length > 1000000 || !String(body.message || "").trim())) return json({ error: "Invalid code update payload." }, 400);
+
+  const mcpResponse = await fetch(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp/mcp", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+  });
+  if (!mcpResponse.ok) return json({ error: "Agent authentication failed." }, 401);
+  const mcpData = await mcpResponse.json();
+  const requiredTool = method === "GET" ? "read_site_code" : "update_site_code";
+  if (!(mcpData?.result?.tools || []).some(tool => tool.name === requiredTool)) return json({ error: "This agent does not have permission to access source code." }, 403);
+
+  const url = "https://api.github.com/repos/KDNMGames/BookCheef/contents/" + path;
+  const githubHeaders = {
+    authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN,
+    accept: "application/vnd.github+json",
+    "x-github-api-version": "2022-11-28",
+    "user-agent": "BookCheef-AI-Agent",
+  };
+  if (method === "GET") {
+    const response = await fetch(url, { headers: githubHeaders });
+    const data = await response.json();
+    if (!response.ok) return json({ error: data.message || "GitHub read failed." }, response.status);
+    const binary = atob(String(data.content || "").replace(/\\n/g, ""));
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    return json({ path, content: new TextDecoder().decode(bytes), sha: data.sha });
+  }
+
+  const currentResponse = await fetch(url, { headers: githubHeaders });
+  const current = await currentResponse.json();
+  if (!currentResponse.ok || !current.sha) return json({ error: current.message || "File not found in GitHub." }, currentResponse.status || 404);
+  const updateResponse = await fetch(url, {
+    method: "PUT",
+    headers: { ...githubHeaders, "content-type": "application/json" },
+    body: JSON.stringify({ message: String(body.message).slice(0, 180), content: encodeBase64Utf8(body.content), sha: current.sha, branch: "main" }),
+  });
+  const updated = await updateResponse.json();
+  if (!updateResponse.ok) return json({ error: updated.message || "GitHub update failed." }, updateResponse.status);
+  return json({ path, commit: updated.commit?.html_url || null, sha: updated.content?.sha || null });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/ai/code" && request.method === "POST") return aiCodeProxy(request, env);
     if (url.pathname === "/api/content/upload" && request.method === "POST") return uploadFile(request, env);
     if (url.pathname === "/api/content/file" && request.method === "GET") return serveBookFile(request, env, url.searchParams.get("bookId") || "");
     if (url.pathname === "/api/content/submission-file" && request.method === "GET") return serveSubmissionFile(request, env, url.searchParams.get("submissionId") || "");
