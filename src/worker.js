@@ -299,19 +299,21 @@ function encodeBase64Utf8(value) {
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);
 }
+
 async function aiCodeProxy(request, env) {
   if (request.method !== "POST") return json({ error: "POST required." }, 405);
   if (!env.GITHUB_CONTENT_TOKEN || !env.SUPABASE_URL) return json({ error: "GitHub code integration is not configured." }, 503);
-  const token = (request.headers.get("authorization") || "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  const authHeader = request.headers.get("authorization") || "";
+  const token = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
   if (!token) return json({ error: "Bearer token required." }, 401);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
   const path = String(body.path || "");
   const method = String(body.method || "GET").toUpperCase();
-  if (!path || !/^[A-Za-z0-9._/-]+$/.test(path) || path.startsWith("/") || path.split("/").some(part => !part || part === "." || part === "..") || /(^|\\/)\\.env/i.test(path) || /secret|credential|private.key/i.test(path)) return json({ error: "Invalid source path." }, 400);
+  const segments = path.split("/");
+  if (!path || path.startsWith("/") || segments.some(part => !part || part === "." || part === ".." || part.toLowerCase().startsWith(".env") || /secret|credential|private[.]key/i.test(part)) || segments.some(part => !/^[A-Za-z0-9._-]+$/.test(part))) return json({ error: "Invalid source path." }, 400);
   if (!["GET", "PUT"].includes(method)) return json({ error: "Only GET and PUT are supported." }, 405);
   if (method === "PUT" && (typeof body.content !== "string" || body.content.length > 1000000 || !String(body.message || "").trim())) return json({ error: "Invalid code update payload." }, 400);
-
   const mcpResponse = await fetch(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp/mcp", {
     method: "POST",
     headers: { authorization: "Bearer " + token, "content-type": "application/json" },
@@ -321,48 +323,39 @@ async function aiCodeProxy(request, env) {
   const mcpData = await mcpResponse.json();
   const requiredTool = method === "GET" ? "read_site_code" : "update_site_code";
   if (!(mcpData?.result?.tools || []).some(tool => tool.name === requiredTool)) return json({ error: "This agent does not have permission to access source code." }, 403);
-
-  const url = "https://api.github.com/repos/KDNMGames/BookCheef/contents/" + path;
-  const githubHeaders = {
-    authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN,
-    accept: "application/vnd.github+json",
-    "x-github-api-version": "2022-11-28",
-    "user-agent": "BookCheef-AI-Agent",
-  };
+  const url = "https://api.github.com/repos/KDNMGames/BookCheef/contents/" + segments.map(encodeURIComponent).join("/");
+  const githubHeaders = { authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "BookCheef-AI-Agent" };
   if (method === "GET") {
     const response = await fetch(url, { headers: githubHeaders });
     const data = await response.json();
     if (!response.ok) return json({ error: data.message || "GitHub read failed." }, response.status);
-    const binary = atob(String(data.content || "").replace(/\\n/g, ""));
+    const binary = atob(String(data.content || "").replaceAll("\n", "").replaceAll("\r", ""));
     const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
     return json({ path, content: new TextDecoder().decode(bytes), sha: data.sha });
   }
-
   const currentResponse = await fetch(url, { headers: githubHeaders });
   const current = await currentResponse.json();
   if (!currentResponse.ok || !current.sha) return json({ error: current.message || "File not found in GitHub." }, currentResponse.status || 404);
-  const updateResponse = await fetch(url, {
-    method: "PUT",
-    headers: { ...githubHeaders, "content-type": "application/json" },
-    body: JSON.stringify({ message: String(body.message).slice(0, 180), content: encodeBase64Utf8(body.content), sha: current.sha, branch: "main" }),
-  });
+  const updateResponse = await fetch(url, { method: "PUT", headers: { ...githubHeaders, "content-type": "application/json" }, body: JSON.stringify({ message: String(body.message).slice(0, 180), content: encodeBase64Utf8(body.content), sha: current.sha, branch: "main" }) });
   const updated = await updateResponse.json();
   if (!updateResponse.ok) return json({ error: updated.message || "GitHub update failed." }, updateResponse.status);
   return json({ path, commit: updated.commit?.html_url || null, sha: updated.content?.sha || null });
 }
 
-
 async function aiBookFile(request, env) {
   if (request.method !== "POST") return json({ error: "POST required." }, 405);
   if (!env.GITHUB_CONTENT_TOKEN || !env.SUPABASE_URL) return json({ error: "Book file storage is not configured." }, 503);
-  const token = (request.headers.get("authorization") || "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  const authHeader = request.headers.get("authorization") || "";
+  const token = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
   if (!token) return json({ error: "Bearer token required." }, 401);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
   const path = String(body.path || "");
   const ext = String(body.type || "").toLowerCase();
-  const match = path.match(/^release-assets\\/[0-9a-f-]{36}\\/(\\d+)\\/[a-zA-Z0-9._-]+$/i);
-  if (!match || !["html","htm","txt","md","markdown","json"].includes(ext)) return json({ error: "Unsupported or invalid book file." }, 400);
+  const segments = path.split("/");
+  const validUuid = /^[0-9a-f-]{36}$/i.test(segments[1] || "");
+  const validAsset = /^[0-9]+$/.test(segments[2] || "");
+  if (segments.length !== 4 || segments[0] !== "release-assets" || !validUuid || !validAsset || !/^[A-Za-z0-9._-]+$/.test(segments[3] || "") || !["html","htm","txt","md","markdown","json"].includes(ext)) return json({ error: "Unsupported or invalid book file." }, 400);
   const check = await fetch(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp/mcp", {
     method: "POST",
     headers: { authorization: "Bearer " + token, "content-type": "application/json" },
@@ -371,7 +364,7 @@ async function aiBookFile(request, env) {
   if (!check.ok) return json({ error: "Agent authentication failed." }, 401);
   const mcp = await check.json();
   if (!(mcp?.result?.tools || []).some(tool => tool.name === "read_book")) return json({ error: "This agent cannot read books." }, 403);
-  const response = await fetch("https://api.github.com/repos/KDNMGames/BookCheef_DataBase/releases/assets/" + match[1], {
+  const response = await fetch("https://api.github.com/repos/KDNMGames/BookCheef_DataBase/releases/assets/" + segments[2], {
     headers: { authorization: "Bearer " + env.GITHUB_CONTENT_TOKEN, accept: "application/octet-stream", "x-github-api-version": "2022-11-28", "user-agent": "BookCheef-AI-Agent" },
   });
   if (!response.ok) return json({ error: "Unable to retrieve book file (" + response.status + ")." }, 502);
