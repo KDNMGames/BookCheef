@@ -19,9 +19,9 @@ async function sha(value:string){const bytes=new TextEncoder().encode(value);con
 function randomToken(){const b=new Uint8Array(32);crypto.getRandomValues(b);return "bcai_"+btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
 function b64url(bytes:Uint8Array){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
 async function shaB64(value:string){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return b64url(new Uint8Array(digest));}
-const functionBase=(req:Request)=>new URL(req.url).origin+"/functions/v1/bookcheef-ai-mcp";
+const functionBase=(req:Request)=>publicBase();
 const publicBase=()=>Deno.env.get("BOOKCHEEF_PUBLIC_URL")||"https://bookcheef.kdnmgamesdevelop.workers.dev";
-const mcpUrl=(req:Request,connectId:string)=>functionBase(req)+"/mcp/"+connectId;
+const mcpUrl=(req:Request,connectId:string)=>publicBase()+"/mcp/"+connectId;
 function unauthorized(metadataUrl:string){return new Response(JSON.stringify({error:"OAuth authorization required"}),{status:401,headers:{...cors,"www-authenticate":'Bearer resource_metadata="'+metadataUrl+'"'}});}
 async function oauthMetadata(req:Request,kind:string){
  const base=functionBase(req);
@@ -50,9 +50,9 @@ async function oauthAuthorize(req:Request){
  const clients=await rest("bookcheef_ai_oauth_clients?select=client_id,client_name,redirect_uris&client_id=eq."+encodeURIComponent(clientId)+"&limit=1");
  const client=clients[0];if(!client||!Array.isArray(client.redirect_uris)||!client.redirect_uris.includes(redirectUri))return reply({error:"invalid_client"},400);
  let resourceUrl:URL;try{resourceUrl=new URL(resource);}catch{return reply({error:"invalid_target"},400);}
- const prefix="/functions/v1/bookcheef-ai-mcp/mcp/";
- if(resourceUrl.origin!==u.origin||!resourceUrl.pathname.startsWith(prefix))return reply({error:"invalid_target"},400);
- const connectId=resourceUrl.pathname.slice(prefix.length).split("/")[0];
+ const prefix="/mcp/";
+ if(resourceUrl.origin!==new URL(publicBase()).origin||!resourceUrl.pathname.startsWith("/mcp/"))return reply({error:"invalid_target"},400);
+ const connectId=resourceUrl.pathname.slice("/mcp/".length).split("/")[0];
  if(!/^[0-9a-f-]{36}$/i.test(connectId))return reply({error:"invalid_target"},400);
  const agents=await rest("bookcheef_ai_agents?select=id,name,permissions,status,connect_id&connect_id=eq."+connectId+"&limit=1");const agent=agents[0];
  if(!agent||agent.status!=="active")return reply({error:"access_denied"},403);
@@ -109,7 +109,7 @@ async function adminAction(req:Request,body:any){
     if(!name) throw new Error("Укажи название агента.");
     const token=randomToken(), tokenHash=await sha(token), permissions=cleanPermissions(body.permissions);
     const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,last_used_at,connect_id",{method:"POST",headers:{"prefer":"return=representation"},body:JSON.stringify({name,token_hash:tokenHash,permissions,status:"active",created_by:user.id})});
-    return {agent:rows[0],token,endpoint:supaUrl()+"/functions/v1/bookcheef-ai-mcp/mcp/"+rows[0].connect_id};
+    return {agent:rows[0],token,endpoint:publicBase()+"/mcp/"+rows[0].connect_id};
   }
   if(body.action==="oauth.pending"){
     const requestId=String(body.request_id||"");if(!/^[0-9a-f-]{36}$/i.test(requestId))throw new Error("Некорректный запрос авторизации.");
@@ -240,7 +240,7 @@ async function mcp(req:Request){
  const url=new URL(req.url),parts=url.pathname.split("/mcp/"),connectId=parts.length>1?parts[1].split("/")[0]:"";
  const token=(req.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");
  if(!token){
-  if(connectId&&/^[0-9a-f-]{36}$/i.test(connectId))return unauthorized(functionBase(req)+"/.well-known/oauth-protected-resource/mcp/"+connectId);
+  if(connectId&&/^[0-9a-f-]{36}$/i.test(connectId))return unauthorized(publicBase()+"/.well-known/oauth-protected-resource/mcp/"+connectId);
   return reply({error:"Bearer token required"},401);
  }
  const hash=await sha(token);let agent:any=null,oauthToken:any=null;
