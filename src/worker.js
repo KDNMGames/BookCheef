@@ -373,10 +373,32 @@ async function aiBookFile(request, env) {
   return json({ path, type: ext, content: new TextDecoder().decode(bytes) });
 }
 
+async function proxyMcpRoute(request, env) {
+  if (!env.SUPABASE_URL) return json({ error: "MCP service is not configured." }, 503);
+  const incoming = new URL(request.url);
+  const target = new URL(env.SUPABASE_URL + "/functions/v1/bookcheef-ai-mcp" + incoming.pathname + incoming.search);
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.delete("cf-connecting-ip");
+  const upstream = await fetch(target.toString(), {
+    method: request.method,
+    headers,
+    body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+    redirect: "manual",
+  });
+  const responseHeaders = new Headers(upstream.headers);
+  responseHeaders.set("cache-control", "no-store");
+  return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: responseHeaders });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/ai/code" && request.method === "POST") return aiCodeProxy(request, env);
+    if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/") ||
+        url.pathname.startsWith("/oauth/") || url.pathname.startsWith("/.well-known/oauth-")) {
+      return proxyMcpRoute(request, env);
+    }
     if (url.pathname === "/api/ai/book-file" && request.method === "POST") return aiBookFile(request, env);
     if (url.pathname === "/api/content/upload" && request.method === "POST") return uploadFile(request, env);
     if (url.pathname === "/api/content/file" && request.method === "GET") return serveBookFile(request, env, url.searchParams.get("bookId") || "");
