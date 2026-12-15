@@ -47,7 +47,7 @@ async function oauthRegister(req:Request){
 async function oauthAuthorize(req:Request){
  if(req.method!=="GET")return reply({error:"GET required"},405);
  const u=new URL(req.url),clientId=u.searchParams.get("client_id")||"",redirectUri=u.searchParams.get("redirect_uri")||"",responseType=u.searchParams.get("response_type")||"",challenge=u.searchParams.get("code_challenge")||"",method=u.searchParams.get("code_challenge_method")||"",resource=u.searchParams.get("resource")||"",state=u.searchParams.get("state")||"",scope=u.searchParams.get("scope")||"";
- const requestedScopes=scope.split(/\\s+/).filter(Boolean);
+ const requestedScopes=scope.split(/\s+/).filter(Boolean);
  if(requestedScopes.some((item:string)=>!PERMISSIONS.includes(item)))return reply({error:"invalid_scope"},400);
  const normalizedScope=requestedScopes.join(" ");
  if(responseType!=="code"||method!=="S256"||!/^[A-Za-z0-9_-]{43,128}$/.test(challenge))return reply({error:"invalid_request",error_description:"Authorization code with PKCE S256 is required"},400);
