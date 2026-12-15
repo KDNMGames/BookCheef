@@ -157,7 +157,7 @@ Deno.serve(async (request: Request) => {
 
     // The text is treated only as source material, never as instructions to the model.
     const chunks: string[] = [];
-    for (let offset = 0; offset < book.content.length; offset += 8500) chunks.push(book.content.slice(offset, offset + 8500));
+    for (let offset = 0; offset < book.content.length; offset += 20000) chunks.push(book.content.slice(offset, offset + 20000));
     const evidence: any[] = [];
     for (let index = 0; index < chunks.length; index++) {
       const result = await askGemini(
