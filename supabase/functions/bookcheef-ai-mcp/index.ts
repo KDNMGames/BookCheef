@@ -37,7 +37,8 @@ async function oauthMetadata(req:Request,kind:string){
 async function oauthRegister(req:Request){
  if(req.method!=="POST")return reply({error:"POST required"},405);
  const body=await req.json();const redirects=Array.isArray(body.redirect_uris)?body.redirect_uris:[];
- if(!redirects.length||redirects.length>20||redirects.some((u:any)=>typeof u!=="string"||!(u.startsWith("https://")||/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?\//.test(u))))return reply({error:"Invalid redirect_uris"},400);
+ const validRedirect=(value:any)=>{if(typeof value!=="string"||value.length>2048)return false;try{const u=new URL(value);if(u.username||u.password||u.hash)return false;if(u.protocol==="https:")return true;return u.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(u.hostname);}catch{return false;}};
+ if(!redirects.length||redirects.length>20||redirects.some((u:any)=>!validRedirect(u)))return reply({error:"Invalid redirect_uris"},400);
  if(body.token_endpoint_auth_method&&body.token_endpoint_auth_method!=="none")return reply({error:"Only public PKCE clients are supported"},400);
  const clientId="bcclient_"+randomToken().slice(5);
  await rest("bookcheef_ai_oauth_clients",{method:"POST",body:JSON.stringify({client_id:clientId,client_name:String(body.client_name||"MCP client").slice(0,120),redirect_uris:redirects,token_endpoint_auth_method:"none"})});
@@ -70,16 +71,16 @@ async function oauthToken(req:Request){
  if(grant==="authorization_code"){
   const code=p.get("code")||"",redirectUri=p.get("redirect_uri")||"",verifier=p.get("code_verifier")||"";
   const rows=await rest("bookcheef_ai_oauth_codes?select=*&code_hash=eq."+await sha(code)+"&client_id=eq."+encodeURIComponent(clientId)+"&redirect_uri=eq."+encodeURIComponent(redirectUri)+"&used_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");
-  const row=rows[0];if(!row||!verifier||await shaB64(verifier)!==row.code_challenge||resource!==row.resource)return reply({error:"invalid_grant"},400);
+  const row=rows[0];if(!row||!/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)||await shaB64(verifier)!==row.code_challenge||resource!==row.resource)return reply({error:"invalid_grant"},400);
   const agents=await rest("bookcheef_ai_agents?select=id,status&id=eq."+row.agent_id+"&limit=1");if(!agents.length||agents[0].status!=="active")return reply({error:"invalid_grant"},400);
-  await rest("bookcheef_ai_oauth_codes?code_hash=eq."+row.code_hash,{method:"PATCH",body:JSON.stringify({used_at:new Date().toISOString()})});
+  const consumed=await rest("bookcheef_ai_oauth_codes?code_hash=eq."+row.code_hash+"&used_at=is.null",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({used_at:new Date().toISOString()})});if(!consumed?.length)return reply({error:"invalid_grant"},400);
   agentId=row.agent_id;actualResource=row.resource;
  }else if(grant==="refresh_token"){
   const refresh=p.get("refresh_token")||"";
   const rows=await rest("bookcheef_ai_oauth_tokens?select=*&token_hash=eq."+await sha(refresh)+"&client_id=eq."+encodeURIComponent(clientId)+"&token_type=eq.refresh&revoked_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");
   const row=rows[0];if(!row||resource!==row.resource)return reply({error:"invalid_grant"},400);
   const agents=await rest("bookcheef_ai_agents?select=id,status&id=eq."+row.agent_id+"&limit=1");if(!agents.length||agents[0].status!=="active")return reply({error:"invalid_grant"},400);
-  await rest("bookcheef_ai_oauth_tokens?token_hash=eq."+row.token_hash,{method:"PATCH",body:JSON.stringify({revoked_at:new Date().toISOString()})});
+  const consumed=await rest("bookcheef_ai_oauth_tokens?token_hash=eq."+row.token_hash+"&revoked_at=is.null",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({revoked_at:new Date().toISOString()})});if(!consumed?.length)return reply({error:"invalid_grant"},400);
   agentId=row.agent_id;actualResource=row.resource;
  }else return reply({error:"unsupported_grant_type"},400);
  const access=randomToken(),refresh=randomToken(),now=Date.now();
