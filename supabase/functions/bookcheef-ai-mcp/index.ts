@@ -186,14 +186,14 @@ const toolDefs:any[]=[
 function allowed(agent:any,p:string|string[]|null){return p===null||(Array.isArray(p)?p:[p]).every(k=>agent.permissions?.[k]===true);}
 function toolList(agent:any){return toolDefs.filter(t=>allowed(agent,t.permission)).map(({name,description,inputSchema})=>({name,description,inputSchema}));}
 async function log(agent:any,action:string,type?:string,id?:string,details:any={}){await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:agent.id,action,resource_type:type||null,resource_id:id||null,details})});}
-async function githubFile(agentToken:string,path:string,method="GET",content?:string,message?:string){
+async function githubFile(agentToken:string,path:string,method="GET",content?:string,message?:string,connectId?:string){
   const workerUrl=Deno.env.get("BOOKCHEEF_WORKER_URL")||"https://bookcheef.kdnmgamesdevelop.workers.dev";
-  const response=await fetch(workerUrl+"/api/ai/code",{method:"POST",headers:{authorization:"Bearer "+agentToken,"content-type":"application/json"},body:JSON.stringify({path,method,content,message})});
+  const response=await fetch(workerUrl+"/api/ai/code",{method:"POST",headers:{authorization:"Bearer "+agentToken,"content-type":"application/json"},body:JSON.stringify({path,method,content,message,connectId})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Worker code gateway failed.");return data;
 }
-async function githubBookFile(agentToken:string,path:string,type:string){
+async function githubBookFile(agentToken:string,path:string,type:string,connectId?:string){
  const workerUrl=Deno.env.get("BOOKCHEEF_WORKER_URL")||"https://bookcheef.kdnmgamesdevelop.workers.dev";
- const response=await fetch(workerUrl+"/api/ai/book-file",{method:"POST",headers:{authorization:"Bearer "+agentToken,"content-type":"application/json"},body:JSON.stringify({path,type})});
+ const response=await fetch(workerUrl+"/api/ai/book-file",{method:"POST",headers:{authorization:"Bearer "+agentToken,"content-type":"application/json"},body:JSON.stringify({path,type,connectId})});
  const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to read stored book file.");return data.content||"";
 }
 async function callTool(agent:any,name:string,args:any,agentToken:string){
@@ -206,7 +206,7 @@ async function callTool(agent:any,name:string,args:any,agentToken:string){
    const rows=await rest(path);const q=String(args.query||"").toLocaleLowerCase();result=q?rows.filter((b:any)=>[b.title,b.author,b.category,b.genre,...(b.search_tags||[])].join(" ").toLocaleLowerCase().includes(q)):rows;
  } else if(name==="read_book"){
    if(!/^[0-9a-f-]{36}$/i.test(args.book_id||""))throw new Error("Некорректный ID книги.");
-   const rows=await rest("books?select=id,title,category,description,cover_url,author,age,genre,series,is_free,price,book_content,book_file_url,book_file_name,book_file_type,interactive_content,is_interactive,reader_questions,book_file_path,is_hidden,search_tags,book_file_storage,book_file_size,subgenre,classification_tags,classification_summary,classification_reason,classification_confidence,similar_book_ids,classification_status,classification_version,classification_updated_at,created_at,views&id=eq."+args.book_id+"&limit=1");if(!rows.length)throw new Error("Книга не найдена.");result=rows[0];if(!result.book_content&&result.book_file_storage==="github"&&result.book_file_path){result.book_content=await githubBookFile(agentToken,result.book_file_path,result.book_file_type||"");}
+   const rows=await rest("books?select=id,title,category,description,cover_url,author,age,genre,series,is_free,price,book_content,book_file_url,book_file_name,book_file_type,interactive_content,is_interactive,reader_questions,book_file_path,is_hidden,search_tags,book_file_storage,book_file_size,subgenre,classification_tags,classification_summary,classification_reason,classification_confidence,similar_book_ids,classification_status,classification_version,classification_updated_at,created_at,views&id=eq."+args.book_id+"&limit=1");if(!rows.length)throw new Error("Книга не найдена.");result=rows[0];if(!result.book_content&&result.book_file_storage==="github"&&result.book_file_path){result.book_content=await githubBookFile(agentToken,result.book_file_path,result.book_file_type||"",agent.connect_id);}
  } else if(name==="read_book_reviews"){
    if(!/^[0-9a-f-]{36}$/i.test(args.book_id||""))throw new Error("Некорректный ID книги.");const rows=await rest("book_reviews?select=book_id,author_name,body,rating,created_at,parent_id,moderation_status&book_id=eq."+args.book_id+"&order=created_at.desc&limit=500");result=rows;
  } else if(name==="list_authors"){
@@ -231,8 +231,8 @@ async function callTool(agent:any,name:string,args:any,agentToken:string){
    result=await rest("author_profiles?author_name=eq."+encodeURIComponent(args.author_name)+"&select=author_name,bio,style,genres,themes,audience,photo_url,is_public",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({...changes,updated_at:new Date().toISOString()})});await log(agent,"author.updated","author",args.author_name,{fields:Object.keys(changes)});
  } else if(name==="read_site_settings"){result=await rest("site_settings?select=id,data&order=id.asc&limit=1");}
  else if(name==="update_site_settings"){if(!args.data||typeof args.data!=="object"||Array.isArray(args.data))throw new Error("Некорректные настройки.");const current=await rest("site_settings?select=id&order=id.asc&limit=1");if(!current.length)throw new Error("Настройки сайта не найдены.");result=await rest("site_settings?id=eq."+current[0].id+"&select=id,data",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({data:args.data})});await log(agent,"site.settings.updated","site","settings");}
- else if(name==="read_site_code"){result=await githubFile(agentToken,args.path);}
- else if(name==="update_site_code"){result=await githubFile(agentToken,args.path,"PUT",args.content,args.message);await log(agent,"site.code.updated","file",args.path,{message:args.message});}
+ else if(name==="read_site_code"){result=await githubFile(agentToken,args.path,"GET",undefined,undefined,agent.connect_id);}
+ else if(name==="update_site_code"){result=await githubFile(agentToken,args.path,"PUT",args.content,args.message,agent.connect_id);await log(agent,"site.code.updated","file",args.path,{message:args.message});}
  await log(agent,"tool."+name,name==="read_book"||name==="update_book"?"book":"tool",args.book_id||args.path||null);
  return result;
 }
