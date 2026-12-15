@@ -1,0 +1,98 @@
+{
+  "record_status": "rights_unverified_for_publication",
+  "checked_at": "2026-12-15",
+  "work": {
+    "title": "Жёлтые обои",
+    "original_title": "The Yellow Wall-Paper",
+    "author": "Charlotte Perkins Gilman (Charlotte Perkins Stetson at first publication)",
+    "lifespan": "1860-07-03—1935-08-17",
+    "country": "United States",
+    "first_publication": "January 1892, The New England Magazine, vol. V, no. 5, pp. 647–656",
+    "language": "English"
+  },
+  "elements": [
+    {
+      "element": "original literary work",
+      "creator": "Charlotte Perkins Gilman",
+      "first_publication": 1892,
+      "author_death": "1935-08-17",
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/nlmcatalog/101504878",
+        "https://archives.lib.purdue.edu/agents/people/2732"
+      ],
+      "legal_sources": [
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006L0116",
+        "https://www.copyright.gov/what-is-copyright/",
+        "https://rospatent.gov.ru/content/uploadfiles/1/Civil%20Code%20of%20the%20RussianFederation_current%20wording%2021-04-2025.pdf"
+      ],
+      "rights_basis": "Public domain term expired under ordinary life+70 calculation in EU and Russia by 31 December 2005; first published 1892 and within US pre-1931 public-domain status.",
+      "commercial_reuse": "Supported for original work in these examined jurisdictions, subject to jurisdiction-specific transitional/exceptions review. Does not clear any later edition additions, translation, cover, illustrations or scan.",
+      "status": "public_domain_supported_subject_to_final_review"
+    },
+    {
+      "element": "1892 source edition / scan",
+      "creator": "New England Magazine; first publication metadata catalogued by US National Library of Medicine",
+      "edition_country": "United States",
+      "edition_date": "1892-01",
+      "source_page": "https://www.ncbi.nlm.nih.gov/nlmcatalog/101504878",
+      "direct_file": null,
+      "license": "No separate explicit license for a particular digital scan verified",
+      "status": "rights_unverified_as_digital_file"
+    },
+    {
+      "element": "University of Virginia transcription",
+      "creator": "University of Virginia Literature in Context; transcription/correction/markup by university staff",
+      "source_page": "https://anthology.lib.virginia.edu/work/Gilman/gilman-yellow",
+      "source_basis": "The site states the transcription derives from a Project Gutenberg digital version checked against a Newberry Library scan of the New England Magazine.",
+      "license": "No explicit commercial reuse license for transcription/editorial additions verified",
+      "status": "not_cleared_as_copying_source"
+    },
+    {
+      "element": "Wikisource 1901 reprint transcription",
+      "creator": "Small, Maynard & Company edition; text originally by Gilman; cover design credited to E. B. Bird",
+      "source_page": "https://en.wikisource.org/wiki/The_Yellow_Wall_Paper",
+      "edition_date": 1901,
+      "notices": "The page displays copyright notices dated 1892 and 1899 and a separate cover-design credit.",
+      "status": "not_cleared_for_cover_or_editorial_matter"
+    },
+    {
+      "element": "new Russian translation",
+      "creator": "Not yet created",
+      "license": "Will be a new BookCheef translation only after original-text clearance; no third-party translation will be used",
+      "status": "not_prepared"
+    },
+    {
+      "element": "cover image",
+      "creator": null,
+      "source_page": null,
+      "license": null,
+      "status": "rights_unverified_not_selected",
+      "reason": "No image chosen; external AI generation was not called because free plan and quota could not be verified."
+    },
+    {
+      "element": "periodical illustrations by Jo H. Hatfield",
+      "creator": "Jo H. Hatfield",
+      "source_page": "https://www.ncbi.nlm.nih.gov/nlmcatalog/101504878",
+      "license": null,
+      "status": "not_selected_rights_unverified"
+    }
+  ],
+  "attribution_plan": "Charlotte Perkins Gilman, “The Yellow Wall-Paper” (first published January 1892, The New England Magazine, vol. V, no. 5, pp. 647–656). Russian translation: to be newly prepared for BookCheef and credited to its translator after completion. No attribution to a third-party translator or illustrator until rights and identity are verified.",
+  "image_generation": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "requests_made": 0,
+    "images_created": 0,
+    "free_quota_before": "unknown",
+    "free_quota_after": "unknown",
+    "cost_usd": 0,
+    "decision": "Not called; free plan and remaining daily quota could not be verified through available read-only account access."
+  },
+  "publication": {
+    "status": "prepared_not_published",
+    "supabase_insert": false,
+    "supabase_id": null,
+    "publication_key": null,
+    "public_url": null
+  }
+}
