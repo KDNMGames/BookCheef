@@ -97,7 +97,7 @@ function extractImageUrls(value){
  return [...new Set(found)];
 }
 function renderTextWithImages(value,notes=[],style={},onFootnoteOpen){
- const source=String(value??''),pattern=/!\[([^\]]*)\]\(((?:https?:\/\/[^\s)]+)|(?:data:image\/[^;)\s]+;base64,[A-Za-z0-9+/=\s]+))\)|data:image\/[^;)\s]+;base64,[A-Za-z0-9+/=\s]+|https?:\/\/[^\s<>"']+/gi;
+ const source=String(value??''),pattern=/!\[([^\]]*)\]\(((?:https?:\/\/[^\s)]+)|(?:data:image\/[^;)\s]+;base64,[A-Za-z0-9+/=\s]+))\)|https?:\/\/[^\s<>"']+/gi;
  const result=[];let last=0,match,index=0;
  while((match=pattern.exec(source))!==null){
   const markdown=match[1]!==undefined,raw=markdown?match[2]:match[0];
