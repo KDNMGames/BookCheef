@@ -79,6 +79,15 @@ function isImageUrl(value){
  try{const url=new URL(String(value).trim());if(!/^https?:$/.test(url.protocol))return false;return /\.(?:png|jpe?g|webp|gif|bmp|avif|svg)$/i.test(url.pathname)||/\/storage\/v1\/object\/(?:public|sign)\/gallery\//i.test(url.pathname)||/[?&](?:fm|format)=(?:png|jpe?g|webp|gif|avif|auto)/i.test(url.search);}
  catch{return false;}
 }
+function normalizeInlineImageDataUri(value){
+ const match=String(value||'').trim().match(/^data:image\/(png|jpe?g|webp|gif);base64,([\s\S]+)$/i);
+ if(!match)return null;
+ const mime=match[1].toLowerCase()==='jpg'?'jpeg':match[1].toLowerCase();
+ const encoded=match[2].replace(/\s+/g,'');
+ // До 6 МиБ исходных данных на одно встроенное изображение; SVG намеренно запрещён.
+ if(encoded.length>8*1024*1024||encoded.length<4||encoded.length%4!==0||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))return null;
+ return 'data:image/'+mime+';base64,'+encoded;
+}
 function extractImageUrls(value){
  const source=String(value||''),found=[];
  const markdown=/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g;let match;
@@ -88,20 +97,25 @@ function extractImageUrls(value){
  return [...new Set(found)];
 }
 function renderTextWithImages(value,notes=[],style={},onFootnoteOpen){
- const source=String(value??''),pattern=/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<>"']+/g;
+ const source=String(value??''),pattern=/!\[([^\]]*)\]\(((?:https?:\/\/[^\s)]+)|(?:data:image\/[^;)\s]+;base64,[A-Za-z0-9+/=\s]+))\)|data:image\/[^;)\s]+;base64,[A-Za-z0-9+/=\s]+|https?:\/\/[^\s<>"']+/gi;
  const result=[];let last=0,match,index=0;
  while((match=pattern.exec(source))!==null){
-  const markdown=Boolean(match[1]!==undefined),url=(markdown?match[2]:match[0]).replace(/[.,!?;:]+$/,'');
-  if(!markdown&&!isImageUrl(url))continue;
+  const markdown=match[1]!==undefined,raw=markdown?match[2]:match[0];
+  const isInline=String(raw).toLowerCase().startsWith('data:image/');
+  const url=isInline?normalizeInlineImageDataUri(raw):String(raw).replace(/[.,!?;:]+$/,'');
+  if(!isInline&&!markdown&&!isImageUrl(url))continue;
   if(match.index>last)result.push(<p key={'text-'+index++}>{renderFootnotedText(source.slice(last,match.index),notes,style,onFootnoteOpen)}</p>);
   const alt=markdown?(match[1]||'Иллюстрация'):'Иллюстрация';
-  result.push(<figure className="reader-figure chapter-illustration" key={'image-'+index++}><SafeImage src={url} alt={alt}/>{markdown&&match[1]&&<figcaption>{match[1]}</figcaption>}</figure>);
+  if(isInline&&!url){
+   result.push(<div className="inline-image-error" role="note" key={'image-error-'+index++}>Иллюстрация не отображается: неподдерживаемый формат или размер больше 6 МБ.</div>);
+  }else{
+   result.push(<figure className="reader-figure chapter-illustration" key={'image-'+index++}><SafeImage src={url} alt={alt}/>{markdown&&match[1]&&<figcaption>{match[1]}</figcaption>}</figure>);
+  }
   last=match.index+match[0].length;
  }
  if(last<source.length)result.push(<p key={'text-'+index++}>{renderFootnotedText(source.slice(last),notes,style,onFootnoteOpen)}</p>);
  return result.length?result:<p>{renderFootnotedText(source,notes,style,onFootnoteOpen)}</p>;
 }
-
 const sampleInteractive={start:'start',nodes:[{id:'start',text:'Начало истории. Выбери путь.',choices:[{label:'В лес',target:'forest',buttonColor:'#563b78',textColor:'#ffffff'},{label:'В дом',target:'house',buttonColor:'#b88b42',textColor:'#17120b'}]},{id:'forest',text:'Ты вошёл в лес. Конец ветки.',choices:[]},{id:'house',text:'Ты вошёл в дом. Конец ветки.',choices:[]}]};
 function InteractiveReader({data,footnotes=[],footnoteStyle={},onFootnoteOpen,initialNodeId,onProgress}) {
   const nodes=Array.isArray(data?.nodes)?data.nodes:[];
