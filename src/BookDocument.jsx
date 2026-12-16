@@ -8,12 +8,23 @@ function sanitizeBookText(value){
     ALLOWED_TAGS:['nav','h2','h3','p','ol','li','a','figure','img','figcaption','strong','em','br'],
     ALLOWED_ATTR:['id','class','href','src','alt','width','height','loading','decoding','target','rel'],
     ALLOW_DATA_ATTR:false,
-    ALLOWED_URI_REGEXP:/^(?:#|https?:|mailto:|tel:)/i,
+    ALLOWED_URI_REGEXP:/^(?:#|https?:|mailto:|tel:|data:image\/(?:png|jpeg|jpg|gif|webp);base64,)/i,
   });
   for(const image of fragment.querySelectorAll('img')){
-    if(!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/i.test(image.getAttribute('src')||''))image.removeAttribute('src');
+    const src=image.getAttribute('src')||'';
+    const safe=normalizeDocumentInlineImage(src);
+    if(!safe)image.removeAttribute('src');
+    else image.setAttribute('src',safe);
   }
   const wrapper=document.createElement('div');wrapper.append(fragment);for(const link of wrapper.querySelectorAll('a[href]')){if(/^(https?:|mailto:|tel:)/i.test(link.getAttribute('href')||'')){link.setAttribute('target','_blank');link.setAttribute('rel','noopener noreferrer');}}return wrapper.innerHTML;
+}
+function normalizeDocumentInlineImage(value){
+  const match=String(value||'').trim().match(/^data:image\/(png|jpeg|jpg|gif|webp);base64,([\s\S]+)$/i);
+  if(!match)return null;
+  const mime=match[1].toLowerCase()==='jpg'?'jpeg':match[1].toLowerCase();
+  const encoded=match[2].replace(/\s+/g,'');
+  if(encoded.length>8*1024*1024||encoded.length<4||encoded.length%4!==0||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))return null;
+  return 'data:image/'+mime+';base64,'+encoded;
 }
 function prepareBookHtml(value){
   const wrapper=document.createElement('div');wrapper.innerHTML=value;
@@ -46,11 +57,23 @@ function normalizeDocumentText(value){
   for(const line of lines){const trimmed=line.trim(),heading=trimmed.match(/^#{1,6}\s+(.+)$/);if(heading){const key=heading[1].trim().replace(/\s+/g,' ').toLocaleLowerCase('ru');if(key===lastHeading)continue;lastHeading=key;out.push(trimmed);}else{if(trimmed)lastHeading='';out.push(line);}}
   return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
+function renderDocumentInline(value){
+  const source=String(value??''),pattern=/!\[([^\]]*)\]\((data:image\/[^;)\s]+;base64,[A-Za-z0-9+/=\s]+)\)/gi;
+  const result=[];let last=0,match,index=0;
+  while((match=pattern.exec(source))!==null){
+    if(match.index>last)result.push(...renderTextLinks(source.slice(last,match.index)));
+    const src=normalizeDocumentInlineImage(match[2]),alt=match[1]||'Иллюстрация';
+    result.push(src?<figure className="reader-figure chapter-illustration" key={'document-image-'+index}><img src={src} alt={alt} loading="lazy" decoding="async"/>{match[1]&&<figcaption>{match[1]}</figcaption>}</figure>:<span className="inline-image-error" key={'document-image-error-'+index}>Иллюстрация не поддерживается или превышает допустимый размер.</span>);
+    index++;last=match.index+match[0].length;
+  }
+  if(last<source.length)result.push(...renderTextLinks(source.slice(last)));
+  return result;
+}
 function renderDocumentText(value){
   return normalizeDocumentText(value).split(/\n\s*\n/).filter(block=>block.trim()).map((block,i)=>{
     const raw=block.trim(),heading=raw.match(/^(#{1,3})\s+(.+)$/);
     if(heading){const Tag=heading[1].length===1?'h1':heading[1].length===2?'h2':'h3';return <Tag className={'reader-chapter-heading reader-chapter-level-'+heading[1].length} key={i}>{renderTextLinks(heading[2])}</Tag>;}
-    return <p key={i}>{renderTextLinks(raw.replace(/\n/g,' '))}</p>;
+    return <React.Fragment key={i}>{renderDocumentInline(raw.replace(/\n/g,' '))}</React.Fragment>;
   });
 }
 function handleImageError(event){
