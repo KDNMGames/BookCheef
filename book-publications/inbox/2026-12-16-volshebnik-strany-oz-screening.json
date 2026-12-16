@@ -1,0 +1,89 @@
+{
+  "status": "prepared_not_published",
+  "checked_at": "2026-12-16",
+  "candidate": {
+    "title": "Волшебник страны Оз",
+    "original_title": "The Wonderful Wizard of Oz",
+    "author": "Лаймен Фрэнк Баум (L. Frank Baum; 1856-05-15—1919-05-06)",
+    "illustrator": "Уильям Уоллес Денслоу (W. W. Denslow; 1856—1915)",
+    "country": "США",
+    "first_edition": "Chicago; New York: Geo. M. Hill Co., 1900; copyright notice 1899",
+    "format": "полноформатная иллюстрированная детская повесть / сказочная приключенческая проза",
+    "target_age": "8+ (предварительно; требуется редакционная оценка)",
+    "original_language": "английский",
+    "planned_structure": "24 главы согласно оглавлению первого издания; структуру и заголовки сверить по полному скану",
+    "russian_translation": "не подготовлен; требуется самостоятельный полный перевод непосредственно с оригинального издания",
+    "illustration_plan": "Использовать только иллюстрации и титульный лист из конкретного издания 1900 года, если по каждому выбранному листу подтверждается статус Public Domain и источник цифровой копии. Не использовать материалы фильма 1939 года, поздние обложки или поздние иллюстрации.",
+    "duplicate_check": {
+      "status": "no_match_in_initial_supabase_query",
+      "query": "public.books title matching 'Волшебник страны Оз' / 'The Wonderful Wizard of Oz'; author matching Baum / Баум",
+      "result": "Запрос вернул пустой набор. Перед публикацией повторить расширенный поиск по альтернативным названиям, серии, автору, языку и изданию."
+    }
+  },
+  "legal_screening": {
+    "original_work": {
+      "status": "public_domain_supported_subject_to_jurisdictional_final_review",
+      "first_edition_record": "https://www.loc.gov/item/03032405/",
+      "direct_scan_record": "https://www.loc.gov/resource/rbc0001.2006gen32405/",
+      "bibliographic_facts": "Library of Congress identifies the 1900 Chicago/New York edition, copyright notice 1899, author L. Frank Baum (1856–1919), illustrator W. W. Denslow (1856–1915).",
+      "term_basis": "Baum died in 1919; Denslow died in 1915. Ordinary life+70 terms have expired in EU/EEA and Russia, subject to checking transitional rules and the precise co-authorship/illustration treatment. The 1900 publication is also within the US pre-1931 public-domain period.",
+      "commercial_reuse_basis": "The Library of Congress item page explicitly labels Children's Book Selections as public domain and free to use and reuse. This supports reuse of the described digitized item, not unrelated later editions or film-derived materials.",
+      "sources": [
+        "https://www.loc.gov/item/03032405/",
+        "https://www.loc.gov/resource/rbc0001.2006gen32405/",
+        "https://www.loc.gov/exhibits/oz/ozsect1.html",
+        "https://academic.oup.com/american-national-biography/reference/63042/reference-article-abstract/570895161",
+        "https://www.simonandschuster.com/authors/L-Frank-Baum/1569463",
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006L0116",
+        "https://rospatent.gov.ru/content/uploadfiles/1/Civil%20Code%20of%20the%20RussianFederation_current%20wording%2021-04-2025.pdf"
+      ],
+      "status_note": "The underlying work and the specific Library of Congress digitized edition have unusually strong public-domain evidence. Final legal review is still required for the site's international distribution and the specific use of each scanned leaf."
+    },
+    "illustrations": {
+      "status": "source_identified_individual_leaf_inventory_pending",
+      "artist": "W. W. Denslow",
+      "edition": "1900 first edition",
+      "source": "https://www.loc.gov/resource/rbc0001.2006gen32405/",
+      "rights_access": "https://www.loc.gov/item/03032405/",
+      "rights_statement": "Library of Congress states that Children's Book Selections are in the public domain and free to use and reuse.",
+      "corroboration": "Public Domain Review's collection describes the underlying work rights as PD Worldwide and digital copy rights as No Additional Rights, while noting that its labels are guidance.",
+      "corroboration_url": "https://publicdomainreview.org/collection/w-w-denslow-illustrations-wonderful-wizard-of-oz-1900/",
+      "attribution": "W. W. Denslow, illustrations for The Wonderful Wizard of Oz (1900); source: Library of Congress, Rare Book and Special Collections Division.",
+      "required_before_publication": "Inventory every image actually used; record its exact LOC item/page URL, creator, source, resolution and order. Do not treat the whole book's general record as a substitute for checking each selected file."
+    },
+    "translation": {
+      "status": "not_created",
+      "basis": "A new Russian translation can be prepared from the verified original once the underlying rights are cleared for adaptation in the target jurisdictions.",
+      "attribution": "Перевод на русский язык: новый перевод для BookCheef; translator credit and change notice to be added after completion.",
+      "restrictions": "Do not reuse a modern published Russian translation without its separate commercial license."
+    },
+    "excluded_materials": [
+      "1939 film imagery, characters/costumes or promotional art",
+      "Later editions, later cover designs and modern editorial additions",
+      "Any image whose exact 1900-edition source page and rights status have not been checked"
+    ]
+  },
+  "editorial_status": {
+    "complete_text": false,
+    "russian_translation_complete": false,
+    "chapter_validation": false,
+    "cover_selected": false,
+    "image_leaf_inventory_complete": false,
+    "importer_json_validated": false,
+    "publication_ready": false,
+    "blockers": [
+      "Full original text must be transcribed/checked against the LOC first-edition scan.",
+      "A complete, faithful Russian translation of all chapters is not yet prepared.",
+      "Each selected illustration/title-page leaf must be individually inventoried and tied to the LOC rights statement.",
+      "A cover must be selected from a cleared 1900 illustration leaf; no cover URL is approved yet."
+    ]
+  },
+  "publication": {
+    "status": "prepared_not_published",
+    "supabase_insert_performed": false,
+    "supabase_id": null,
+    "publication_key": null,
+    "public_book_url": null,
+    "site_verified": false
+  }
+}

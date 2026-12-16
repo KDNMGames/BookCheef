@@ -1,0 +1,87 @@
+{
+  "record_status": "rights_partially_verified_not_cleared_for_publication",
+  "checked_at": "2026-12-16",
+  "work": "The Wonderful Wizard of Oz / Волшебник страны Оз",
+  "creators": [
+    {
+      "role": "author",
+      "name": "L. Frank Baum",
+      "lifespan": "1856-05-15—1919-05-06",
+      "country": "United States"
+    },
+    {
+      "role": "illustrator",
+      "name": "W. W. Denslow",
+      "lifespan": "1856—1915",
+      "country": "United States"
+    }
+  ],
+  "edition": {
+    "publisher": "Geo. M. Hill Co.",
+    "place": "Chicago; New York, USA",
+    "date": 1900,
+    "copyright_notice": 1899,
+    "loc_record": "https://www.loc.gov/item/03032405/",
+    "loc_scan": "https://www.loc.gov/resource/rbc0001.2006gen32405/",
+    "loc_rights_statement": "Children's Book Selections are in the public domain and are free to use and reuse.",
+    "commercial_reuse_reason": "The Library of Congress provides an explicit public-domain/free-to-use-and-reuse rights statement for this collection. The 1900 source edition is identified on the item record. This does not extend to later adaptations or third-party materials."
+  },
+  "elements": [
+    {
+      "element": "underlying literary work",
+      "creator": "L. Frank Baum",
+      "first_publication": 1900,
+      "death_date": "1919-05-06",
+      "jurisdictions": {
+        "EU_EEA": "Ordinary life+70 term expired, subject to final review of transitional rules and co-authorship details.",
+        "Russia": "Ordinary life+70 term expired, subject to final review of applicable statutory exceptions and transition rules.",
+        "US": "First published in 1900; within the pre-1931 public-domain category."
+      },
+      "sources": [
+        "https://www.loc.gov/item/03032405/",
+        "https://academic.oup.com/american-national-biography/reference/63042/reference-article-abstract/570895161",
+        "https://www.simonandschuster.com/authors/L-Frank-Baum/1569463",
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006L0116",
+        "https://www.copyright.gov/what-is-copyright/"
+      ],
+      "status": "public_domain_supported_subject_to_final_legal_review"
+    },
+    {
+      "element": "first-edition illustrations",
+      "creator": "W. W. Denslow",
+      "edition": "1900",
+      "source": "https://www.loc.gov/resource/rbc0001.2006gen32405/",
+      "rights_source": "https://www.loc.gov/item/03032405/",
+      "corroboration": "https://publicdomainreview.org/collection/w-w-denslow-illustrations-wonderful-wizard-of-oz-1900/",
+      "attribution": "W. W. Denslow, illustrations for The Wonderful Wizard of Oz (1900); Library of Congress, Rare Book and Special Collections Division.",
+      "status": "rights_basis_supported_for_LOC_collection_but_each_used_leaf_not_yet_inventoried"
+    },
+    {
+      "element": "specific scan and digital files",
+      "provider": "Library of Congress",
+      "source": "https://www.loc.gov/item/03032405/",
+      "rights": "Public domain; free to use and reuse per LOC Children's Book Selections statement.",
+      "direct_file_urls": "not yet extracted or checked",
+      "status": "edition-level rights statement found; individual file URLs and leaf inventory pending"
+    },
+    {
+      "element": "new Russian translation",
+      "creator": "to be prepared for BookCheef",
+      "status": "not_created",
+      "rights_basis": "To be independently translated from the cleared original; record translator and adaptation notice when completed."
+    },
+    {
+      "element": "cover",
+      "status": "not_selected",
+      "rights_basis": "Candidate source is an original 1900 Denslow illustration from the LOC digitized edition; exact leaf and direct image file must be verified before use."
+    }
+  ],
+  "attribution_plan": "Лаймен Фрэнк Баум. «Волшебник страны Оз». Оригинал: The Wonderful Wizard of Oz, Geo. M. Hill Co., 1900. Иллюстрации: W. W. Denslow. Источник цифрового экземпляра: Library of Congress, Rare Book and Special Collections Division. Новый перевод на русский язык для BookCheef (указать переводчика после завершения). Изменения: перевод и форматирование; без изменения сюжета.",
+  "exclusions": [
+    "No 1939 MGM film stills, costumes, promotional imagery or later adaptations.",
+    "No modern Russian translation unless separately commercially licensed.",
+    "No later cover or editorial material from later editions.",
+    "No image URL until the exact Library of Congress leaf and downloadable file are verified."
+  ],
+  "final_status": "rights_unverified_for_publication_until_translation_and_asset_inventory_complete"
+}
