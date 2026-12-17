@@ -1,4 +1,3 @@
-
 name: Deploy BookCheef
 # Audiobook workflow activation trigger
 # Audio generation dispatch follow-up
@@ -71,8 +70,7 @@ jobs:
           mkdir -p public
           cd browser-extension
           zip -r ../public/litosfera-bridge.zip .
-          cd ..
-          makensis browser-extension/installer.nsi
+          makensis installer.nsi
 
       - name: Install dependencies
         run: npm install
