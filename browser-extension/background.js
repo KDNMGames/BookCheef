@@ -13,7 +13,7 @@ chrome.contextMenus.onClicked.addListener(async(info)=>{
   try{
    const r=await fetch(info.srcUrl,{credentials:"include"});if(!r.ok)throw new Error("Не удалось получить изображение ("+r.status+").");
    const blob=await r.blob();if(!/^image\\/(png|jpeg|webp|gif)$/i.test(blob.type))throw new Error("Неподдерживаемый формат: "+blob.type);
-   if(blob.size>10*1024*1024)throw new Error("Изображение больше 10 МБ.");
+   if(blob.size>6*1024*1024)throw new Error("Изображение больше 6 МБ.");
    const dataUrl=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(blob);});
    const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"}[blob.type];
    await chrome.storage.local.set({capturedImage:{dataUrl:dataUrl,mimeType:blob.type,fileName:"chatgpt-image."+ext},capturedAt:Date.now()});chrome.action.openPopup().catch(()=>{});
