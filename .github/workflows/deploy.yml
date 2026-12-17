@@ -64,11 +64,15 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Package Litosfera Bridge for direct site download
+      - name: Build Litosfera Bridge Windows installer
         run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis zip
           mkdir -p public
           cd browser-extension
           zip -r ../public/litosfera-bridge.zip .
+          cd ..
+          makensis browser-extension/installer.nsi
 
       - name: Install dependencies
         run: npm install
