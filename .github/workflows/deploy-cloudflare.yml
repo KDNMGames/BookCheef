@@ -26,6 +26,12 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Package Litosfera Bridge for direct site download
+        run: |
+          mkdir -p public
+          cd browser-extension
+          zip -r ../public/litosfera-bridge.zip .
+
       - name: Install dependencies
         run: npm install
 
