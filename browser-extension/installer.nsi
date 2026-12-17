@@ -12,7 +12,6 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
 !define MUI_ABORTWARNING
-!define MUI_ICON "browser-extension\\icon.ico"
 !define MUI_FINISHPAGE_TITLE "Litosfera Bridge установлен"
 !define MUI_FINISHPAGE_TEXT "Файлы расширения сохранены в:\r\n$LOCALAPPDATA\\LitosferaBridge\r\n\r\nОткроется страница расширений браузера. Включи режим разработчика и нажми «Загрузить распакованное расширение», затем выбери эту папку."
 !define MUI_FINISHPAGE_RUN
