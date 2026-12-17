@@ -6,7 +6,7 @@ Unicode true
 !define APP_DIR "$LOCALAPPDATA\\LitosferaBridge"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "public/LitosferaBridge-Setup.exe"
+OutFile "../public/LitosferaBridge-Setup.exe"
 InstallDir "${APP_DIR}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -30,7 +30,13 @@ FunctionEnd
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File /r "browser-extension/*"
+  File "manifest.json"
+  File "background.js"
+  File "content.js"
+  File "popup.html"
+  File "popup.css"
+  File "popup.js"
+  File "README.md"
   CreateDirectory "$SMPROGRAMS\\Litosfera Bridge"
   CreateShortcut "$SMPROGRAMS\\Litosfera Bridge\\Папка расширения.lnk" "$INSTDIR"
   WriteUninstaller "$INSTDIR\\Uninstall.exe"
