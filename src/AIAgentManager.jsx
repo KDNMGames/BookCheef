@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {Bot,Plus,RefreshCw,Copy,ShieldCheck,Trash2,Save,Activity,KeyRound,AlertTriangle,ChevronDown,ChevronUp} from 'lucide-react';
+import {Bot,Plus,RefreshCw,Copy,ShieldCheck,Trash2,Save,Activity,KeyRound,AlertTriangle,ChevronDown,ChevronUp,Download} from 'lucide-react';
 
 const keys=[
  ['catalog_read','Читать все книги каталога'],['reviews_read','Читать отзывы и оценки читателей'],['authors_read','Просматривать всех авторов'],['books_create','Создавать книги'],['books_publish','Публиковать без модерации'],['books_update','Редактировать любые книги'],['authors_manage','Редактировать профили авторов'],['site_manage','Управлять настройками сайта'],['site_code_read','Читать исходный код сайта'],['site_code_write','Изменять исходный код и публиковать изменения']
@@ -8,6 +8,7 @@ const blankPermissions=()=>Object.fromEntries(keys.map(([k])=>[k,false]));
 function permissionsForLevel(level){const p=blankPermissions();if(level>=1){p.catalog_read=true;p.reviews_read=true;p.authors_read=true;}if(level>=2){p.books_update=true;p.authors_manage=true;}if(level>=3){p.books_create=true;p.books_publish=true;}if(level>=4)p.site_manage=true;if(level>=5){p.site_code_read=true;p.site_code_write=true;}return p;}
 function levelFor(p){if(p.site_code_read&&p.site_code_write)return 5;if(p.site_manage)return 4;if(p.books_create&&p.books_publish)return 3;if(p.books_update||p.authors_manage)return 2;if(p.catalog_read||p.reviews_read||p.authors_read)return 1;return 0;}
 const endpointFor=(agent)=>agent?.connect_id?'https://bookcheef.kdnmgamesdevelop.workers.dev/mcp/'+agent.connect_id:'https://bookcheef.kdnmgamesdevelop.workers.dev/mcp';
+const extensionDownloadUrl=(import.meta.env.BASE_URL||'/')+'litosfera-bridge.zip';
 
 export default function AIAgentManager({supabase}){
  const [agents,setAgents]=useState([]),[selected,setSelected]=useState(null),[name,setName]=useState(''),[permissions,setPermissions]=useState(blankPermissions()),[fresh,setFresh]=useState(null),[logs,setLogs]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[showPermissions,setShowPermissions]=useState(true);
@@ -24,7 +25,7 @@ export default function AIAgentManager({supabase}){
  const level=useMemo(()=>levelFor(permissions),[permissions]);
  const connectionText=fresh?('Персональная ссылка MCP: '+fresh.endpoint+'\nАвторизация: OAuth 2.1 + PKCE. Совместимый MCP-клиент сам обнаружит авторизацию и откроет страницу подтверждения BookCheef. Постоянный токен вручную вводить не нужно.'): '';
  return <section className="ai-agent-manager">
-  <div className="panel ai-agent-intro"><div className="panel-title"><h2><Bot size={19}/> ИИ-агенты BookCheef</h2><span className="count">{agents.length} подключений</span></div><p>Каждый агент получает отдельный токен и собственные права. Доступ проверяется сервером при каждом вызове инструмента. Агент выполняет действия только по прямой команде пользователя в чате.</p><div className="ai-agent-warning"><ShieldCheck size={17}/><span>Токены показываются только при создании. Отзыв подключения немедленно блокирует старый токен. Секреты Supabase и административные пароли агентам не выдаются.</span></div></div>
+  <div className="panel ai-agent-intro"><div className="panel-title"><h2><Bot size={19}/> ИИ-агенты BookCheef</h2><span className="count">{agents.length} подключений</span></div><p>Каждый агент получает отдельный токен и собственные права. Доступ проверяется сервером при каждом вызове инструмента. Агент выполняет действия только по прямой команде пользователя в чате.</p><div className="ai-agent-warning"><ShieldCheck size={17}/><span>Токены показываются только при создании. Отзыв подключения немедленно блокирует старый токен. Секреты Supabase и административные пароли агентам не выдаются.</span></div><div className="ai-agent-download"><div><b>Litosfera Bridge для браузера</b><small>Расширение для Chrome и Яндекс Браузера. ZIP-архив последней версии, включённой в сборку сайта.</small></div><a className="primary" href={extensionDownloadUrl} download="litosfera-bridge.zip"><Download size={16}/> Скачать расширение</a></div></div>
   {error&&<div className="error">{error}</div>}{notice&&<div className="ai-agent-notice">{notice}</div>}
   <div className="ai-agent-layout">
    <div className="panel ai-agent-list-panel"><div className="panel-title"><h2>Подключённые агенты</h2><button className="icon-btn" type="button" onClick={load} disabled={busy} title="Обновить"><RefreshCw size={16}/></button></div>
