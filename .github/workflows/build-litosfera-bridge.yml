@@ -1,0 +1,22 @@
+name: Build Litosfera Bridge
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'browser-extension/**'
+      - '.github/workflows/build-litosfera-bridge.yml'
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package extension
+        run: |
+          cd browser-extension
+          zip -r ../litosfera-bridge.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: litosfera-bridge
+          path: litosfera-bridge.zip
+          retention-days: 30
