@@ -30,7 +30,7 @@ FunctionEnd
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File /r "browser-extension\\*.*"
+  File /r "browser-extension/*"
   CreateDirectory "$SMPROGRAMS\\Litosfera Bridge"
   CreateShortcut "$SMPROGRAMS\\Litosfera Bridge\\Папка расширения.lnk" "$INSTDIR"
   WriteUninstaller "$INSTDIR\\Uninstall.exe"
