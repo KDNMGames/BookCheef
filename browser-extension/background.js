@@ -57,7 +57,7 @@ async function mcp(method,params){
  const r=await fetch(RESOURCE,{method:"POST",headers:headers,body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:method,params:params||{}})});
  if(r.status===401){await chrome.storage.local.remove(["tokens","sessionId"]);throw new Error("Авторизация истекла. Подключи BookCheef заново.");}
  const sid=r.headers.get("mcp-session-id");if(sid)await chrome.storage.local.set({sessionId:sid});
- const raw=await r.text();if(!r.ok)throw new Error("MCP "+r.status+": "+raw.slice(0,400));
+ const raw=await r.text();if(!r.ok)throw new Error("MCP "+r.status+": "+raw.slice(0,400));if(notification||r.status===202||r.status===204)return {};
  let d;try{d=JSON.parse(raw);}catch{const line=raw.split("\\n").find(x=>x.startsWith("data:"));if(line)d=JSON.parse(line.slice(5).trim());else throw new Error("Неожиданный ответ MCP.");}
  if(d.error)throw new Error(d.error.message||"Ошибка MCP");return d.result;
 }
