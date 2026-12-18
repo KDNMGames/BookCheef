@@ -1,0 +1,57 @@
+{
+  "checked_at": "2026-12-18",
+  "candidate": "Три медведя — Лев Николаевич Толстой",
+  "status": "rights_unverified",
+  "publication_status": "prepared_not_published",
+  "elements": [
+    {
+      "element": "Оригинальное произведение Толстого",
+      "creator": "Лев Николаевич Толстой",
+      "creator_dates": "1828–1910",
+      "first_creation_date": "1875",
+      "country": "Российская империя",
+      "legal_basis_under_review": "Общественное достояние; требуется применить национальные сроки и переходные положения отдельно для каждой юрисдикции.",
+      "evidence_url": "https://ru.wikisource.org/wiki/Лев_Николаевич_Толстой",
+      "assessment": "Страница автора содержит декларацию CC0, но это само по себе не устанавливает происхождение и права на конкретную редакцию, использованную в транскрипции."
+    },
+    {
+      "element": "Конкретная текстовая редакция/транскрипция",
+      "edition": "Л.Н. Толстой. Собрание сочинений в 22 т. — М.: Художественная литература, 1982. — Т. 10.",
+      "country": "СССР",
+      "publication_year": 1982,
+      "source_url": "https://ru.wikisource.org/wiki/Три_медведя_(Толстой)",
+      "license": "CC BY-SA указана на странице Викитеки для содержимого страницы; это не подтверждает права на редакционные элементы издания 1982 года.",
+      "assessment": "rights_unverified — нужна сверка с оригинальным авторским текстом или доказательство прав на редакционные элементы."
+    },
+    {
+      "element": "Обложка и иллюстрации",
+      "creator": null,
+      "source_url": null,
+      "license": null,
+      "assessment": "Не выбраны; никакие изображения не разрешены к использованию."
+    }
+  ],
+  "required_attribution_if_wikisource_transcription_is_later_used": "Лев Николаевич Толстой, «Три медведя»; транскрипция Викитеки (указать конкретную версию и авторов изменений по истории страницы); CC BY-SA 4.0 или фактически указанная на момент использования версия; ссылка на лицензию; перечислить внесённые изменения. Это не снимает вопроса о правах на редакцию 1982 года.",
+  "sources": [
+    "https://ru.wikisource.org/wiki/Три_медведя_(Толстой)",
+    "https://ru.wikisource.org/wiki/Лев_Николаевич_Толстой",
+    "https://eur-lex.europa.eu/eli/dir/2006/116/2011-10-31/eng",
+    "https://www.consultant.ru/document/cons_doc_LAW_64629/366db9d9c7215d66ada95405f1654967f2ae5e4b/"
+  ],
+  "image_generation": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "invoked": false,
+    "images_created": 0,
+    "free_quota_before": "не подтверждена",
+    "free_quota_after": "не подтверждена",
+    "cost": 0,
+    "reason": "Не подтверждены доступный бесплатный режим и остаток квоты."
+  },
+  "database": {
+    "insert_performed": false,
+    "supabase_id": null,
+    "publication_key": null,
+    "site_verified": false
+  }
+}
