@@ -3,6 +3,7 @@ const CONNECT_ID="4a02a4e0-d6c9-437b-a17a-a242a935d92f";
 const RESOURCE=BASE+"/mcp/"+CONNECT_ID;
 const REDIRECT=BASE+"/litosfera-bridge-callback.html";
 const SCOPES=["catalog_read","reviews_read","authors_read","books_create","books_update","books_publish","authors_manage","site_manage","site_code_read","site_code_write"].join(" ");
+let oauthCallbackProcessing=false;
 function installContextMenus(){
  chrome.contextMenus.removeAll(()=>{
   chrome.runtime.lastError;
@@ -37,7 +38,7 @@ async function connect(){
  let {clientId}=await chrome.storage.local.get("clientId");
  if(!clientId){const r=await fetch(BASE+"/oauth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({client_name:"Litosfera Bridge (Chrome)",redirect_uris:[REDIRECT],token_endpoint_auth_method:"none"})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Регистрация OAuth-клиента не удалась.");clientId=d.client_id;await chrome.storage.local.set({clientId});}
  const verifier=random(48),state=random(24),challenge=await hash(verifier);
- await chrome.storage.local.set({oauthPending:{verifier,state,clientId}});
+ await chrome.storage.local.set({oauthPending:{verifier,state,clientId},lastError:null});
  const u=new URL(BASE+"/oauth/authorize");
  const p={response_type:"code",client_id:clientId,redirect_uri:REDIRECT,code_challenge:challenge,code_challenge_method:"S256",resource:RESOURCE,state:state,scope:SCOPES};
  Object.keys(p).forEach(k=>u.searchParams.set(k,p[k]));
@@ -51,26 +52,43 @@ async function connect(){
    });
   }catch(e){reject(new Error("Ошибка открытия вкладки авторизации: "+(e.message||String(e))));}
  });
- await chrome.storage.local.set({oauthTabId:tab.id,lastError:null});
+ await chrome.storage.local.set({oauthTabId:tab.id});
  return {tabId:tab.id,authorizationUrl:u.toString()};
 }
 async function exchange(code,pending){
  const body=new URLSearchParams({grant_type:"authorization_code",client_id:pending.clientId,code:code,redirect_uri:REDIRECT,code_verifier:pending.verifier,resource:RESOURCE});
  const r=await fetch(BASE+"/oauth/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:body});const d=await r.json();if(!r.ok)throw new Error(d.error||"Обмен OAuth-кода не удался.");
- d.expires_at=Date.now()+(d.expires_in||3600)*1000;await chrome.storage.local.set({tokens:d,oauthPending:null,lastError:null});
+ d.expires_at=Date.now()+(d.expires_in||3600)*1000;await chrome.storage.local.set({tokens:d,oauthPending:null,lastError:null,oauthCompletedAt:Date.now()});
 }
 async function handleOAuthCallback(callbackUrl){
  const u=new URL(callbackUrl);
+ const params=new URLSearchParams(u.search);
+ const fragment=new URLSearchParams(u.hash.replace(/^#/,""));
+ for(const [key,value] of fragment)if(!params.has(key))params.set(key,value);
  const {oauthPending,tokens}=await chrome.storage.local.get(["oauthPending","tokens"]);
  if(tokens?.access_token&&!oauthPending)return {ok:true,alreadyConnected:true};
  if(!oauthPending)throw new Error("Запрос авторизации не найден. Нажми «Подключиться к BookCheef» ещё раз.");
- if(u.searchParams.get("state")!==oauthPending.state)throw new Error("OAuth state не совпадает. Запусти подключение заново.");
- if(u.searchParams.get("error"))throw new Error(u.searchParams.get("error_description")||u.searchParams.get("error"));
- const code=u.searchParams.get("code");
+ if(params.get("state")!==oauthPending.state)throw new Error("OAuth state не совпадает. Запусти подключение заново.");
+ if(params.get("error"))throw new Error(params.get("error_description")||params.get("error"));
+ const code=params.get("code");
  if(!code)throw new Error("В адресе возврата отсутствует OAuth-код.");
  await exchange(code,oauthPending);
  return {ok:true};
 }
+// OAuth callback обрабатывается фоновым процессом — content script на странице сайта не требуется.
+chrome.tabs.onUpdated.addListener((tabId,changeInfo,tab)=>{
+ const callbackUrl=changeInfo.url||tab?.url||"";
+ if(changeInfo.status!=="complete"||!callbackUrl.startsWith(REDIRECT)||oauthCallbackProcessing)return;
+ oauthCallbackProcessing=true;
+ (async()=>{
+  try{
+   await handleOAuthCallback(callbackUrl);
+   await chrome.storage.local.set({oauthTabId:tabId,lastError:null});
+  }catch(e){
+   await chrome.storage.local.set({oauthTabId:tabId,lastError:String(e.message||e),oauthPending:null});
+  }finally{oauthCallbackProcessing=false;}
+ })();
+});
 async function token(){
  const s=await chrome.storage.local.get(["tokens","clientId"]);let t=s.tokens;if(!t?.access_token)throw new Error("Сначала подключи BookCheef.");
  if(t.expires_at&&Date.now()<t.expires_at-60000)return t.access_token;
@@ -88,14 +106,10 @@ async function mcp(method,params){
  let d;try{d=JSON.parse(raw);}catch{const eventLines=raw.split(/\r?\n/).filter(x=>x.startsWith("data:"));if(eventLines.length)d=JSON.parse(eventLines[eventLines.length-1].slice(5).trim());else throw new Error("Неожиданный ответ MCP.");}
  if(d.error)throw new Error(d.error.message||"Ошибка MCP");return d.result;
 }
-async function tools(){await mcp("initialize",{protocolVersion:"2024-11-05",capabilities:{},clientInfo:{name:"litosfera-bridge",version:"0.1.0"}});await mcp("notifications/initialized",{});return await mcp("tools/list",{});}
+async function tools(){await mcp("initialize",{protocolVersion:"2024-11-05",capabilities:{},clientInfo:{name:"litosfera-bridge",version:"0.1.3"}});await mcp("notifications/initialized",{});return await mcp("tools/list",{});}
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  (async()=>{try{
   if(msg.type==="CONNECT"){await connect();return {ok:true};}
-  if(msg.type==="OAUTH_CALLBACK"){
-   try{return await handleOAuthCallback(msg.url);}
-   catch(e){const message=String(e.message||e);await chrome.storage.local.set({lastError:message,oauthPending:null});return {error:message};}
-  }
   if(msg.type==="STATUS"){const s=await chrome.storage.local.get(["tokens","oauthPending","lastError","capturedText","capturedImage","captureError"]);return {...s,connected:!!s.tokens?.access_token};}
   if(msg.type==="TOOLS")return await tools();
   if(msg.type==="CALL_TOOL")return await mcp("tools/call",{name:msg.name,arguments:msg.arguments||{}});
