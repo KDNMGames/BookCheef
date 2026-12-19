@@ -5,18 +5,28 @@ on:
     paths:
       - 'browser-extension/**'
       - '.github/workflows/build-litosfera-bridge.yml'
+      - 'src/AIAgentManager.jsx'
   workflow_dispatch:
 jobs:
   package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package extension
+      - name: Install NSIS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis
+      - name: Build extension archive and Windows installer
         run: |
           cd browser-extension
           zip -r ../litosfera-bridge.zip .
+          makensis installer.nsi
+          cd ..
+          test -s public/LitosferaBridge-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: litosfera-bridge
-          path: litosfera-bridge.zip
+          path: |
+            litosfera-bridge.zip
+            public/LitosferaBridge-Setup.exe
           retention-days: 30
