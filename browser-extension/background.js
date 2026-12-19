@@ -40,7 +40,19 @@ async function connect(){
  await chrome.storage.local.set({oauthPending:{verifier,state,clientId}});
  const u=new URL(BASE+"/oauth/authorize");
  const p={response_type:"code",client_id:clientId,redirect_uri:REDIRECT,code_challenge:challenge,code_challenge_method:"S256",resource:RESOURCE,state:state,scope:SCOPES};
- Object.keys(p).forEach(k=>u.searchParams.set(k,p[k]));await chrome.tabs.create({url:u.toString(),active:true});
+ Object.keys(p).forEach(k=>u.searchParams.set(k,p[k]));
+ const tab=await new Promise((resolve,reject)=>{
+  try{
+   chrome.tabs.create({url:u.toString(),active:true},createdTab=>{
+    const err=chrome.runtime.lastError;
+    if(err)reject(new Error("Не удалось открыть вкладку авторизации: "+err.message));
+    else if(!createdTab?.id)reject(new Error("Браузер не вернул ID вкладки авторизации."));
+    else resolve(createdTab);
+   });
+  }catch(e){reject(new Error("Ошибка открытия вкладки авторизации: "+(e.message||String(e))));}
+ });
+ await chrome.storage.local.set({oauthTabId:tab.id,lastError:null});
+ return {tabId:tab.id,authorizationUrl:u.toString()};
 }
 async function exchange(code,pending){
  const body=new URLSearchParams({grant_type:"authorization_code",client_id:pending.clientId,code:code,redirect_uri:REDIRECT,code_verifier:pending.verifier,resource:RESOURCE});
