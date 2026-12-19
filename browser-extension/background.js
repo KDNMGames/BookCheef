@@ -3,10 +3,15 @@ const CONNECT_ID="4a02a4e0-d6c9-437b-a17a-a242a935d92f";
 const RESOURCE=BASE+"/mcp/"+CONNECT_ID;
 const REDIRECT=BASE+"/litosfera-bridge-callback.html";
 const SCOPES=["catalog_read","reviews_read","authors_read","books_create","books_update","books_publish","authors_manage","site_manage","site_code_read","site_code_write"].join(" ");
-chrome.runtime.onInstalled.addListener(()=>{
- chrome.contextMenus.create({id:"litosfera-text",title:"Передать выделенный текст в Litosfera",contexts:["selection"],documentUrlPatterns:["https://chatgpt.com/*"]});
- chrome.contextMenus.create({id:"litosfera-image",title:"Передать изображение в Litosfera",contexts:["image"],documentUrlPatterns:["https://chatgpt.com/*"]});
-});
+function installContextMenus(){
+ chrome.contextMenus.removeAll(()=>{
+  chrome.runtime.lastError;
+  chrome.contextMenus.create({id:"litosfera-text",title:"Передать выделенный текст в Litosfera",contexts:["selection"],documentUrlPatterns:["https://chatgpt.com/*"]});
+  chrome.contextMenus.create({id:"litosfera-image",title:"Передать изображение в Litosfera",contexts:["image"],documentUrlPatterns:["https://chatgpt.com/*"]});
+ });
+}
+chrome.runtime.onInstalled.addListener(installContextMenus);
+chrome.runtime.onStartup.addListener(installContextMenus);
 chrome.contextMenus.onClicked.addListener(async(info)=>{
  if(info.menuItemId==="litosfera-text"&&info.selectionText){await chrome.storage.local.set({capturedText:info.selectionText,capturedAt:Date.now()});chrome.action.openPopup().catch(()=>{});}
  if(info.menuItemId==="litosfera-image"&&info.srcUrl){
@@ -14,13 +19,18 @@ chrome.contextMenus.onClicked.addListener(async(info)=>{
    const r=await fetch(info.srcUrl,{credentials:"include"});if(!r.ok)throw new Error("Не удалось получить изображение ("+r.status+").");
    const blob=await r.blob();if(!["image/png","image/jpeg","image/webp","image/gif"].includes(blob.type.toLowerCase()))throw new Error("Неподдерживаемый формат: "+blob.type);
    if(blob.size>6*1024*1024)throw new Error("Изображение больше 6 МБ.");
-   const bytes=new Uint8Array(await blob.arrayBuffer());const dataUrl="data:"+blob.type+";base64,"+btoa(Array.from(bytes, b=>String.fromCharCode(b)).join(""));
+   const bytes=new Uint8Array(await blob.arrayBuffer());const dataUrl="data:"+blob.type+";base64,"+bytesToBase64(bytes);
    const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"}[blob.type];
    await chrome.storage.local.set({capturedImage:{dataUrl:dataUrl,mimeType:blob.type,fileName:"chatgpt-image."+ext},capturedAt:Date.now()});chrome.action.openPopup().catch(()=>{});
   }catch(e){await chrome.storage.local.set({captureError:String(e.message||e)});}
  }
 });
-const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/g,"");
+function bytesToBase64(bytes){
+ let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ return btoa(binary);
+}
+const b64url=b=>bytesToBase64(new Uint8Array(b)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/g,"");
 async function hash(v){return b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));}
 function random(n){return b64url(crypto.getRandomValues(new Uint8Array(n)));}
 async function connect(){
