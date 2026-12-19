@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id);let tools=[];
+const $=id=>document.getElementById(id);let tools=[];let toolsLoaded=false;let polling=false;
 const send=m=>new Promise((resolve,reject)=>{
  try{chrome.runtime.sendMessage(m,response=>{
   const e=chrome.runtime.lastError;
@@ -40,4 +40,16 @@ $("imageFile").onchange=async()=>{
 };
 $("injectImage").onclick=async()=>{const s=await send({type:"STATUS"}),img=s.capturedImage;if(!img){$("captureError").textContent="Сначала выбери изображение.";return;}let a;try{a=JSON.parse($("arguments").value||"{}");}catch{$("captureError").textContent="Некорректный JSON.";return;}const t=tools.find(x=>x.name===$("toolSelect").value);if(!t){$("captureError").textContent="Выбери инструмент загрузки.";return;}const p=t.inputSchema?.properties||{},k=Object.keys(p).find(x=>/base64|data_url|image_data|file_data/i.test(x));if(!k){$("captureError").textContent="В схеме инструмента нет Base64-поля. Автоматически менять формат передачи небезопасно.";return;}a[k]=img.dataUrl.split(",")[1];if(p.mime_type)a.mime_type=img.mimeType;if(p.file_name)a.file_name=img.fileName;$("arguments").value=JSON.stringify(a,null,2);$("captureError").textContent="Изображение добавлено. Проверь обязательные поля."};
 $("run").onclick=async()=>{const n=$("toolSelect").value;if(!n){$("result").textContent="Выбери инструмент.";return;}if(/publish/i.test(n)&&!confirm("Этот инструмент может сразу опубликовать книгу на сайте. Продолжить?"))return;let a;try{a=JSON.parse($("arguments").value||"{}");}catch{$("result").textContent="Некорректный JSON.";return;}$("run").disabled=true;$("result").textContent="Выполняется…";try{const r=await send({type:"CALL_TOOL",name:n,arguments:a});$("result").textContent=JSON.stringify(r,null,2);}catch(e){$("result").textContent=e.message||String(e);}finally{$("run").disabled=false;}};
-$("disconnect").onclick=async()=>{await send({type:"DISCONNECT"});await status();};(async()=>{try{const s=await status();if(s.connected)await loadTools();}catch(e){$("toolDescription").textContent=e.message||String(e);}})();
+$("disconnect").onclick=async()=>{await send({type:"DISCONNECT"});toolsLoaded=false;await status();};
+async function refreshStatus(){
+ if(polling)return;
+ polling=true;
+ try{
+  const s=await status();
+  if(s.connected&&!toolsLoaded){await loadTools();toolsLoaded=true;}
+  if(!s.connected)toolsLoaded=false;
+ }catch(e){$("toolDescription").textContent=e.message||String(e);}
+ finally{polling=false;}
+}
+refreshStatus();
+setInterval(refreshStatus,1200);
