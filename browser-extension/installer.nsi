@@ -1,7 +1,7 @@
 Unicode true
 !include "MUI2.nsh"
 !define APP_NAME "Litosfera Bridge"
-!define APP_VERSION "0.1.0"
+!define APP_VERSION "0.1.1"
 !define APP_PUBLISHER "BookCheef"
 !define APP_DIR "$LOCALAPPDATA\\LitosferaBridge"
 
