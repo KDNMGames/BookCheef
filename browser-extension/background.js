@@ -3,7 +3,7 @@ const CONNECT_ID="4a02a4e0-d6c9-437b-a17a-a242a935d92f";
 const RESOURCE=BASE+"/mcp/"+CONNECT_ID;
 const REDIRECT=BASE+"/litosfera-bridge-callback.html";
 const SCOPES=["catalog_read","reviews_read","authors_read","books_create","books_update","books_publish","authors_manage","site_manage","site_code_read","site_code_write"].join(" ");
-chrome.runtime.onInstalled.addListener(()=>{
+chrome.runtime.onInstalled.addListener(()=>{\n chrome.contextMenus.removeAll();
  chrome.contextMenus.create({id:"litosfera-text",title:"Передать выделенный текст в Litosfera",contexts:["selection"],documentUrlPatterns:["https://chatgpt.com/*"]});
  chrome.contextMenus.create({id:"litosfera-image",title:"Передать изображение в Litosfera",contexts:["image"],documentUrlPatterns:["https://chatgpt.com/*"]});
 });
@@ -14,7 +14,7 @@ chrome.contextMenus.onClicked.addListener(async(info)=>{
    const r=await fetch(info.srcUrl,{credentials:"include"});if(!r.ok)throw new Error("Не удалось получить изображение ("+r.status+").");
    const blob=await r.blob();if(!/^image\\/(png|jpeg|webp|gif)$/i.test(blob.type))throw new Error("Неподдерживаемый формат: "+blob.type);
    if(blob.size>6*1024*1024)throw new Error("Изображение больше 6 МБ.");
-   const dataUrl=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(blob);});
+   const bytes=new Uint8Array(await blob.arrayBuffer());const dataUrl="data:"+blob.type+";base64,"+btoa(Array.from(bytes, b=>String.fromCharCode(b)).join(""));
    const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"}[blob.type];
    await chrome.storage.local.set({capturedImage:{dataUrl:dataUrl,mimeType:blob.type,fileName:"chatgpt-image."+ext},capturedAt:Date.now()});chrome.action.openPopup().catch(()=>{});
   }catch(e){await chrome.storage.local.set({captureError:String(e.message||e)});}
