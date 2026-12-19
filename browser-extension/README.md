@@ -13,6 +13,16 @@
 
 Примечание: браузеры Chromium не разрешают обычному стороннему EXE незаметно включать расширения. Поэтому после запуска установщика нужно один раз подтвердить загрузку распакованного расширения в браузере.
 
+## Обновление через PowerShell
+
+Если расширение установлено в стандартную папку `%LOCALAPPDATA%\LitosferaBridge`, открой PowerShell и выполни команду ниже. Она скачает архив актуальной ветки `main` из GitHub и заменит файлы расширения. После этого на странице `browser://extensions/` нажми значок «Обновить» (↻) на карточке Litosfera Bridge.
+
+```powershell
+$ErrorActionPreference='Stop'; $zip=Join-Path $env:TEMP 'LitosferaBridge-main.zip'; $tmp=Join-Path $env:TEMP ('LitosferaBridge-'+[guid]::NewGuid().ToString('N')); $dest=Join-Path $env:LOCALAPPDATA 'LitosferaBridge'; try { Invoke-WebRequest -Uri 'https://github.com/KDNMGames/BookCheef/archive/refs/heads/main.zip' -OutFile $zip; Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force; $src=Join-Path $tmp 'BookCheef-main\browser-extension'; if (!(Test-Path (Join-Path $src 'manifest.json'))) { throw 'Не найдена папка browser-extension в архиве GitHub.' }; New-Item -ItemType Directory -Force -Path $dest | Out-Null; Copy-Item -Path (Join-Path $src '*') -Destination $dest -Recurse -Force; Write-Host 'Litosfera Bridge обновлён. Теперь нажми «Обновить» (значок ↻) на карточке расширения.' -ForegroundColor Green; Start-Process 'browser://extensions/' } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue; Remove-Item $zip -Force -ErrorAction SilentlyContinue }
+```
+
+Команда не меняет настройки безопасности браузера и не требует прав администратора. Если расширение загружено из другой папки, сначала перенеси его в `%LOCALAPPDATA%\LitosferaBridge` или измени переменную `$dest` в команде.
+
 ## Передача материалов
 
 - Выдели текст ответа ChatGPT и нажми правой кнопкой → «Передать выделенный текст…». Горячая клавиша: Alt+Shift+L.
