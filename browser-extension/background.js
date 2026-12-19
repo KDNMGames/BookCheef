@@ -59,13 +59,18 @@ async function exchange(code,pending){
  const r=await fetch(BASE+"/oauth/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:body});const d=await r.json();if(!r.ok)throw new Error(d.error||"Обмен OAuth-кода не удался.");
  d.expires_at=Date.now()+(d.expires_in||3600)*1000;await chrome.storage.local.set({tokens:d,oauthPending:null,lastError:null});
 }
-chrome.tabs.onUpdated.addListener(async(id,change)=>{
- if(!change.url||!change.url.startsWith(REDIRECT))return;
- const {oauthPending}=await chrome.storage.local.get("oauthPending");if(!oauthPending)return;
- try{const u=new URL(change.url);if(u.searchParams.get("state")!==oauthPending.state)throw new Error("OAuth state mismatch");if(u.searchParams.get("error"))throw new Error(u.searchParams.get("error"));const code=u.searchParams.get("code");if(!code)throw new Error("Код авторизации не получен.");await exchange(code,oauthPending);}
- catch(e){await chrome.storage.local.set({lastError:String(e.message||e),oauthPending:null});}
- chrome.tabs.remove(id).catch(()=>{});
-});
+async function handleOAuthCallback(callbackUrl){
+ const u=new URL(callbackUrl);
+ const {oauthPending,tokens}=await chrome.storage.local.get(["oauthPending","tokens"]);
+ if(tokens?.access_token&&!oauthPending)return {ok:true,alreadyConnected:true};
+ if(!oauthPending)throw new Error("Запрос авторизации не найден. Нажми «Подключиться к BookCheef» ещё раз.");
+ if(u.searchParams.get("state")!==oauthPending.state)throw new Error("OAuth state не совпадает. Запусти подключение заново.");
+ if(u.searchParams.get("error"))throw new Error(u.searchParams.get("error_description")||u.searchParams.get("error"));
+ const code=u.searchParams.get("code");
+ if(!code)throw new Error("В адресе возврата отсутствует OAuth-код.");
+ await exchange(code,oauthPending);
+ return {ok:true};
+}
 async function token(){
  const s=await chrome.storage.local.get(["tokens","clientId"]);let t=s.tokens;if(!t?.access_token)throw new Error("Сначала подключи BookCheef.");
  if(t.expires_at&&Date.now()<t.expires_at-60000)return t.access_token;
@@ -87,6 +92,7 @@ async function tools(){await mcp("initialize",{protocolVersion:"2024-11-05",capa
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  (async()=>{try{
   if(msg.type==="CONNECT"){await connect();return {ok:true};}
+  if(msg.type==="OAUTH_CALLBACK"){return await handleOAuthCallback(msg.url);}
   if(msg.type==="STATUS"){const s=await chrome.storage.local.get(["tokens","oauthPending","lastError","capturedText","capturedImage","captureError"]);return {...s,connected:!!s.tokens?.access_token};}
   if(msg.type==="TOOLS")return await tools();
   if(msg.type==="CALL_TOOL")return await mcp("tools/call",{name:msg.name,arguments:msg.arguments||{}});
