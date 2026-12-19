@@ -75,19 +75,23 @@ async function handleOAuthCallback(callbackUrl){
  await exchange(code,oauthPending);
  return {ok:true};
 }
-// OAuth callback обрабатывается фоновым процессом — content script на странице сайта не требуется.
+async function processOAuthCallback(callbackUrl,tabId){
+ if(oauthCallbackProcessing)return {ok:false,processing:true};
+ oauthCallbackProcessing=true;
+ try{
+  const result=await handleOAuthCallback(callbackUrl);
+  await chrome.storage.local.set({oauthTabId:tabId??null,lastError:null});
+  return result;
+ }catch(e){
+  await chrome.storage.local.set({oauthTabId:tabId??null,lastError:String(e.message||e),oauthPending:null});
+  throw e;
+ }finally{oauthCallbackProcessing=false;}
+}
+// Fallback: отслеживаем смену URL, не дожидаясь отдельного события complete.
 chrome.tabs.onUpdated.addListener((tabId,changeInfo,tab)=>{
  const callbackUrl=changeInfo.url||tab?.url||"";
- if(changeInfo.status!=="complete"||!callbackUrl.startsWith(REDIRECT)||oauthCallbackProcessing)return;
- oauthCallbackProcessing=true;
- (async()=>{
-  try{
-   await handleOAuthCallback(callbackUrl);
-   await chrome.storage.local.set({oauthTabId:tabId,lastError:null});
-  }catch(e){
-   await chrome.storage.local.set({oauthTabId:tabId,lastError:String(e.message||e),oauthPending:null});
-  }finally{oauthCallbackProcessing=false;}
- })();
+ if(!callbackUrl.startsWith(REDIRECT)||oauthCallbackProcessing)return;
+ processOAuthCallback(callbackUrl,tabId).catch(()=>{});
 });
 async function token(){
  const s=await chrome.storage.local.get(["tokens","clientId"]);let t=s.tokens;if(!t?.access_token)throw new Error("Сначала подключи BookCheef.");
@@ -110,6 +114,7 @@ async function tools(){await mcp("initialize",{protocolVersion:"2024-11-05",capa
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  (async()=>{try{
   if(msg.type==="CONNECT"){await connect();return {ok:true};}
+  if(msg.type==="OAUTH_CALLBACK")return await processOAuthCallback(msg.url,sender.tab?.id);
   if(msg.type==="STATUS"){const s=await chrome.storage.local.get(["tokens","oauthPending","lastError","capturedText","capturedImage","captureError"]);return {...s,connected:!!s.tokens?.access_token};}
   if(msg.type==="TOOLS")return await tools();
   if(msg.type==="CALL_TOOL")return await mcp("tools/call",{name:msg.name,arguments:msg.arguments||{}});
