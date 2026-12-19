@@ -1,9 +1,9 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Litosfera Bridge</title><link rel="stylesheet" href="popup.css"></head><body><main>
 <header><div class="mark">L</div><div><h1>Litosfera Bridge</h1><p>Передача материалов в BookCheef</p></div></header>
-<div id="status" class="status">Проверяем подключение…</div><button id="connect" class="primary">Подключить BookCheef</button>
+<div id="status" class="status" role="status" aria-live="polite">Проверяем подключение…</div><button id="connect" class="primary">Подключить BookCheef</button>
 <section id="workspace" hidden><div class="row"><h2>Материалы из ChatGPT</h2><button id="clear" class="quiet">Очистить</button></div>
 <label>Текст</label><textarea id="capturedText" rows="5" placeholder="Выдели текст ответа и нажми правой кнопкой → Передать выделенный текст."></textarea>
-<label>Изображение</label><div id="imageInfo" class="hint">Изображение не выбрано</div><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="captureError" class="error"></div>
+<label>Изображение</label><div id="imageInfo" class="hint">Изображение не выбрано</div><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="captureError" class="error" role="alert"></div>
 <div class="row"><h2>Инструменты BookCheef</h2><button id="reload" class="quiet">Обновить</button></div><select id="toolSelect"><option value="">Загрузи список инструментов</option></select><p id="toolDescription" class="hint"></p>
 <label>Аргументы инструмента (JSON)</label><textarea id="arguments" rows="8" spellcheck="false">{}</textarea>
 <button id="injectImage" class="secondary">Добавить изображение в аргументы</button><button id="run" class="primary">Выполнить инструмент</button><pre id="result" class="result"></pre><button id="disconnect" class="quiet danger">Отключить BookCheef</button></section>
