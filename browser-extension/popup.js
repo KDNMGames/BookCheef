@@ -11,7 +11,7 @@ async function status(){
  const el=$("status");
  try{
   const s=await send({type:"STATUS"});
-  el.textContent=s.connected?"BookCheef подключён":s.oauthPending?"Ожидаем подтверждения в BookCheef…":"BookCheef не подключён";
+  el.textContent=s.connected?"BookCheef подключён":s.lastError?"Ошибка подключения: "+s.lastError:s.oauthPending?"Ожидаем подтверждения в BookCheef…":"BookCheef не подключён";
   el.className="status "+(s.connected?"ok":"bad");
   $("connect").hidden=!!s.connected;$("workspace").hidden=!s.connected;
   $("capturedText").value=s.capturedText||"";
