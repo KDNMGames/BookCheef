@@ -92,7 +92,10 @@ async function tools(){await mcp("initialize",{protocolVersion:"2024-11-05",capa
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  (async()=>{try{
   if(msg.type==="CONNECT"){await connect();return {ok:true};}
-  if(msg.type==="OAUTH_CALLBACK"){return await handleOAuthCallback(msg.url);}
+  if(msg.type==="OAUTH_CALLBACK"){
+   try{return await handleOAuthCallback(msg.url);}
+   catch(e){const message=String(e.message||e);await chrome.storage.local.set({lastError:message,oauthPending:null});return {error:message};}
+  }
   if(msg.type==="STATUS"){const s=await chrome.storage.local.get(["tokens","oauthPending","lastError","capturedText","capturedImage","captureError"]);return {...s,connected:!!s.tokens?.access_token};}
   if(msg.type==="TOOLS")return await tools();
   if(msg.type==="CALL_TOOL")return await mcp("tools/call",{name:msg.name,arguments:msg.arguments||{}});
