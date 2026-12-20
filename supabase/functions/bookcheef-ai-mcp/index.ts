@@ -150,7 +150,7 @@ async function adminAction(req:Request,body:any){
     const id=String(body.id||"");if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Некорректный ID агента.");
     const agents=await rest("bookcheef_ai_agents?select=id,name,status&id=eq."+id+"&limit=1");if(!agents.length||agents[0].status!=="active")throw new Error("Агент не найден или доступ отозван.");
     const code=bridgeCode(),expiresAt=new Date(Date.now()+300000).toISOString();
-    await rest("bookcheef_ai_bridge_codes",{method:"POST",body:JSON.stringify({agent_id:id,code_hash:await sha(code),expires_at:expiresAt,created_by:user.id})});
+    await rest("bookcheef_ai_bridge_codes",{method:"POST",body:JSON.stringify({agent_id:id,code_hash:await sha(code.replace(/-/g,"")),expires_at:expiresAt,created_by:user.id})});
     await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:id,action:"agent.bridge_code_created",resource_type:"connection"})});
     return {code,expires_at:expiresAt,agent:agents[0]};
   }
