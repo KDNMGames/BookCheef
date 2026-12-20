@@ -50,7 +50,7 @@ async function mcp(method,params){
  let d;try{d=JSON.parse(raw);}catch{const lines=raw.split(/\r?\n/).filter(x=>x.startsWith("data:"));if(lines.length)d=JSON.parse(lines[lines.length-1].slice(5).trim());else throw new Error("Неожиданный ответ MCP.");}
  if(d.error)throw new Error(d.error.message||"Ошибка MCP");return d.result;
 }
-async function tools(){await mcp("initialize",{protocolVersion:"2024-11-05",capabilities:{},clientInfo:{name:"Litosfera Bridge",version:"0.2.0"}});await mcp("notifications/initialized",{});return await mcp("tools/list",{});}
+async function tools(){await mcp("initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"Litosfera Bridge",version:"0.2.3"}});await mcp("notifications/initialized",{});return await mcp("tools/list",{});}
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  (async()=>{try{
   if(msg.type==="CONNECT")return await connect(msg.code);
