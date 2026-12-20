@@ -1,6 +1,7 @@
 Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
+!include "x64.nsh"
 !define APP_NAME "Litosfera Bridge"
 !define APP_VERSION "0.2.1"
 !define APP_PUBLISHER "BookCheef"
