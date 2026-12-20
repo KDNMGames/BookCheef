@@ -41,8 +41,8 @@ async function accessToken(){
 }
 async function mcp(method,params){
  const headers={"authorization":"Bearer "+await accessToken(),"content-type":"application/json","accept":"application/json, text/event-stream"};
- const {sessionId}=await chrome.storage.local.get("sessionId");if(sessionId){headers["mcp-session-id"]=sessionId;headers["mcp-protocol-version"]="2024-11-05";}
- const r=await fetch(RESOURCE,{method:"POST",headers,body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method,params:params||{}})});
+ const {sessionId,bridgeTokens}=await chrome.storage.local.get(["sessionId","bridgeTokens"]);const resource=bridgeTokens?.resource||RESOURCE;if(sessionId){headers["mcp-session-id"]=sessionId;headers["mcp-protocol-version"]="2024-11-05";}
+ const r=await fetch(resource,{method:"POST",headers,body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method,params:params||{}})});
  if(r.status===401){await chrome.storage.local.remove(["bridgeTokens","sessionId"]);throw new Error("Доступ истёк или отозван. Создай новый код подключения в BookCheef.");}
  const sid=r.headers.get("mcp-session-id");if(sid)await chrome.storage.local.set({sessionId:sid});
  const raw=await r.text();if(!r.ok)throw new Error("MCP "+r.status+": "+raw.slice(0,400));
