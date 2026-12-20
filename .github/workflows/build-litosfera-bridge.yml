@@ -28,5 +28,5 @@ jobs:
           name: litosfera-bridge
           path: |
             litosfera-bridge.zip
-            public/LitosferaBridge-Setup.exe
+            public/LitosferaBridge-Setup-0.2.2.exe
           retention-days: 30
