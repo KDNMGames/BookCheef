@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Litosfera Bridge",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Передача выделенного текста и изображений из ChatGPT в BookCheef через MCP.",
   "permissions": [
     "storage",
@@ -25,15 +25,6 @@
     {
       "matches": [
         "https://chatgpt.com/*"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "https://bookcheef.kdnmgamesdevelop.workers.dev/litosfera-bridge-callback.html*"
       ],
       "js": [
         "content.js"
