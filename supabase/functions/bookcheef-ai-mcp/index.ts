@@ -341,6 +341,8 @@ Deno.serve(async(req:Request)=>{
   if(path.endsWith("/oauth/register"))return await oauthRegister(req);
   if(path.endsWith("/oauth/authorize"))return await oauthAuthorize(req);
   if(path.endsWith("/oauth/token"))return await oauthToken(req);
+  if(path.endsWith("/bridge/redeem"))return await bridgeRedeem(req);
+  if(path.endsWith("/bridge/refresh"))return await bridgeRefresh(req);
   if(path.includes("/mcp"))return await mcp(req);
   if(req.method!=="POST")return reply({error:"POST required"},405);
   const body=await req.json();const result=await adminAction(req,body);return reply(result);
