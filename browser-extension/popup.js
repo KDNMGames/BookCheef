@@ -13,7 +13,7 @@ async function status(){
   const s=await send({type:"STATUS"});
   el.textContent=s.connected?"BookCheef подключён":s.lastError?"Ошибка подключения: "+s.lastError:"BookCheef не подключён";
   el.className="status "+(s.connected?"ok":"bad");
-  $("connect").hidden=!!s.connected;$("workspace").hidden=!s.connected;
+  $("connectPanel").hidden=!!s.connected;$("workspace").hidden=!s.connected;
   $("capturedText").value=s.capturedText||"";
   $("imageInfo").textContent=s.capturedImage?s.capturedImage.fileName+" · "+s.capturedImage.mimeType:"Изображение не выбрано";
   $("captureError").textContent=s.captureError||s.lastError||"";
