@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Litosfera Bridge</title><link rel="stylesheet" href="popup.css"></head><body><main>
 <header><div class="mark">L</div><div><h1>Litosfera Bridge</h1><p>Передача материалов в BookCheef</p></div></header>
-<div id="status" class="status" role="status" aria-live="polite">Проверяем подключение…</div><button id="connect" class="primary">Подключить BookCheef</button>
+<div id="status" class="status" role="status" aria-live="polite">Проверяем подключение…</div><div id="connectPanel" class="connect-panel"><label for="connectCode">Одноразовый код из админ-панели BookCheef</label><input id="connectCode" type="text" maxlength="14" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"><button id="connect" class="primary">Подключить по коду</button><p class="hint">Код действует 5 минут и используется один раз.</p></div>
 <section id="workspace" hidden><div class="row"><h2>Материалы из ChatGPT</h2><button id="clear" class="quiet">Очистить</button></div>
 <label>Текст</label><textarea id="capturedText" rows="5" placeholder="Выдели текст ответа и нажми правой кнопкой → Передать выделенный текст."></textarea>
 <label>Изображение</label><div id="imageInfo" class="hint">Изображение не выбрано</div><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="captureError" class="error" role="alert"></div>
