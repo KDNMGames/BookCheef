@@ -11,7 +11,7 @@ async function status(){
  const el=$("status");
  try{
   const s=await send({type:"STATUS"});
-  el.textContent=s.connected?"BookCheef подключён":s.lastError?"Ошибка подключения: "+s.lastError:s.oauthPending?"Ожидаем подтверждения в BookCheef…":"BookCheef не подключён";
+  el.textContent=s.connected?"BookCheef подключён":s.lastError?"Ошибка подключения: "+s.lastError:"BookCheef не подключён";
   el.className="status "+(s.connected?"ok":"bad");
   $("connect").hidden=!!s.connected;$("workspace").hidden=!s.connected;
   $("capturedText").value=s.capturedText||"";
@@ -22,9 +22,10 @@ async function status(){
 }
 async function loadTools(){$("reload").disabled=true;try{const r=await send({type:"TOOLS"});if(r?.error)throw new Error(r.error);tools=r.tools||[];$("toolSelect").innerHTML='<option value="">Выбери инструмент…</option>'+tools.map(t=>'<option value="'+t.name+'">'+t.name+'</option>').join("");$("toolDescription").textContent="Доступно инструментов: "+tools.length;}catch(e){$("toolDescription").textContent=e.message||String(e);}finally{$("reload").disabled=false;}}
 $("connect").onclick=async()=>{
- const b=$("connect");b.disabled=true;$("status").textContent="Подключаемся к BookCheef…";
- try{const r=await send({type:"CONNECT"});if(r?.error)throw new Error(r.error);$("status").textContent="Открой вкладку BookCheef и заверши авторизацию.";}
- catch(e){$("status").textContent="Ошибка подключения: "+(e.message||String(e));$("status").className="status bad";}
+ const b=$("connect"),code=$("connectCode").value.trim();if(!code){$("status").textContent="Введи одноразовый код из админ-панели BookCheef.";return;}
+ b.disabled=true;$("status").textContent="Проверяем код подключения…";$("status").className="status";
+ try{const r=await send({type:"CONNECT",code});if(r?.error)throw new Error(r.error);$("connectCode").value="";await refreshStatus();}
+ catch(e){$("status").textContent="Не удалось подключиться: "+(e.message||String(e));$("status").className="status bad";}
  finally{b.disabled=false;}
 };
 $("reload").onclick=loadTools;$("clear").onclick=async()=>{await send({type:"CLEAR_CAPTURE"});$("capturedText").value="";$("imageInfo").textContent="Изображение не выбрано";$("imageFile").value="";};
