@@ -1,0 +1,70 @@
+{
+  "checked_at": "2026-12-20",
+  "candidate": "Счастливый принц — Оскар Уайльд",
+  "status": "rights_unverified",
+  "publication_status": "prepared_not_published",
+  "elements": [
+    {
+      "element": "Оригинальное произведение на английском языке",
+      "creator": "Oscar Wilde",
+      "creator_dates": "1854–1900",
+      "first_publication": "1888",
+      "country": "Великобритания",
+      "source_url": "https://www.gutenberg.org/files/902/902-h/902-h.htm",
+      "license_or_legal_basis": "Предполагаемое общественное достояние после проверки сроков охраны; Project Gutenberg указывает собственные условия использования, но требует проверять местное право за пределами США.",
+      "evidence_url": "https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-topic/identity-and-community/the-life-and-court-trials-of-oscar-wilde/",
+      "assessment": "Оскар Уайльд умер 30.11.1900; первое издание сборника — 1888. В ЕС общий срок жизни автора плюс 70 лет истёк, но для международной доступности BookCheef требуется отдельная проверка территориальных исключений и применимого права. Не считать разрешение глобально подтверждённым."
+    },
+    {
+      "element": "Русский перевод",
+      "creator": "Не создан",
+      "translator": "Не назначен",
+      "source_url": "https://www.gutenberg.org/files/902/902-h/902-h.htm",
+      "license_or_legal_basis": "Новый самостоятельный перевод с оригинала; права переводчика и условия коммерческого использования должны быть зафиксированы.",
+      "assessment": "Перевод отсутствует. Никакой сторонний русский перевод не выбран. Блокер для публикации."
+    },
+    {
+      "element": "Иллюстрация для обложки",
+      "creator": "George Percy Jacomb-Hood (1857–1929)",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cover_illustration_(a)_of_The_Happy_Prince_and_Other_Tales_(1888).png",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Cover_illustration_%28a%29_of_The_Happy_Prince_and_Other_Tales_%281888%29.png",
+      "license_or_legal_basis": "Wikimedia Commons помечает public domain в США; страница прямо предупреждает о возможной охране вне США, включая Германию.",
+      "attribution_if_later_cleared": "George Percy Jacomb-Hood, иллюстрация к The Happy Prince and Other Tales, 1888; источник — скан первого издания, файл Wikimedia Commons.",
+      "assessment": "Не использовать: отсутствует достаточное прямое подтверждение статуса для всех релевантных юрисдикций; публичный URL не включать в книгу."
+    },
+    {
+      "element": "Остальные иллюстрации/скан издания",
+      "creator": "Walter Crane и George Percy Jacomb-Hood; конкретные элементы требуют отдельной проверки",
+      "source_url": "https://www.gutenberg.org/files/902/902-h/902-h.htm",
+      "license_or_legal_basis": "Проверка по каждому файлу и элементу не выполнена.",
+      "assessment": "Не использовать до поэлементной проверки."
+    }
+  ],
+  "jurisdiction_review": {
+    "eu_eea": "Директива 2006/116/EC, статья 1: общий срок охраны литературного и художественного произведения — жизнь автора плюс 70 лет; отдельно проверять соавторство, анонимность и национальные исключения.",
+    "germany": "Требуется отдельная проверка применимых немецких норм; предупреждение Wikimedia Commons не позволяет использовать найденный файл как подтверждённый worldwide-PD.",
+    "netherlands": "Требуется отдельная проверка применимых национальных норм и возможных прав на воспроизведение."
+  },
+  "image_generation": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "invoked": false,
+    "images_created": 0,
+    "free_quota_before": "не подтверждена",
+    "free_quota_after": "не подтверждена",
+    "errors": "API не вызывался: не подтверждены план и доступный остаток бесплатной квоты.",
+    "cost": 0
+  },
+  "database": {
+    "insert_performed": false,
+    "supabase_id": null,
+    "publication_key": null,
+    "site_verified": false
+  },
+  "required_next_steps": [
+    "Проверить территориальные сроки и исключения для всех юрисдикций, где доступен BookCheef.",
+    "Подготовить полный самостоятельный русский перевод рассказа непосредственно с оригинала и провести сверку полноты.",
+    "Найти либо получить допустимое коммерческое разрешение на обложку/иллюстрации во всех релевантных юрисдикциях; не использовать Commons-файл с одной лишь пометкой PD-US.",
+    "Только после закрытия всех блокеров сформировать импортный JSON, повторно проверить дубли, а затем рассмотреть точечный INSERT через Supabase MCP."
+  ]
+}
