@@ -1,8 +1,10 @@
-# Litosfera Bridge 0.2.0
+# Litosfera Bridge 0.2.0 (установщик 0.2.1)
 
 Расширение для передачи выделенного текста и изображений из ChatGPT в BookCheef через MCP.
 
 ## Установка в Яндекс Браузер
+
+Установщик 0.2.1 самостоятельно ищет исполняемый файл Яндекс Браузера и открывает `browser://extensions/` непосредственно через него. Microsoft Store для этого не используется. Если браузер не найден, установщик покажет адрес и путь к папке расширения.
 
 1. Скачай архив расширения из GitHub Actions: [Deploy / Build Litosfera Bridge](https://github.com/KDNMGames/BookCheef/actions/workflows/build-litosfera-bridge.yml).
 2. Распакуй ZIP в постоянную папку.
