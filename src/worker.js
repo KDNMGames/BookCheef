@@ -405,7 +405,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/ai/code" && request.method === "POST") return aiCodeProxy(request, env);
     if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/") ||
-        url.pathname.startsWith("/oauth/") || url.pathname.startsWith("/.well-known/oauth-")) {
+        url.pathname.startsWith("/oauth/") || url.pathname.startsWith("/bridge/") || url.pathname.startsWith("/.well-known/oauth-")) {
       return proxyMcpRoute(request, env);
     }
     if (url.pathname === "/api/ai/book-file" && request.method === "POST") return aiBookFile(request, env);
