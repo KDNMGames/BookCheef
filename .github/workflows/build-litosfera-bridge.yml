@@ -22,7 +22,7 @@ jobs:
           zip -r ../litosfera-bridge.zip .
           makensis installer.nsi
           cd ..
-          test -s public/LitosferaBridge-Setup.exe
+          test -s public/LitosferaBridge-Setup-0.2.2.exe
       - uses: actions/upload-artifact@v4
         with:
           name: litosfera-bridge
