@@ -195,6 +195,14 @@ async function adminAction(req:Request,body:any){
   }
   const id=String(body.id||"");
   if(!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Некорректный ID агента.");
+  if(body.action==="admin.rename"){
+    const name=String(body.name||"").trim();
+    if(!name||name.length>80)throw new Error("Название должно содержать от 1 до 80 символов.");
+    const rows=await rest("bookcheef_ai_agents?id=eq."+id+"&select=id,name,permissions,status,created_at,updated_at,last_used_at,last_connected_at,connect_id",{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({name,updated_at:new Date().toISOString()})});
+    if(!rows?.length)throw new Error("Агент не найден.");
+    await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:id,action:"agent.renamed",details:{name}})});
+    return {agent:rows[0]};
+  }
   if(body.action==="admin.update"){
     const permissions=cleanPermissions(body.permissions),name=body.name===undefined?undefined:String(body.name).trim().slice(0,80);
     const patch:any={permissions,updated_at:new Date().toISOString()};if(name)patch.name=name;
