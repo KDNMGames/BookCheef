@@ -1,12 +1,12 @@
 Unicode true
 !include "MUI2.nsh"
 !define APP_NAME "Litosfera Bridge"
-!define APP_VERSION "0.2.2"
+!define APP_VERSION "0.2.3"
 !define APP_PUBLISHER "BookCheef"
 !define APP_DIR "$LOCALAPPDATA\LitosferaBridge"
 
 Name "\${APP_NAME} \${APP_VERSION}"
-OutFile "../public/LitosferaBridge-Setup-0.2.2.exe"
+OutFile "../public/LitosferaBridge-Setup-0.2.3.exe"
 InstallDir "\${APP_DIR}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
