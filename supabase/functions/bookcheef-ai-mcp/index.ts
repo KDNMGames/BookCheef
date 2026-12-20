@@ -113,8 +113,47 @@ async function adminUser(req:Request){
   if(!rows?.length) throw new Error("Недостаточно прав: требуется администратор BookCheef.");
   return user;
 }
+function bridgeCode(){const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=crypto.getRandomValues(new Uint8Array(12));return Array.from(bytes,b=>alphabet[b%alphabet.length]).join("").match(/.{1,4}/g)!.join("-");}
+async function bridgeRedeem(req:Request){
+ if(req.method!=="POST")return reply({error:"POST required"},405);
+ const body=await req.json(),code=String(body.code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code))return reply({error:"Неверный код подключения."},400);
+ const hash=await sha(code),now=new Date().toISOString();
+ const rows=await rest("bookcheef_ai_bridge_codes?select=id,agent_id&code_hash=eq."+hash+"&used_at=is.null&expires_at=gt."+encodeURIComponent(now)+"&limit=1"),row=rows[0];
+ if(!row)return reply({error:"Код недействителен, уже использован или истёк. Создай новый код в админ-панели."},400);
+ const consumed=await rest("bookcheef_ai_bridge_codes?id=eq."+row.id+"&used_at=is.null&expires_at=gt."+encodeURIComponent(now),{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({used_at:now})});
+ if(!consumed?.length)return reply({error:"Код уже был использован. Создай новый код."},400);
+ const agents=await rest("bookcheef_ai_agents?select=id,status,connect_id&id=eq."+row.agent_id+"&limit=1"),agent=agents[0];
+ if(!agent||agent.status!=="active")return reply({error:"Доступ агента отозван."},403);
+ const access=randomToken(),refresh=randomToken();
+ await rest("bookcheef_ai_bridge_tokens",{method:"POST",body:JSON.stringify([{token_hash:await sha(access),agent_id:agent.id,token_type:"access",expires_at:new Date(Date.now()+3600000).toISOString()},{token_hash:await sha(refresh),agent_id:agent.id,token_type:"refresh",expires_at:new Date(Date.now()+180*86400000).toISOString()}])});
+ await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:agent.id,action:"agent.bridge_connected",resource_type:"connection",details:{client:"Litosfera Bridge"}})});
+ return reply({access_token:access,refresh_token:refresh,token_type:"Bearer",expires_in:3600,resource:publicBase()+"/mcp/"+agent.connect_id});
+}
+async function bridgeRefresh(req:Request){
+ if(req.method!=="POST")return reply({error:"POST required"},405);
+ const body=await req.json(),refresh=String(body.refresh_token||"");
+ if(!refresh)return reply({error:"Refresh token отсутствует."},400);
+ const hash=await sha(refresh),now=new Date().toISOString();
+ const rows=await rest("bookcheef_ai_bridge_tokens?select=agent_id&token_hash=eq."+hash+"&token_type=eq.refresh&revoked_at=is.null&expires_at=gt."+encodeURIComponent(now)+"&limit=1"),row=rows[0];
+ if(!row)return reply({error:"Сессия истекла. Создай новый код подключения в BookCheef."},401);
+ const agents=await rest("bookcheef_ai_agents?select=id,status,connect_id&id=eq."+row.agent_id+"&limit=1"),agent=agents[0];
+ if(!agent||agent.status!=="active")return reply({error:"Доступ агента отозван."},403);
+ const access=randomToken();
+ await rest("bookcheef_ai_bridge_tokens",{method:"POST",body:JSON.stringify({token_hash:await sha(access),agent_id:agent.id,token_type:"access",expires_at:new Date(Date.now()+3600000).toISOString()})});
+ await rest("bookcheef_ai_bridge_tokens?token_hash=eq."+hash+"&revoked_at=is.null",{method:"PATCH",body:JSON.stringify({expires_at:new Date(Date.now()+180*86400000).toISOString()})});
+ return reply({access_token:access,token_type:"Bearer",expires_in:3600,resource:publicBase()+"/mcp/"+agent.connect_id});
+}
 async function adminAction(req:Request,body:any){
   const user=await adminUser(req);
+  if(body.action==="bridge.create_code"){
+    const id=String(body.id||"");if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Некорректный ID агента.");
+    const agents=await rest("bookcheef_ai_agents?select=id,name,status&id=eq."+id+"&limit=1");if(!agents.length||agents[0].status!=="active")throw new Error("Агент не найден или доступ отозван.");
+    const code=bridgeCode(),expiresAt=new Date(Date.now()+300000).toISOString();
+    await rest("bookcheef_ai_bridge_codes",{method:"POST",body:JSON.stringify({agent_id:id,code_hash:await sha(code),expires_at:expiresAt,created_by:user.id})});
+    await rest("bookcheef_ai_agent_logs",{method:"POST",body:JSON.stringify({agent_id:id,action:"agent.bridge_code_created",resource_type:"connection"})});
+    return {code,expires_at:expiresAt,agent:agents[0]};
+  }
   if(body.action==="admin.list"){
     const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,created_at,updated_at,last_used_at,last_connected_at,connect_id&order=created_at.desc");
     return {agents:rows};
@@ -259,13 +298,17 @@ async function mcp(req:Request){
   if(connectId&&/^[0-9a-f-]{36}$/i.test(connectId))return unauthorized(publicBase()+"/.well-known/oauth-protected-resource/mcp/"+connectId);
   return reply({error:"Bearer token required"},401);
  }
- const hash=await sha(token);let agent:any=null,oauthToken:any=null;
+ const hash=await sha(token);let agent:any=null,oauthToken:any=null,bridgeToken:any=null;
  if(connectId&&/^[0-9a-f-]{36}$/i.test(connectId)){
   const matches=await rest("bookcheef_ai_oauth_tokens?select=agent_id,resource,expires_at,revoked_at&token_hash=eq."+hash+"&token_type=eq.access&revoked_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");
   oauthToken=matches[0];
   if(oauthToken&&oauthToken.resource===mcpUrl(req,connectId)){
    const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,connect_id&id=eq."+oauthToken.agent_id+"&connect_id=eq."+connectId+"&limit=1");agent=rows[0];
   }
+ }
+ if(!agent&&connectId&&/^[0-9a-f-]{36}$/i.test(connectId)){
+  const matches=await rest("bookcheef_ai_bridge_tokens?select=agent_id&token_hash=eq."+hash+"&token_type=eq.access&revoked_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=1");bridgeToken=matches[0];
+  if(bridgeToken){const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,connect_id&id=eq."+bridgeToken.agent_id+"&connect_id=eq."+connectId+"&limit=1");agent=rows[0];}
  }
  if(!agent&&!connectId){
   const rows=await rest("bookcheef_ai_agents?select=id,name,permissions,status,connect_id&token_hash=eq."+hash+"&limit=1");agent=rows[0];
@@ -276,7 +319,7 @@ async function mcp(req:Request){
  const body=await req.json(),id=body.id??null;
  if(body.method==="initialize"){
   await rest("bookcheef_ai_agents?id=eq."+agent.id,{method:"PATCH",body:JSON.stringify({last_connected_at:new Date().toISOString()})});
-  await log(agent,"agent.connected","connection",agent.id,{client:body.params?.clientInfo?.name||"MCP client",version:body.params?.clientInfo?.version||null,auth:oauthToken?"oauth":"legacy"});
+  await log(agent,"agent.connected","connection",agent.id,{client:body.params?.clientInfo?.name||"MCP client",version:body.params?.clientInfo?.version||null,auth:oauthToken?"oauth":bridgeToken?"bridge":"legacy"});
   return reply({jsonrpc:"2.0",id,result:{protocolVersion:"2025-03-26",capabilities:{tools:{listChanged:false}},serverInfo:{name:"BookCheef AI Publisher",version:"1.3.0"},instructions:"You are connected to the BookCheef publishing platform. Before acting, read get_bookcheef_guide. Tools grant capabilities only; do not make changes unless the user explicitly asks in this conversation. Book publishing and edits are immediate, without moderator review. Read existing books and reviews before recommending changes. Respect enabled permissions and never claim an action succeeded unless the tool confirms it."}});
  }
  if(body.method==="notifications/initialized")return new Response(null,{status:202,headers:cors});
