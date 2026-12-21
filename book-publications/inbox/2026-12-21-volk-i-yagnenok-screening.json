@@ -1,0 +1,52 @@
+{
+  "status": "rights_unverified",
+  "workflow_status": "prepared_not_published",
+  "checked_at": "2026-12-21",
+  "candidate": {
+    "title": "Волк и Ягнёнок",
+    "original_title": "Волк и Ягнёнок",
+    "author": "Иван Андреевич Крылов",
+    "author_lifespan": "1769–1844",
+    "country": "Российская империя",
+    "original_publication": "1808, «Драматический вестник» (согласно библиографической записи на странице источника)",
+    "format": "стихотворная басня",
+    "language": "русский",
+    "age": "6+",
+    "chapters": 1,
+    "pages": 0,
+    "images": 0,
+    "publication_key": null,
+    "cover_url": null,
+    "full_text_included": false
+  },
+  "source_review": [
+    {
+      "url": "https://ru.wikisource.org/wiki/Волк_и_Ягнёнок_(Крылов)",
+      "finding": "Страница указывает автора, дату произведения, первое опубликование в 1808 году и источник транскрипции: издание 1946 года, редакция Д. Д. Благого, подготовка текста и примечания Н. Л. Степанова.",
+      "limitation": "Не подтверждено, что используемая транскрипция полностью воспроизводит текст прижизненного издания без охраняемых редакторских изменений. Лицензия CC BY-SA на страницу Викитеки не доказывает автоматически права на редакторские элементы издания 1946 года."
+    },
+    {
+      "url": "https://www.prlib.ru/history/1943796",
+      "finding": "Президентская библиотека подтверждает дату смерти Крылова — 21 ноября 1844 года — и сведения о прижизненном собрании басен 1843 года."
+    }
+  ],
+  "blocking_reasons": [
+    "rights_unverified: не получено отдельное доказательство прав на конкретную редакцию/транскрипцию из издания 1946 года.",
+    "prepared_not_published: обложка обязательна, но генерация через Workers AI не запускалась, поскольку не удалось подтвердить текущий тариф аккаунта и остаток бесплатной квоты; также не завершена проверка применимых условий BFL для результата, получаемого через Cloudflare.",
+    "Полный оригинальный текст не извлечён из подтверждённого свободного издания; поэтому импортёрский JSON намеренно не создавался."
+  ],
+  "quality_checks": {
+    "duplicate_check": "Supabase public.books lookup by title and author returned no rows.",
+    "json_valid": true,
+    "full_text_verified": false,
+    "cover_verified": false,
+    "image_bytes_saved": false,
+    "public_urls_created": false
+  },
+  "publication": {
+    "published": false,
+    "supabase_id": null,
+    "publication_key": null,
+    "site_check": "not_applicable"
+  }
+}
