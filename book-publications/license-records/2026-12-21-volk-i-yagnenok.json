@@ -1,0 +1,74 @@
+{
+  "status": "rights_unverified",
+  "checked_at": "2026-12-21",
+  "work": {
+    "title": "Волк и Ягнёнок",
+    "author": "Иван Андреевич Крылов",
+    "author_lifespan": "1769–1844",
+    "country": "Российская империя",
+    "first_publication": "1808, «Драматический вестник» (указано в библиографической записи Викитеки)",
+    "public_domain_assessment": {
+      "russia": "Само произведение автора, умершего в 1844 году, находится вне обычного срока исключительного права; сохраняются право авторства, имя автора и неприкосновенность произведения. Нужна проверка переходных правил для конкретной публикации.",
+      "eu_eea": "По общему правилу срок жизни автора плюс 70 лет завершился значительно раньше 2026 года; отдельно проверены только автор и дата смерти, не редакторские материалы издания 1946 года.",
+      "sources": [
+        {
+          "url": "https://www.prlib.ru/history/1943796",
+          "purpose": "Биографическая и библиографическая проверка; дата смерти 21.11.1844, прижизненное собрание 1843 года."
+        },
+        {
+          "url": "https://ru.wikisource.org/wiki/Волк_и_Ягнёнок_(Крылов)",
+          "purpose": "Текстовая страница; указывает публикацию 1808 года и использованное издание 1946 года."
+        },
+        {
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_64629/366db9d9c7215d66ada95405f1654967f2ae5e4b/",
+          "purpose": "Статья 1282 ГК РФ о свободном использовании произведений, перешедших в общественное достояние."
+        }
+      ]
+    }
+  },
+  "elements": [
+    {
+      "element": "original literary work",
+      "creator": "Иван Андреевич Крылов",
+      "license_or_basis": "общественное достояние; подлежит применению с учётом национальных переходных норм",
+      "commercial_reuse": "likely_permitted_for_original_work",
+      "attribution": "Иван Андреевич Крылов, «Волк и Ягнёнок»",
+      "limitations": "Соблюдать авторство, имя автора и неприкосновенность произведения."
+    },
+    {
+      "element": "Wikisource transcription and editorial text",
+      "creator": "Редакция Д. Д. Благого; подготовка текста и примечания Н. Л. Степанова (издание 1946 года); вкладчики Викитеки не установлены поимённо",
+      "source_url": "https://ru.wikisource.org/wiki/Волк_и_Ягнёнок_(Крылов)",
+      "license_notice": "CC BY-SA (страница Викитеки; конкретная версия лицензии и вклад каждого редактора требует отдельной проверки)",
+      "commercial_reuse": "rights_unverified",
+      "reason": "Транскрипция ссылается на конкретную редакцию 1946 года. Не доказано, что редакторские изменения, пунктуация и подготовка текста свободны от отдельной охраны или покрыты совместимой лицензией."
+    },
+    {
+      "element": "cover and illustrations",
+      "creator": null,
+      "license_or_basis": null,
+      "commercial_reuse": "not_created",
+      "reason": "Не создавались и не копировались. Внешний API не вызывался."
+    }
+  ],
+  "image_generation_audit": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "endpoint": "POST /accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+    "images_created": 0,
+    "quota_before": "not_verified",
+    "quota_after": "not_applicable",
+    "cost": 0,
+    "errors_or_blockers": [
+      "Не удалось получить подтверждение тарифа аккаунта и остатка дневной квоты без запроса дополнительного подтверждения в подключённом Cloudflare API.",
+      "Официальная страница Cloudflare ссылается на условия BFL; эти условия требуют дополнительной проверки применимости к hosted inference через Cloudflare."
+    ],
+    "terms_sources": [
+      "https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/",
+      "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "https://www.cloudflare.com/service-specific-terms-developer-platform/",
+      "https://bfl.ai/legal/terms-of-service"
+    ]
+  },
+  "decision": "Не публиковать. Не загружать обложку, не создавать публичный URL, не выполнять INSERT в Supabase до устранения всех блокирующих причин."
+}
