@@ -1,0 +1,38 @@
+{
+  "status": "prepared_not_published",
+  "rights_status": "rights_verified_for_original_work_and_two_1840_scan_files; publication_package_incomplete",
+  "review_date": "2026-12-22",
+  "title": "Герой нашего времени",
+  "original_title": "Герой нашего времени",
+  "author": "Михаил Юрьевич Лермонтов",
+  "author_lifespan": "1814-10-15 — 1841-07-27",
+  "country_of_origin": "Российская империя",
+  "original_language": "Русский",
+  "publication_year": 1840,
+  "format": "Обычный роман",
+  "target_age": "14+",
+  "chapters_prepared": 0,
+  "pages_prepared": 0,
+  "images_prepared": 0,
+  "description": "Психологический роман о Григории Печорине, представленный через несколько связанных повестей и дневниковых записей.",
+  "source_work": {
+    "bibliographic_record": "https://rusneb.ru/catalog/000199_000009_003506054/",
+    "first_edition_part_1_scan": "https://commons.wikimedia.org/wiki/File:Герой_нашего_времени,_1-е_изд.,_часть_1_(1840).pdf",
+    "first_edition_part_2_scan": "https://commons.wikimedia.org/wiki/File:Герой_нашего_времени,_1-е_изд.,_часть_2_(1840).pdf",
+    "author_biography": "https://www.culture.ru/persons/8188/mikhail-lermontov"
+  },
+  "translation_plan": "Публиковать только русский оригинал, сверенный непосредственно с экземпляром первого издания 1840 года. Современный перевод не использовать.",
+  "cover_plan": "Не создавать новую иллюстрацию. Рассмотреть титульный лист первого издания как источник обложечного изображения после извлечения и отдельной проверки качества; до этого cover_url отсутствует.",
+  "blocking_reasons": [
+    "Полная русская транскрипция романа по двум частям первого издания ещё не подготовлена и не вычитана постранично.",
+    "Титульный лист/обложечное изображение ещё не извлечено, не проверено и не сохранено в репозитории.",
+    "Нельзя публиковать неполный текст или использовать стороннюю современную редакцию без отдельной проверки её прав."
+  ],
+  "supabase": {
+    "insert_performed": false,
+    "id": null,
+    "publication_key": null,
+    "site_verification": false
+  },
+  "notes": "Не загружать в public.books, не создавать публичные URL для неготовых файлов, не вызывать book-publisher. Это редакционный screening-пакет, не готовая книга."
+}
