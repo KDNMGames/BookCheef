@@ -1,0 +1,91 @@
+{
+  "review_date": "2026-12-22",
+  "material": "Герой нашего времени",
+  "status": "rights_verified_for_original_work_and_two_specific_1840_scans; publication_not_authorized_until_content_package_is_complete",
+  "jurisdiction_review": {
+    "eu_eea": {
+      "basis": "Directive 2006/116/EC, Article 1(1): literary works are protected for the author's life plus 70 years; Article 8 provides application to works still protected on 1 July 1995.",
+      "source": "https://eur-lex.europa.eu/eli/dir/2006/116/2011-10-31/eng",
+      "analysis": "Lermontov died 27 July 1841. The ordinary EU term expired at the end of 1911, subject to national transitional provisions and any separately protected contributions. The 1840 original novel is therefore outside the ordinary term in the EU/EEA."
+    },
+    "author_identity_and_death": {
+      "source": "https://www.culture.ru/persons/8188/mikhail-lermontov",
+      "corroborating_source": "https://rsh.inion.ru/persons/details/184/",
+      "verified_facts": "Mikhail Yuryevich Lermontov: 15 October 1814 — 27 July 1841."
+    },
+    "first_publication": {
+      "source": "https://rusneb.ru/catalog/000199_000009_003506054/",
+      "verified_facts": "Bibliographic record identifies the first edition as St Petersburg, Ilya Glazunov & Co. printing house, 1840, parts 1–2."
+    }
+  },
+  "elements": [
+    {
+      "element": "Original Russian literary text",
+      "creator": "Михаил Юрьевич Лермонтов",
+      "country": "Российская империя",
+      "publication_date": "1840",
+      "rights_basis": "Public domain by expiration of the author's economic copyright term; author died in 1841, and the applicable EU life-plus-70 term expired at the end of 1911. No modern translation or editorial contribution is included in the proposed source text.",
+      "source_page": "https://rusneb.ru/catalog/000199_000009_003506054/",
+      "commercial_reuse_reason": "The original literary work is out of copyright under the ordinary EU/EEA term; it may be reproduced and made available commercially, subject to checking any separately protected additions.",
+      "attribution": "Михаил Юрьевич Лермонтов, «Герой нашего времени», первое издание, Санкт-Петербург, 1840.",
+      "restrictions": "Do not copy modern translations, introductions, annotations, editorial apparatus or modern typesetting without separate clearance."
+    },
+    {
+      "element": "First-edition scan, part 1",
+      "creator_of_scanned_work": "Михаил Юрьевич Лермонтов",
+      "edition": "Санкт-Петербург, типография Ильи Глазунова и К°, 1840",
+      "file_metadata": "PDF, 186 pages, 31.37 MB, 700 × 1,175 preview dimensions",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Герой_нашего_времени,_1-е_изд.,_часть_1_(1840).pdf",
+      "source_institution_as_recorded": "Сканы Российской государственной библиотеки",
+      "displayed_rights_statement": "Public domain; Creative Commons Public Domain Mark 1.0; file page says identified as free of known restrictions under copyright law, including related and neighboring rights.",
+      "commercial_reuse_reason": "The scan depicts the 1840 first edition and its underlying text is out of copyright. No separately credited modern artwork or editorial material is identified on the file page.",
+      "attribution": "М. Ю. Лермонтов, «Герой нашего времени», первое издание, часть 1, 1840; скан Российской государственной библиотеки, файл через Wikimedia Commons.",
+      "checked": true
+    },
+    {
+      "element": "First-edition scan, part 2",
+      "creator_of_scanned_work": "Михаил Юрьевич Лермонтов",
+      "edition": "Санкт-Петербург, типография Ильи Глазунова и К°, 1840",
+      "file_metadata": "PDF, 260 pages, 44.12 MB, 700 × 1,175 preview dimensions",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Герой_нашего_времени,_1-е_изд.,_часть_2_(1840).pdf",
+      "source_institution_as_recorded": "Сканы Российской государственной библиотеки",
+      "displayed_rights_statement": "Public domain; Creative Commons Public Domain Mark 1.0; file page says identified as free of known restrictions under copyright law, including related and neighboring rights.",
+      "commercial_reuse_reason": "The scan depicts the 1840 first edition and its underlying text is out of copyright. No separately credited modern artwork or editorial material is identified on the file page.",
+      "attribution": "М. Ю. Лермонтов, «Герой нашего времени», первое издание, часть 2, 1840; скан Российской государственной библиотеки, файл через Wikimedia Commons.",
+      "checked": true
+    }
+  ],
+  "excluded_materials": [
+    {
+      "element": "2026 English translation, foreword and editorial contributions by Ravn Forlag AS",
+      "source": "https://ravn.press/books/a-hero-of-our-time",
+      "reason": "The publisher expressly states that the English translation, foreword and editorial contributions are copyright 2026 and all rights reserved. Not used."
+    },
+    {
+      "element": "Project Gutenberg English translation",
+      "source": "https://www.gutenberg.org/ebooks/913",
+      "reason": "The edition is English, credits translators Marr Murray and J. H. Wisdom, and declares public-domain status in the USA only. It is not used for a Russian-language BookCheef edition."
+    }
+  ],
+  "image_generation": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "images_created": 0,
+    "free_quota_before": null,
+    "free_quota_after": null,
+    "cost": 0,
+    "reason_not_called": "The current account plan and remaining free quota were not independently confirmed. No image API request was made. Existing first-edition title page may be evaluated as the cover source instead."
+  },
+  "remaining_work": [
+    "Transcribe and proofread the complete Russian text against both 1840 scan files, retaining the original chapter structure.",
+    "Extract and inspect the first-edition title page for possible use as the cover; do not upload until its exact source page and integrity are checked.",
+    "Validate the final BookCheef JSON and check all text and image elements again.",
+    "Only then reconsider a precise INSERT through the trusted Supabase MCP."
+  ],
+  "publication": {
+    "status": "prepared_not_published",
+    "supabase_id": null,
+    "publication_key": null,
+    "site_url": null
+  }
+}
