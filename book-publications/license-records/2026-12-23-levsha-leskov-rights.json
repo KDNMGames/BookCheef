@@ -1,0 +1,63 @@
+{
+  "status": "rights_unverified",
+  "review_date": "2026-12-23",
+  "work": "Левша (Сказ о тульском косом Левше и о стальной блохе)",
+  "author": "Николай Семёнович Лесков (1831–1895)",
+  "country": "Российская империя",
+  "first_publication": {
+    "year": 1881,
+    "details": "«Русь», №№ 49, 50, 51; 17, 24 и 31 октября 1881 года.",
+    "evidence": "https://rvb.ru/leskov/02comm/039.htm"
+  },
+  "candidate_edition": {
+    "details": "Полное собрание сочинений Н. С. Лескова, 3-е изд., Санкт-Петербург, Типография А. Ф. Маркса, 1902–1903, том 4.",
+    "text_page": "https://ru.wikisource.org/wiki/Левша_(Лесков)/ПСС_1902—1903_(ВТ)",
+    "work_page": "https://ru.wikisource.org/wiki/Левша_(Лесков)",
+    "page_statement": "Викитека указывает общественное достояние в России по ст. 1281 ГК РФ и в странах со сроком life+70 или менее.",
+    "caveat": "Пометка источника не заменяет самостоятельную проверку применимого права и прав на конкретную транскрипцию/редакционные элементы."
+  },
+  "author_death_evidence": "https://www.prlib.ru/history/1854521",
+  "eu_term_reference": "https://eur-lex.europa.eu/legal-content/en/TXT/?uri=CELEX%3A32006L0116",
+  "eu_term_summary": "https://europa.eu/youreurope/business/growing/protecting-intellectual-property/copyright/index_en.htm",
+  "elements": [
+    {
+      "element": "Оригинальный русский текст",
+      "creator": "Николай Семёнович Лесков",
+      "license_or_basis": "Предполагаемое общественное достояние; автор умер в 1895 году, первое опубликование — 1881 год.",
+      "commercial_reason": "При подтверждении статуса в конкретных странах истёкший срок охраны оригинального текста допускает воспроизведение и коммерческое распространение без лицензии.",
+      "status": "partial_check_only",
+      "source_url": "https://ru.wikisource.org/wiki/Левша_(Лесков)/ПСС_1902—1903_(ВТ)"
+    },
+    {
+      "element": "Конкретная транскрипция/редакция",
+      "creator": "Редакторы и участники транскрипции не установлены поимённо в текущей проверке",
+      "license_or_basis": "Не установлена с достаточной точностью для выбранной версии",
+      "status": "rights_unverified",
+      "source_url": "https://ru.wikisource.org/wiki/Левша_(Лесков)/ПСС_1902—1903_(ВТ)"
+    },
+    {
+      "element": "Обложка",
+      "creator": "Не выбрана",
+      "license_or_basis": "Отсутствует",
+      "status": "rights_unverified",
+      "source_url": null
+    }
+  ],
+  "attribution_plan": "Николай Семёнович Лесков, «Левша»; первая публикация — 1881. При использовании транскрипции по CC BY-SA (если применимость лицензии подтвердится на странице конкретной редакции) указать авторов транскрипции, ссылку на лицензию, отметить изменения и распространить адаптацию на совместимых условиях.",
+  "image_generation": {
+    "attempted": false,
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "images_created": 0,
+    "free_quota_before": "не подтверждена",
+    "free_quota_after": "не подтверждена",
+    "errors": "Не запускалось: не подтверждены бесплатный остаток и отсутствие тарификации.",
+    "cost": "0"
+  },
+  "database": {
+    "insert_attempted": false,
+    "supabase_id": null,
+    "publication_key": "leskov-levsha-1881-ru-edition-1902-v1",
+    "site_verification": false
+  }
+}
