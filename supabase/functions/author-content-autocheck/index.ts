@@ -88,12 +88,13 @@ async function submitManualReview(body:any,p:any,userClient:any,user:any){
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return out({ok:false,message:"method_not_allowed"},405);
  const token=(req.headers.get("Authorization")||"").replace("Bearer ","");if(!token)return out({ok:false,message:"Нет сессии."},401);
- const userClient=createClient(base,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false}});const auth=await userClient.auth.getUser();const user=auth.data.user;if(auth.error||!user)return out({ok:false,message:"Сессия истекла."},401);
+ userClient=createClient(base,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false}});const auth=await userClient.auth.getUser();user=auth.data.user;if(auth.error||!user)return out({ok:false,message:"Сессия истекла."},401);
+ let body:any=null,p:any=null,userClient:any=null,user:any=null;
  try{
- const body=await req.json();if(body.type!=="book"&&body.type!=="profile")return out({ok:false,message:"Неизвестный тип."},400);
+ body=await req.json();if(body.type!=="book"&&body.type!=="profile")return out({ok:false,message:"Неизвестный тип."},400);
  const roles=await admin.from("user_collaboration_roles").select("role").eq("user_id",user.id);if(roles.error||!(roles.data||[]).some((x:any)=>x.role==="author"))return out({ok:false,message:"Только подтверждённый автор может отправлять материалы."},403);
  if(!key)return out({ok:false,message:"Серверный ключ Gemini не найден. Материал не отправлен модераторам."});
- let p:any=body.type==="book"?bookPayload(body.payload||{}):body.payload||{};
+ p=body.type==="book"?bookPayload(body.payload||{}):body.payload||{};
  if(body.type==="profile"){const profile=await admin.from("author_profiles").select("author_name").eq("author_name",String(body.profile_author_name||"")).eq("owner_user_id",user.id).maybeSingle();if(!profile.data)return out({ok:false,message:"Профиль автора не найден."},403);}
   if(!key)return await submitManualReview(body,p,userClient,user);
  const report:any={provider:"Gemini",model:"gemini-3.8-flash",checked_at:new Date().toISOString(),corrections:[],links:[],images:[],issues:[],warnings:[]};
@@ -115,5 +116,10 @@ Deno.serve(async(req:Request)=>{
  const saved=await admin.from("author_content_checks").insert({user_id:user.id,target_type:body.type,checked_payload:p,report}).select("id").single();if(saved.error)throw saved.error;
  let row:any;try{if(body.type==="book"){const r=await userClient.from("user_book_submissions").insert({...p,user_id:user.id,auto_check_id:saved.data.id}).select("*").single();if(r.error)throw r.error;row=r.data;}else{const r=await userClient.from("author_profile_change_requests").insert({user_id:user.id,profile_author_name:String(body.profile_author_name),proposed_changes:p,auto_check_id:saved.data.id}).select("*").single();if(r.error)throw r.error;row=r.data;}}catch(insertError){await admin.from("author_content_checks").delete().eq("id",saved.data.id).is("consumed_at",null);throw insertError;}
  return out({ok:true,submitted:true,row,report,message:"Автопроверка пройдена. Материал передан модераторам."});
- }catch(e){console.error("author-content-autocheck",String(e));return out({ok:false,message:e instanceof Error?e.message:"Не удалось выполнить автопроверку."});}
+ }catch(e){
+ if(e instanceof Error && e.message.includes("Бесплатная квота Gemini исчерпана") && body && p && userClient && user){
+  try{return await submitManualReview(body,p,userClient,user);}catch(fallbackError){console.error("author-content-autocheck manual fallback",String(fallbackError));}
+ }
+ console.error("author-content-autocheck",String(e));return out({ok:false,message:e instanceof Error?e.message:"Не удалось выполнить автопроверку."});
+}
 });
