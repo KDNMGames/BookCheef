@@ -54,14 +54,14 @@ async function imageCheck(raw:string){
  }catch{return{url:raw,status:"unverified"};}
 }
 function bookPayload(p:any){return{title:String(p.title||"").trim(),description:String(p.description||"").trim(),cover_url:String(p.cover_url||"").trim(),category:String(p.category||"Книги"),age:String(p.age||"").trim(),genre:String(p.genre||"").trim(),series:String(p.series||"").trim(),is_free:true,is_interactive:!!p.is_interactive,book_content:String(p.book_content||"").trim(),interactive_content:p.interactive_content||null,reader_questions:Array.isArray(p.reader_questions)?p.reader_questions:[],search_tags:Array.isArray(p.search_tags)?p.search_tags.map(String):[],subgenre:String(p.subgenre||""),classification_tags:Array.isArray(p.classification_tags)?p.classification_tags.map(String):[],classification_summary:String(p.classification_summary||""),classification_reason:String(p.classification_reason||""),classification_confidence:p.classification_confidence===null||p.classification_confidence===undefined?null:Number(p.classification_confidence),similar_book_ids:Array.isArray(p.similar_book_ids)?p.similar_book_ids:[],classification_status:String(p.classification_status||"pending"),classification_version:String(p.classification_version||""),book_file_path:p.book_file_path||null,book_file_name:p.book_file_name||null,book_file_type:p.book_file_type||null,book_file_storage:p.book_file_storage||null,book_file_size:p.book_file_size?Number(p.book_file_size):null};}
-async function submitManualReview(body:any,p:any,userClient:any,user:any){
- const warnings=["ИИ-проверка не выполнялась: серверный ключ бесплатного провайдера не настроен. Обязательна ручная проверка модератором.","Проверьте текст, возрастную категорию, авторские права, обложку, ссылки и вложенные файлы перед публикацией."];
+async function submitManualReview(body:any,p:any,userClient:any,user:any,reason="ИИ-проверка не выполнялась: серверный ключ бесплатного провайдера не настроен."){
+ const warnings=[reason,"Обязательна ручная проверка модератором: проверьте текст, возрастную категорию, авторские права, обложку, ссылки и вложенные файлы перед публикацией."];
  if(body.type==="book"){
   const age=String(p.age||"").replaceAll(" ","");
   if(!(age in ages))return out({ok:false,message:"Выбери категорию 0+, 3+, 6+, 12+, 16+ или 18+."},400);
   if(!p.title||!p.cover_url)return out({ok:false,message:"Укажи название и обложку."},400);
   if(!p.book_content&&!p.is_interactive&&!p.book_file_path)return out({ok:false,message:"Добавь текст, интерактивный сценарий или файл книги."},400);
-  if(p.book_content.length>100000)return out({ok:false,message:"Лимит текста для проверки — 100 000 символов."},400);
+  if(String(p.book_content||"").length>100000)return out({ok:false,message:"Лимит текста для проверки — 100 000 символов."},400);
   if(!p.book_content&&p.book_file_path)warnings.push("Текст из вложенного файла не извлечён сервером; модератор должен открыть и проверить сам файл.");
  }else{
   if(!String(p.author_name||"").trim())return out({ok:false,message:"Укажи имя автора или псевдоним."},400);
@@ -88,14 +88,14 @@ async function submitManualReview(body:any,p:any,userClient:any,user:any){
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return out({ok:false,message:"method_not_allowed"},405);
  const token=(req.headers.get("Authorization")||"").replace("Bearer ","");if(!token)return out({ok:false,message:"Нет сессии."},401);
- userClient=createClient(base,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false}});const auth=await userClient.auth.getUser();user=auth.data.user;if(auth.error||!user)return out({ok:false,message:"Сессия истекла."},401);
- let body:any=null,p:any=null,userClient:any=null,user:any=null;
+ const userClient=createClient(base,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false}});const auth=await userClient.auth.getUser();const user=auth.data.user;if(auth.error||!user)return out({ok:false,message:"Сессия истекла."},401);
+ let body:any=null,p:any=null;
  try{
  body=await req.json();if(body.type!=="book"&&body.type!=="profile")return out({ok:false,message:"Неизвестный тип."},400);
  const roles=await admin.from("user_collaboration_roles").select("role").eq("user_id",user.id);if(roles.error||!(roles.data||[]).some((x:any)=>x.role==="author"))return out({ok:false,message:"Только подтверждённый автор может отправлять материалы."},403);
- if(!key)return out({ok:false,message:"Серверный ключ Gemini не найден. Материал не отправлен модераторам."});
  p=body.type==="book"?bookPayload(body.payload||{}):body.payload||{};
  if(body.type==="profile"){const profile=await admin.from("author_profiles").select("author_name").eq("author_name",String(body.profile_author_name||"")).eq("owner_user_id",user.id).maybeSingle();if(!profile.data)return out({ok:false,message:"Профиль автора не найден."},403);}
+  if(body.type==="book"&&!p.book_content&&!p.is_interactive&&p.book_file_path)return await submitManualReview(body,p,userClient,user,"Вложенный файл не извлечён для автоматической проверки. Модератор должен открыть и проверить файл целиком.");
   if(!key)return await submitManualReview(body,p,userClient,user);
  const report:any={provider:"Gemini",model:"gemini-3.8-flash",checked_at:new Date().toISOString(),corrections:[],links:[],images:[],issues:[],warnings:[]};
  if(body.type==="book"){
