@@ -79,7 +79,7 @@ async function submitManualReview(body:any,p:any,userClient:any,user:any,reason=
    const r=await userClient.from("author_profile_change_requests").insert({user_id:user.id,profile_author_name:String(body.profile_author_name),proposed_changes:p,auto_check_id:saved.data.id}).select("*").single();
    if(r.error)throw r.error;row=r.data;
   }
-  return out({ok:true,submitted:true,row,report,message:"ИИ-проверка недоступна. Материал передан на обязательную ручную модерацию."});
+  return out({ok:true,submitted:true,row,report,message:"Материал передан на обязательную ручную модерацию."});
  }catch(insertError){
   await admin.from("author_content_checks").delete().eq("id",saved.data.id).is("consumed_at",null);
   throw insertError;
@@ -118,7 +118,7 @@ Deno.serve(async(req:Request)=>{
  return out({ok:true,submitted:true,row,report,message:"Автопроверка пройдена. Материал передан модераторам."});
  }catch(e){
  if(e instanceof Error && e.message.includes("Бесплатная квота Gemini исчерпана") && body && p && userClient && user){
-  try{return await submitManualReview(body,p,userClient,user);}catch(fallbackError){console.error("author-content-autocheck manual fallback",String(fallbackError));}
+  try{return await submitManualReview(body,p,userClient,user,"Бесплатная квота Gemini исчерпана. Материал направлен на обязательную ручную проверку.");}catch(fallbackError){console.error("author-content-autocheck manual fallback",String(fallbackError));}
  }
  console.error("author-content-autocheck",String(e));return out({ok:false,message:e instanceof Error?e.message:"Не удалось выполнить автопроверку."});
 }
