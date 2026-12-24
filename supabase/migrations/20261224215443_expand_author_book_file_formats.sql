@@ -15,7 +15,7 @@ begin
    if new.book_file_storage is distinct from 'github'
       or new.book_file_path not like 'release-assets/' || new.user_id::text || '/%'
       or new.book_file_type is null
-      or lower(new.book_file_type) not in ('docx','pdf','json','txt','html','htm','md','rtf','epub')
+      or lower(new.book_file_type) not in ('docx','pdf','json','txt','html','htm','md','markdown','rtf','epub')
       or new.book_file_size is null or new.book_file_size < 1 or new.book_file_size > 10485760 then
      raise exception 'Файл автора должен быть поддерживаемого формата, пройти проверку и храниться в GitHub.';
    end if;
