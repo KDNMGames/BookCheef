@@ -265,13 +265,13 @@ async function serveSubmissionFile(request, env, submissionId) {
   const row = rows?.[0];
   if (!row) return json({ error: "Заявка или файл не найдены." }, 404);
   if (row.user_id !== auth.user.id) {
-    const [rolesResponse, adminResponse] = await Promise.all([
-      fetch(env.SUPABASE_URL + "/rest/v1/user_collaboration_roles?select=role&user_id=eq." + encodeURIComponent(auth.user.id), { headers: auth.headers }),
-      fetch(env.SUPABASE_URL + "/rest/v1/rpc/is_bookcheef_admin", { method: "POST", headers: { ...auth.headers, "content-type": "application/json" }, body: "{}" }),
-    ]);
-    const roles = rolesResponse.ok ? await rolesResponse.json() : [];
+    const adminResponse = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/is_bookcheef_admin", {
+      method: "POST",
+      headers: { ...auth.headers, "content-type": "application/json" },
+      body: "{}",
+    });
     const isAdmin = adminResponse.ok ? await adminResponse.json() === true : false;
-    if (!isAdmin && !roles.some(item => item.role === "moderator")) return json({ error: "Файл доступен автору, модераторам и администраторам." }, 403);
+    if (!isAdmin) return json({ error: "Файл доступен только автору заявки и администраторам." }, 403);
   }
   const path = String(row.book_file_path || "");
   const assetMatch = path.match(/^release-assets\/([0-9a-f-]{36})\/(\d+)\/([a-zA-Z0-9._-]+)$/i);
