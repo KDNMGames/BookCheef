@@ -568,7 +568,7 @@ async function submitAuthorBook(e){
   }
   const row=checked.row;
   setMyBookSubmissions(rows=>[row,...rows]);setForm(blank);setCover(null);setBookFile(null);setStoryImportName('');setQuestionsText('');setFootnotes([]);setInteractiveJson(JSON.stringify(sampleInteractive,null,2));
-  const fixes=(checked.report?.corrections||[]).reduce((n,x)=>n+(Number(x.count)||0),0);setNotice(checked.report?.manual_review_required?'ИИ-проверка недоступна. Книга передана на обязательную ручную модерацию.':'Автопроверка пройдена. Книга передана модераторам.'+(fixes?' ИИ исправил ошибок: '+fixes+'.':''));
+  const fixes=(checked.report?.corrections||[]).reduce((n,x)=>n+(Number(x.count)||0),0);setNotice(checked.report?.manual_review_required?'Книга передана на обязательную ручную модерацию.':'Автопроверка пройдена. Книга передана модераторам.'+(fixes?' ИИ исправил ошибок: '+fixes+'.':''));
  }catch(err){setError(err.code==='23505'?'Эта версия уже отправлялась или у тебя уже есть книга на проверке. Измени текст и отправь новую версию.':err.message||'Не удалось отправить книгу.');}
  finally{setSubmissionSaving(false);}
 }
@@ -585,7 +585,7 @@ async function submitAuthorProfileChange(e){
   if(checkError)throw checkError;
   if(!checked||!checked.ok){if(checked?.corrected_payload)setAuthorProfileEdit(v=>({...v,...checked.corrected_payload,genres:Array.isArray(checked.corrected_payload.genres)?checked.corrected_payload.genres.join(', '):v.genres,themes:Array.isArray(checked.corrected_payload.themes)?checked.corrected_payload.themes.join(', '):v.themes}));throw Error(formatAutoCheckFailure(checked?.report,checked?.message||'Автопроверка не пройдена.'));}
   const data=checked.row;setMyAuthorProfileRequests(rows=>[data,...rows]);setAuthorProfilePhoto(null);
-  const fixes=(checked.report?.corrections||[]).reduce((n,x)=>n+(Number(x.count)||0),0);setNotice(checked.report?.manual_review_required?'ИИ-проверка недоступна. Изменения профиля переданы на обязательную ручную модерацию.':'Автопроверка пройдена. Изменения страницы автора переданы модераторам.'+(fixes?' ИИ исправил ошибок: '+fixes+'.':''));
+  const fixes=(checked.report?.corrections||[]).reduce((n,x)=>n+(Number(x.count)||0),0);setNotice(checked.report?.manual_review_required?'Изменения профиля переданы на обязательную ручную модерацию.':'Автопроверка пройдена. Изменения страницы автора переданы модераторам.'+(fixes?' ИИ исправил ошибок: '+fixes+'.':''));
  }catch(err){setError(err.code==='23505'?'У тебя уже есть изменение профиля на проверке. Дождись решения модерации.':err.message||'Не удалось отправить изменения профиля.');}
  finally{setAuthorProfileSaving(false);}
 }
