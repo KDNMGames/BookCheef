@@ -287,8 +287,8 @@ async function serveSubmissionFile(request, env, submissionId) {
   });
   if (!github.ok) return json({ error: "Не удалось получить файл из GitHub (" + github.status + ")." }, 502);
   const ext = String(row.book_file_type || "").toLowerCase();
-  const mimeMap = { pdf:"application/pdf", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", json:"application/json; charset=utf-8", txt:"text/plain; charset=utf-8", html:"text/html; charset=utf-8", htm:"text/html; charset=utf-8", md:"text/markdown; charset=utf-8", markdown:"text/markdown; charset=utf-8", rtf:"application/rtf", epub:"application/epub+zip" };
-  const disposition = ext === "pdf" ? "inline" : "attachment";
+  const mimeMap = { pdf:"application/pdf", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", json:"application/json; charset=utf-8", txt:"text/plain; charset=utf-8", html:"text/html; charset=utf-8", htm:"text/html; charset=utf-8", md:"text/markdown; charset=utf-8", markdown:"text/markdown; charset=utf-8", rtf:"application/rtf", epub:"application/epub+zip", png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", gif:"image/gif", bmp:"image/bmp", avif:"image/avif" };
+  const disposition = ["pdf","png","jpg","jpeg","webp","gif","bmp","avif"].includes(ext) ? "inline" : "attachment";
   return new Response(github.body, { headers: { "content-type": mimeMap[ext] || "application/octet-stream", "content-disposition": disposition + '; filename="' + safeFilename(row.book_file_name || ("book." + ext)) + '"', "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });
 }
 
