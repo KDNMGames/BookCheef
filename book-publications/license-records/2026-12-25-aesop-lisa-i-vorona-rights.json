@@ -65,7 +65,24 @@
     "quota_before": null,
     "quota_after": null,
     "cost": 0,
-    "reason_not_called": "Не удалось достоверно подтвердить текущий бесплатный остаток и отсутствие тарифицируемого режима."
+    "reason_not_called": "Коммерческая лицензия модели Apache-2.0 и опубликованная бесплатная квота Cloudflare подтверждены официальными источниками. Однако текущий план аккаунта и фактический остаток Neurons не удалось прочитать; вызов API не выполнялся во избежание любых расходов.",
+    "license": {
+      "model_license": "Apache-2.0",
+      "commercial_use_basis": "Black Forest Labs официально указывает, что FLUX.1 [schnell] выпущен под Apache-2.0 и может использоваться в коммерческих целях.",
+      "model_license_source": "https://github.com/black-forest-labs/flux/blob/main/model_cards/FLUX.1-schnell.md",
+      "license_text_source": "https://github.com/black-forest-labs/flux/blob/main/model_licenses/LICENSE-FLUX1-schnell",
+      "output_caveat": "Лицензия модели не гарантирует авторско-правовую охраноспособность конкретного AI-изображения и отсутствие прав третьих лиц в результате; каждый итоговый файл необходимо визуально проверить."
+    },
+    "pricing_check": {
+      "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "free_allocation": "10,000 Neurons per account per day",
+      "reset": "00:00 UTC",
+      "model": "@cf/black-forest-labs/flux-1-schnell",
+      "published_rate": "4.80 Neurons per 512x512 tile and 9.60 Neurons per step",
+      "account_specific_remaining_quota": "not verified",
+      "workers_plan_and_billing_mode": "not verified",
+      "note": "Не отправлять inference-запрос, пока пользователь не подтвердит по панели Cloudflare, что используется Workers Free и остаток дневной квоты покрывает запланированную генерацию. Не переходить на Paid и не допускать платного перерасхода."
+    }
   },
   "publication": {
     "supabase_insert": false,
