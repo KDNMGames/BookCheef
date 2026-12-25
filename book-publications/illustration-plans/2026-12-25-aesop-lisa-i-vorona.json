@@ -1,0 +1,38 @@
+{
+  "title": "Лиса и ворона",
+  "status": "prepared_not_generated",
+  "provider": "Cloudflare Workers AI",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "billing_policy": "Free quota only; no paid overage authorized. Do not execute if remaining free quota cannot be confirmed.",
+  "rights_status": "unverified",
+  "publication_allowed": false,
+  "style": "Warm hand-painted children's book illustration, traditional watercolor and gouache, expressive anthropomorphic woodland animals, soft natural daylight, detailed but simple shapes, consistent orange-red fox with cream muzzle and black legs, glossy black raven, no text, no letters, no watermark.",
+  "images": [
+    {
+      "id": "cover",
+      "target": "cover_url",
+      "ratio": "3:4",
+      "alt": "Лиса смотрит снизу на ворону с сыром на ветке.",
+      "prompt": "Vertical children's classic fable book cover, a clever orange-red fox with cream muzzle and black legs stands at the foot of a large oak tree, looking up at a glossy black raven perched on a branch holding a small wedge of yellow cheese in its beak, both fully visible, expressive faces, warm hand-painted watercolor and gouache, soft golden forest daylight, balanced composition, leave clear breathing space above, no text, no letters, no watermark, portrait composition."
+    },
+    {
+      "id": "chapter-start",
+      "target": "chapters[0].image_start",
+      "ratio": "3:4",
+      "alt": "Ворона держит сыр на ветке, а лиса льстит ей снизу.",
+      "prompt": "Portrait children's fable illustration, same orange-red fox with cream muzzle and black legs standing beneath an oak, smiling and looking up at a glossy black raven holding a small wedge of yellow cheese in its beak, raven looks pleased, warm hand-painted watercolor and gouache, gentle forest daylight, expressive body language, no text, no letters, no watermark."
+    },
+    {
+      "id": "chapter-end",
+      "target": "chapters[0].image_end",
+      "ratio": "3:4",
+      "alt": "Лиса держит выпавший сыр, а ворона удивлённо смотрит с ветки.",
+      "prompt": "Portrait children's fable illustration, same orange-red fox with cream muzzle and black legs holding a small wedge of yellow cheese in its mouth at the foot of an oak, glossy black raven above on a branch with open beak and surprised expression, warm hand-painted watercolor and gouache, gentle forest daylight, clear storytelling composition, no text, no letters, no watermark."
+    }
+  ],
+  "notes": [
+    "Generate cover first, review quality before remaining images.",
+    "Actual output rights and commercial terms must be recorded separately.",
+    "Do not publish or upload to Supabase until rights and billing safeguards are confirmed."
+  ]
+}
