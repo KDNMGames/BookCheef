@@ -1,0 +1,78 @@
+{
+  "status": "rights_unverified",
+  "checked_at": "2026-12-25",
+  "work": "Лиса и ворона (The Fox and the Crow)",
+  "format": "Одна басня; прозаический текст с планируемой иллюстрацией",
+  "author": "Эзоп — традиционная атрибуция; исторический источник басни относится к общественному достоянию",
+  "edition": {
+    "title": "Aesop's Fables; a new translation",
+    "publication": "London: William Heinemann; New York: Doubleday, Page, 1912",
+    "translator": "Vernon Stanley Vernon-Jones (1875–1955)",
+    "illustrator": "Arthur Rackham (1867–1939)",
+    "commentator": "G. K. Chesterton (1874–1936), не используется в подготовленном тексте"
+  },
+  "elements": [
+    {
+      "element": "Сюжет басни",
+      "rights_basis": "Древний сюжет, традиционно приписываемый Эзопу; оригинал относится к общественному достоянию.",
+      "commercial_use": "Сам сюжет может быть независимо пересказан/переведён; это не даёт прав на конкретные современные редакции и переводы.",
+      "source_url": "https://www.gutenberg.org/ebooks/11339",
+      "status": "likely_public_domain_underlying_work"
+    },
+    {
+      "element": "Английский текст В. С. Вернона Джонса, использованный как исходник для нового русского перевода",
+      "rights_basis": "Переводчик умер в 1955 году. В ЕС/ЕЭЗ общий срок охраны литературного произведения — жизнь автора плюс 70 лет; при отсутствии специальных исключений срок закончился 31.12.2025.",
+      "commercial_use": "Вероятно свободен в ЕС/ЕЭЗ с 01.01.2026. Это не подтверждает свободу во всех странах мира; отдельная проверка национальных сроков и переходных положений обязательна.",
+      "source_url": "https://en.wikisource.org/wiki/Author:Vernon_Stanley_Vernon-Jones",
+      "text_source_url": "https://www.gutenberg.org/cache/epub/11339/pg11339-images.html",
+      "status": "rights_unverified_worldwide"
+    },
+    {
+      "element": "Русский перевод для BookCheef",
+      "rights_basis": "Новый перевод подготовлен непосредственно по английскому тексту версии 1912 года; не использовался современный русский перевод.",
+      "commercial_use": "Самостоятельный перевод не снимает вопрос о территориальном статусе исходного перевода. Для стран, где права на текст Джонса ещё действуют, публикация может требовать разрешения.",
+      "translator": "ChatGPT, 2026",
+      "status": "rights_unverified_worldwide"
+    },
+    {
+      "element": "Обложка",
+      "rights_basis": "Не выбрана и не загружена.",
+      "commercial_use": "Обнаруженная обложка Arthur Rackham, Aesop-cover.jpg помечена Wikimedia Commons как Public Domain Mark 1.0 и PD-old-70; автор умер в 1939 году. Для глобальной публикации требуется проверка всех применимых стран, поэтому файл пока не используется.",
+      "source_url": "https://commons.wikimedia.org/wiki/File:ArthurRackham,_Aesop-cover.jpg",
+      "status": "rights_unverified"
+    },
+    {
+      "element": "Иллюстрация к самой басне",
+      "rights_basis": "Commons-файл со сканированной страницей подтверждён как No known copyright restrictions, но эта категория не равна явной лицензии CC0/CC BY/CC BY-SA и файл содержит страницу со встроенным текстом.",
+      "commercial_use": "Не используется.",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Aesop%27s_fables_(1912)_(14596163059).jpg",
+      "status": "not_used_rights_unverified"
+    }
+  ],
+  "legal_sources": [
+    "https://eur-lex.europa.eu/eli/dir/2006/116/oj/eng",
+    "https://www.gutenberg.org/ebooks/11339",
+    "https://en.wikisource.org/wiki/Author:Vernon_Stanley_Vernon-Jones",
+    "https://commons.wikimedia.org/wiki/File:ArthurRackham,_Aesop-cover.jpg"
+  ],
+  "attribution_if_cleared": "Эзоп (традиционная атрибуция). «Лиса и ворона». Русский перевод выполнен заново для BookCheef по версии В. С. Вернона Джонса (1912); иллюстрация и обложка не включены.",
+  "generation": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "endpoint": "POST /accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+    "calls_made": 0,
+    "images_created": 0,
+    "quota_before": null,
+    "quota_after": null,
+    "cost": 0,
+    "reason_not_called": "Не удалось достоверно подтвердить текущий бесплатный остаток и отсутствие тарифицируемого режима."
+  },
+  "publication": {
+    "supabase_insert": false,
+    "supabase_id": null,
+    "publication_key": null,
+    "website_check": false,
+    "status": "prepared_not_published",
+    "reason": "Нет международно подтверждённого права на все используемые элементы и отсутствует пригодная к публикации обложка."
+  }
+}
